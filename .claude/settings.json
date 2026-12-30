@@ -1,0 +1,43 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch",
+      "Bash(python scripts/org.py estado)",
+      "Bash(python scripts/org.py revisar *)",
+      "Bash(python scripts/org.py lectura *)",
+      "Bash(python scripts/org.py cuenta *)",
+      "Bash(python scripts/org.py lista *)",
+      "Bash(python scripts/org.py nueva *)",
+      "Bash(python scripts/org.py cambia *)",
+      "Bash(python scripts/org.py quita tareas *)",
+      "Edit(/ventas/**)",
+      "Edit(/growth/**)",
+      "Edit(/finanzas/**)",
+      "Edit(/producto/**)",
+      "Edit(/operaciones/**)",
+      "Edit(/bandeja/**)",
+      "Edit(/semanas/**)",
+      "Edit(/videos/**)",
+      "Bash(node scripts/video.mjs *)"
+    ],
+    "deny": [
+      "Edit(/app/**)",
+      "Edit(/scripts/**)",
+      "Edit(/plantillas/**)",
+      "Edit(/.claude/settings.json)",
+      "Read(/.env)",
+      "Read(/.env.*)",
+      "Edit(/.env)",
+      "Read(/datos.db*)",
+      "Edit(/datos.db*)",
+      "Edit(/copia/**)",
+      "Edit(/.historial/**)",
+      "Bash(git push *)",
+      "Bash(gh *)",
+      "PowerShell(git push *)",
+      "PowerShell(gh *)"
+    ]
+  },
+  "showThinkingSummaries": true
+}

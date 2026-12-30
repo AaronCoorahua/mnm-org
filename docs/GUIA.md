@@ -1,0 +1,86 @@
+# Cómo se usa
+
+## La app
+En Windows, doble clic en **`abrir.cmd`**. En macOS y Linux, `./abrir.sh`. Se abre en el navegador, en http://127.0.0.1:4100, y solo existe en tu equipo. Si la cierras no se pierde nada; al volver a abrirla, la página se conecta sola.
+
+**Un botón con la cara de un agente lo pone a trabajar con Claude y gasta de tu plan. Los demás son de la app: al instante y sin costo.** El modelo de cada uno se elige en Equipo o en su perfil: toca “Usa Claude…”.
+
+- **Hoy:** empieza y termina el día aquí. Arriba, las caras del equipo (toca una para ver qué ha hecho) y el cuadro para pedir cualquier cosa. Debajo, en orden:
+  1. **Por revisar:** textos listos para enviar y lo que terminaron los agentes. Cuando mandes uno, toca “Ya lo envié”: sale de la lista, el cliente queda al día y cierra su tarea.
+  2. **Te toca a ti:** tus tareas. Toca el círculo cuando la hagas.
+  3. **Tu equipo:** quién está trabajando y qué está listo para empezar.
+  4. **¿Qué pasó hoy?** Cuéntalo con tus palabras y Coordinación actualiza los clientes, el plan y la caja.
+- **Plan:** todo lo que viene, como tablero o como calendario. Arrastra una tarea a “En marcha” y su agente empieza con lo que dejaron listo los anteriores.
+- **Clientes:** cada uno con su etapa, próximo paso, fecha, último contacto y prioridad, en tabla o en tablero. Al abrirlo cambias cualquier dato y ves su historial: lo que envías y lo que hacen los agentes se anota solo; lo que hablas por fuera lo anotas tú. “Descuidados” son los que no tienen próximo paso, se les pasó la fecha o llevan más de 14 días en silencio.
+- **Equipo:** qué se pasan entre ellos, qué hacen solos (Automático) y el historial completo. En el perfil de cada uno están sus archivos, sus listas (caja, pedidos, experimentos) y sus instrucciones, que puedes cambiar.
+
+Dentro de un trabajo, “Trabajó 2 min” abre sus pasos y pensamientos (Claude los resume en inglés). Lo que lances desde VS Code también aparece aquí. Si cambias el código de la app desde VS Code, cierra su ventana y vuelve a abrirla: se prepara sola.
+
+**Hablar en vez de escribir:** el micrófono está donde se le pide algo a un agente, en “¿Qué pasó hoy?”, en el historial de un cliente, al pedir cambios y en las tareas. Tócalo y habla: lo que dices aparece mientras hablas. Tócalo otra vez y queda sin muletillas y ordenado, para que lo revises y lo mandes tú. El adelanto lo da el reconocimiento de voz del navegador (Google en Chrome, Microsoft en Edge); el texto final lo hace Groq con tu clave `GROQ_KEY`, que va en el archivo `.env` (copia `.env.example`), no entra al historial ni la leen los agentes. Lo que dictas viaja a esos servicios. Sin clave, el micrófono te avisa qué falta. Escape descarta la grabación.
+
+## Cuando trabajan solos
+Se enciende en Equipo, Automático. Con la app abierta pasan tres cosas:
+- **Coordinación te escucha:** lo que escribes en “Qué pasó” de una tarea o en el historial de un cliente lo lee en segundos. Si ahí pides algo, crea la tarea y quien le toca empieza. No cuenta para el tope de 12.
+- **Rutinas:** lo que toca a una hora. Buscar novedades e ideas y dar seguimiento a los clientes, de lunes a viernes; repasar cómo va el equipo y darle trabajo, de martes a viernes; planear la semana, los lunes; buscar clientes, los miércoles; revisar a la competencia, los jueves. Días y hora se cambian ahí mismo. Si no hace falta (por ejemplo, ya tienes seis cosas por revisar), se salta y no gasta.
+- **Tareas del Plan:** la que ya toca empieza sola cuando termina la anterior, y su agente recibe lo que dejó el otro. Si la anterior es tuya, o dejó un texto por aprobar, espera por ti. Si terminas algo antes, lo que sigue se adelanta a ese día; para que una tarea respete su fecha, apaga “Adelantar” al abrirla.
+
+Topes: dos a la vez, 12 al día y 25 minutos cada uno. Nada se envía ni se publica solo. Con la computadora apagada no corre nada; “Abrir al prender la computadora” ayuda con eso (solo en Windows).
+
+## Cambiar la app: el Editor
+Pídele al Editor lo que quieras distinto en MNM Org: un aviso, un texto, un color, una regla, una columna. Trabaja en una copia, así que mientras tanto la app sigue igual.
+1. Cuando termina, la app prueba el cambio sola: tipos, pruebas, y que abra de verdad.
+2. Si es algo que solo se ve, se pone cuando nadie esté trabajando. Si toca datos, reglas o cómo trabaja la app por dentro, te lo muestra antes y espera tu “Poner el cambio”.
+3. La app se apaga y vuelve en un minuto. Si la versión nueva no abre, regresa sola a la anterior.
+4. Si no te gusta, “Deshacer” en esa conversación.
+
+Hace un cambio a la vez y no ve la pantalla: míralo tú. Otro agente le puede dejar un pedido, pero no empieza hasta que lo apruebes en Hoy. No puede tocar permisos, los paquetes instalados, lo que lo controla ni los datos de tu empresa. Pantallas nuevas y cambios grandes van en Visual Studio.
+
+## Dónde se guarda todo
+- **`datos.db`** (SQLite): tareas, clientes, caja, pagos, experimentos, pedidos, consultas y competidores. Se lee con `python scripts/org.py lista clientes`. Para abrirlo en Excel: `python scripts/org.py exportar`.
+- **Textos** (borradores, fichas, reportes): archivos en sus carpetas.
+- **Historial:** antes y después de cada trabajo, y tras cada cambio tuyo, se guarda una versión de todo en un git propio de esta carpeta. Está en `.historial`, aparte del historial del código, para que subir el código nunca suba tus datos. Se ve con `git --git-dir=.historial --work-tree=. log`. La base se rehace con `python scripts/org.py reponer`.
+- **Uso del plan:** abajo a la izquierda ves cuánto de tu plan de Claude gastaron tus agentes, en las 5 horas y en la semana. Al tocarlo (o en Equipo, Uso) ves cuánto fue de cada uno. Se mide una vez, cuando un agente termina, y es aproximado. Los agentes usan solo tu plan: aunque haya una clave de la API de Claude en tu equipo, no la toman.
+- **Conversaciones:** Claude borra las suyas a los 30 días; la app guarda una copia en `app/.datos/registros`.
+
+Todo está en este disco. Si el equipo se pierde, se pierde: guarda una copia de la carpeta en un lugar privado.
+
+## Desde VS Code
+No hace falta, pero sirve: los mismos agentes trabajan en Claude Code. Abre **esta carpeta** en VS Code o corre `claude` dentro. La primera vez acepta “Confiar en los autores” y, si Claude lo pregunta, confía en el espacio de trabajo; sin eso pedirá permiso para cada cosa.
+
+## Los comandos
+| Escribe | Qué recibes |
+|---|---|
+| `/empezar` y qué hace tu empresa | Lo que el equipo necesita saber, escrito y ordenado |
+| `/hoy` | Lo más importante de hoy, en una pantalla |
+| `/cierre` y qué pasó hoy | Los clientes, el plan y la caja al día |
+| `/plan` y lo que quieres lograr | El objetivo partido en tareas, con responsable, fechas y orden |
+| `/semana` | Cierre de la semana y plan de la siguiente, con todos los agentes a la vez |
+| `/calendario` | Dos semanas de publicaciones y videos con gancho, fuente y referencia, y la estrategia al día |
+| `/contactos` | A qué clientes se les escribe, qué día y por dónde |
+| `/llego` y el mensaje de alguien | El cliente anotado, la respuesta lista y avisado quien sigue |
+| `/radar` | Hasta tres novedades que valen la pena, con una idea de publicación |
+| `/seguimiento` | Lo que toca hoy con cada cliente, preparado |
+| `/prospectar 5` | Posibles clientes con una señal concreta y por dónde entrar |
+| `/correo Ana de Hotel Mirlo, para pedirle una presentación` | Un mensaje listo en la bandeja |
+| `/reunion Hotel Mirlo antes` | Hoja de una página con qué preguntar |
+| `/reunion Hotel Mirlo` y tus notas | Acuerdos, clientes y pedidos al día |
+| `/contenido` y un tema, o `/contenido ideas` | Una publicación con fuentes, o cinco ideas |
+| `/competencia`, o una empresa | Qué publicaron las empresas parecidas a la tuya desde la última vez |
+| `/video` y la idea | Guion e imágenes. Agrega “final” para el video completo (usa Chrome o Edge, y [ffmpeg](https://ffmpeg.org) o `pip install imageio-ffmpeg`) |
+| `/finanzas pagué 60 de Google el 3 de enero` | El movimiento anotado. `/finanzas mes` revisa el mes |
+| `/soporte` y el mensaje del cliente | La respuesta, comprobada en lo que ya está escrito |
+| `/producto` y la idea | Una ficha con el encargo listo para quien lo vaya a hacer |
+
+La mayoría corre en segundo plano: puedes lanzar varios seguidos. El modelo de cada uno se elige en la app y queda en su ficha, en `.claude/agents/` (el de Coordinación, en `empresa/coordinacion.json`).
+
+## Lo que haces tú
+1. Leer `bandeja/`, enviar lo que te guste y marcarlo en la app o decirlo en el chat (“envié el correo a Hotel Mirlo”). El cliente queda al día y el archivo pasa a `bandeja/enviado/`.
+2. Contar lo que pasa fuera: reuniones, pagos, respuestas. Los agentes solo saben lo que está escrito aquí.
+3. Decidir. `/semana` termina con preguntas de sí o no.
+
+## Antes de empezar
+- Cuenta qué hace tu empresa: Hoy, “Contarlo”. Queda en `empresa/negocio.md`; los precios y la moneda, en `empresa/empresa.json`.
+- Pon tu firma: la app te la pide en el primer correo en frío (queda en `empresa/remitente.json`). Lleva tu nombre enlazado a LinkedIn y tu teléfono.
+- Lee `empresa/contacto.md` y averigua qué pide la ley de tu país para escribirle a quien no te conoce.
+- Si tienes textos tuyos de antes de la IA, ponlos en `empresa/ejemplos/`: se nota mucho en cómo escriben.
+- Lo que explica cómo funciona lo que vendes va en `operaciones/`, en archivos de texto. Con eso contestan a tus clientes.

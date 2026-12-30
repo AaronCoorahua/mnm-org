@@ -1,0 +1,346 @@
+{
+  "clientes": [
+    {
+      "empresa": "Hotel Mirlo",
+      "tipo": "Hotel",
+      "contacto": "Inés Bravo",
+      "cargo": "Administración",
+      "medio": "ines@hotelmirlo.example",
+      "origen": "Feria de otoño",
+      "etapa": "conversacion",
+      "ultimo_contacto": "{hoy-2}",
+      "proximo_paso": "Llevarle dos muestras",
+      "fecha_proximo": "{hoy+1}",
+      "prioridad": "alta"
+    },
+    {
+      "empresa": "Estudio Talo",
+      "tipo": "Oficina",
+      "contacto": "Marcos Leiva",
+      "cargo": "Socio",
+      "medio": "marcos@talo.example",
+      "origen": "Feria de otoño",
+      "etapa": "piloto",
+      "ultimo_contacto": "{hoy-3}",
+      "proximo_paso": "Preguntar cómo va la primera semana",
+      "fecha_proximo": "{hoy+3}",
+      "prioridad": "alta"
+    },
+    {
+      "empresa": "Cowork Siete Pisos",
+      "tipo": "Oficina",
+      "contacto": "Dalia Ríos",
+      "cargo": "Recepción",
+      "medio": "dalia@sietepisos.example",
+      "origen": "Presentación de Marcos",
+      "etapa": "demo",
+      "ultimo_contacto": "{hoy-6}",
+      "proximo_paso": "Proponerle el mes de prueba",
+      "fecha_proximo": "{hoy}",
+      "prioridad": "alta"
+    },
+    {
+      "empresa": "Librería Parpadeo",
+      "tipo": "Cafetería",
+      "contacto": "Teo Salas",
+      "cargo": "Dueño",
+      "medio": "teo@parpadeo.example",
+      "origen": "Compra en el taller",
+      "etapa": "cliente",
+      "ultimo_contacto": "{hoy-8}",
+      "proximo_paso": "Entrega de 12 kg",
+      "fecha_proximo": "{hoy+5}"
+    },
+    {
+      "empresa": "Panadería Ceniza",
+      "tipo": "Cafetería",
+      "contacto": "Rut Ferrer",
+      "cargo": "Dueña",
+      "medio": "hola@panaderiaceniza.example",
+      "origen": "Nos escribió por Instagram",
+      "etapa": "cliente",
+      "ultimo_contacto": "{hoy-4}",
+      "proximo_paso": "Ofrecerle el tueste claro",
+      "fecha_proximo": "{hoy+9}"
+    },
+    {
+      "empresa": "Clínica Dental Alba",
+      "tipo": "Oficina",
+      "contacto": "",
+      "medio": "contacto@dentalalba.example",
+      "origen": "Directorio",
+      "etapa": "contactado",
+      "ultimo_contacto": "{hoy-5}",
+      "proximo_paso": "Ver si respondió; si no, no insistir",
+      "fecha_proximo": "{hoy+9}",
+      "prioridad": "baja"
+    },
+    {
+      "empresa": "Hostal Bruma",
+      "tipo": "Hotel",
+      "contacto": "Nadia Coll",
+      "cargo": "Dueña",
+      "medio": "reservas@hostalbruma.example",
+      "origen": "Directorio de hoteles",
+      "etapa": "por_escribir",
+      "proximo_paso": "Escribirle",
+      "fecha_proximo": "{hoy+2}"
+    },
+    {
+      "empresa": "Academia Compás",
+      "tipo": "Oficina",
+      "medio": "info@academiacompas.example",
+      "origen": "Directorio",
+      "etapa": "por_escribir",
+      "proximo_paso": "Escribirle",
+      "fecha_proximo": "{hoy+2}"
+    },
+    {
+      "empresa": "Imprenta Dos Tintas",
+      "tipo": "Oficina",
+      "origen": "Está al lado del taller",
+      "etapa": "por_investigar",
+      "prioridad": "baja",
+      "proximo_paso": "Saber quién compra el café",
+      "fecha_proximo": "{hoy+6}"
+    },
+    {
+      "empresa": "Restaurante Candil",
+      "tipo": "Restaurante",
+      "contacto": "Bruno Vega",
+      "origen": "Presentación de Rut",
+      "etapa": "perdido",
+      "ultimo_contacto": "{hoy-20}",
+      "motivo_perdida": "Su proveedor de máquinas le incluye el café"
+    }
+  ],
+  "actividad": [
+    {
+      "que": "Conoció el puesto y pidió precio para el hotel",
+      "cliente": "Hotel Mirlo",
+      "fecha": "{hoy-9}",
+      "tipo": "reunion"
+    },
+    {
+      "que": "“La máquina muele muy fino y sale amargo”",
+      "cliente": "Hotel Mirlo",
+      "fecha": "{hoy-2}",
+      "tipo": "llamada"
+    },
+    {
+      "que": "Aceptó un mes de prueba con 6 kg",
+      "cliente": "Estudio Talo",
+      "fecha": "{hoy-3}",
+      "tipo": "respuesta"
+    },
+    {
+      "que": "Probó tres tuestes en el taller",
+      "cliente": "Cowork Siete Pisos",
+      "fecha": "{hoy-6}",
+      "tipo": "reunion"
+    },
+    {
+      "que": "Le escribiste: Café para la sala de espera",
+      "cliente": "Clínica Dental Alba",
+      "fecha": "{hoy-5}",
+      "tipo": "correo"
+    },
+    {
+      "que": "Pidió pasar de 6 a 12 kg",
+      "cliente": "Librería Parpadeo",
+      "fecha": "{hoy-8}",
+      "tipo": "mensaje"
+    }
+  ],
+  "tareas": [
+    {
+      "tarea": "Llevar las muestras al Hotel Mirlo",
+      "para": "direccion",
+      "pide": "ventas",
+      "inicio": "{hoy}",
+      "fin": "{hoy+1}",
+      "pedido": "Dos bolsas de 250 g: tueste medio y claro. Pregunta quién decide la compra."
+    },
+    {
+      "tarea": "Llamar a Dalia, de Cowork Siete Pisos",
+      "para": "direccion",
+      "pide": "manu",
+      "inicio": "{hoy}",
+      "fin": "{hoy}",
+      "nota": "Ya probó el café. Falta proponerle el mes de prueba."
+    },
+    {
+      "tarea": "Escribirle a Hotel Mirlo lo que quedaron",
+      "para": "ventas",
+      "pide": "manu",
+      "inicio": "{hoy+2}",
+      "fin": "{hoy+3}",
+      "despues_de": "1",
+      "pedido": "/correo Hotel Mirlo, ya tiene las muestras: preguntarle cuál prefirió su equipo"
+    },
+    {
+      "tarea": "Dejar listo el arranque de Estudio Talo",
+      "para": "operaciones",
+      "pide": "ventas",
+      "inicio": "{hoy}",
+      "fin": "{hoy+1}",
+      "pedido": "Estudio Talo empieza a probar. Sigue operaciones/puesta-en-marcha.md."
+    },
+    {
+      "tarea": "Buscar cinco hoteles chicos más",
+      "para": "ventas",
+      "pide": "manu",
+      "inicio": "{hoy+1}",
+      "fin": "{hoy+2}",
+      "pedido": "/prospectar 5 hoteles de menos de 30 habitaciones"
+    },
+    {
+      "tarea": "Calcular cuánto deja cada entrega de 6 kg",
+      "para": "finanzas",
+      "pide": "manu",
+      "inicio": "{hoy+1}",
+      "fin": "{hoy+2}",
+      "pedido": "/finanzas cuánto queda de una entrega de 6 kg después del grano, la bolsa y el reparto"
+    },
+    {
+      "tarea": "Cobrarle a Panadería Ceniza",
+      "para": "finanzas",
+      "pide": "manu",
+      "estado": "hecho",
+      "inicio": "{hoy-4}",
+      "fin": "{hoy-3}",
+      "resultado": "Pagó el mes completo."
+    },
+    {
+      "tarea": "Escribir: El café de tu oficina sale amargo por el filtro",
+      "para": "growth",
+      "pide": "growth",
+      "estado": "hecho",
+      "inicio": "{hoy-1}",
+      "fin": "{hoy}",
+      "pedido": "/contenido pieza 1",
+      "resultado": "La publicación quedó lista en la bandeja."
+    }
+  ],
+  "contenido": [
+    {
+      "gancho": "El café de tu oficina sale amargo por el filtro",
+      "fecha": "{hoy}",
+      "formato": "publicacion",
+      "canal": "LinkedIn",
+      "serie": "Lo que nadie te dice de tu cafetera",
+      "idea": "Tres cafeteras de oficina con el filtro sin limpiar hacía meses.",
+      "fuente": "Prueba propia del taller",
+      "tarea": "8"
+    },
+    {
+      "gancho": "Este lote se tostó ayer",
+      "fecha": "{hoy+3}",
+      "formato": "video",
+      "canal": "Instagram",
+      "serie": "Un lote, una historia",
+      "idea": "Del saco a la taza en veinte segundos.",
+      "fuente": "Tueste del taller"
+    },
+    {
+      "gancho": "Molienda fina en prensa: por qué queda barro",
+      "fecha": "{hoy+7}",
+      "formato": "publicacion",
+      "canal": "LinkedIn",
+      "serie": "Lo que nadie te dice de tu cafetera",
+      "idea": "Qué molienda va con cada máquina.",
+      "fuente": "Fichas de los clientes"
+    },
+    {
+      "gancho": "¿Cada cuánto cambia tu oficina de café?",
+      "estado": "idea",
+      "formato": "publicacion",
+      "idea": "Preguntarlo y contar las respuestas.",
+      "fuente": "Lo preguntó un cliente"
+    },
+    {
+      "gancho": "Preguntamos en doce oficinas quién compra el café",
+      "fecha": "{hoy-1}",
+      "formato": "publicacion",
+      "canal": "LinkedIn",
+      "estado": "publicado",
+      "publicado": "{hoy-1}",
+      "fuente": "Notas de ventas"
+    }
+  ],
+  "caja": [
+    {
+      "concepto": "aporte",
+      "fecha": "{hoy-60}",
+      "tipo": "ingreso",
+      "monto": 1500
+    },
+    {
+      "concepto": "Grano verde",
+      "fecha": "{hoy-32}",
+      "tipo": "gasto",
+      "monto": 420
+    },
+    {
+      "concepto": "Panadería Ceniza",
+      "fecha": "{hoy-30}",
+      "tipo": "ingreso",
+      "monto": 85
+    },
+    {
+      "concepto": "Librería Parpadeo",
+      "fecha": "{hoy-8}",
+      "tipo": "ingreso",
+      "monto": 160
+    },
+    {
+      "concepto": "Bolsas y etiquetas",
+      "fecha": "{hoy-6}",
+      "tipo": "gasto",
+      "monto": 64.5
+    },
+    {
+      "concepto": "Panadería Ceniza",
+      "fecha": "{hoy-3}",
+      "tipo": "ingreso",
+      "monto": 85
+    }
+  ],
+  "por_pagar": [
+    {
+      "concepto": "Alquiler del taller",
+      "vence": "{hoy+6}",
+      "monto": 310
+    }
+  ],
+  "experimentos": [
+    {
+      "hipotesis": "Una muestra gratis consigue más respuestas que un correo solo",
+      "canal": "Visita",
+      "que_hacemos": "Llevar 250 g a cinco hoteles",
+      "numero_que_miramos": "Cuántos aceptan un mes de prueba",
+      "medir_el": "{hoy+12}"
+    }
+  ],
+  "pedidos": [
+    {
+      "pedido": "Que avisen el día antes de la entrega",
+      "tema": "Entregas",
+      "quien": "Librería Parpadeo",
+      "origen": "Mensaje"
+    },
+    {
+      "pedido": "Descafeinado para la tarde",
+      "tema": "Catálogo",
+      "quien": "Cowork Siete Pisos",
+      "origen": "Visita"
+    }
+  ],
+  "competencia": [
+    {
+      "empresa": "Café Portátil (inventada)",
+      "que_hace": "Suscripción de café para oficinas",
+      "parecido": "directo"
+    }
+  ]
+}

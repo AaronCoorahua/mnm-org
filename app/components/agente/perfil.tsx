@@ -1,0 +1,75 @@
+"use client";
+import { AnimatePresence, motion } from "motion/react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Cara } from "@/components/comun/cara";
+import { Barra, Cargando, TextoCargando } from "@/components/comun/esqueleto";
+import { Pestanas } from "@/components/comun/pestanas";
+import { Texto } from "@/components/comun/texto";
+import { useVisor } from "@/components/comun/visor";
+import { Muro } from "@/components/trabajo/muro";
+import { Redactor } from "@/components/trabajo/redactor";
+import { Button } from "@/components/ui/button";
+import { agente } from "@/lib/agentes";
+import { pedir, refrescar, useAgente, useTrabajos } from "@/lib/api";
+import { useDireccion } from "@/lib/direccion";
+import { dia, nombreArchivo } from "@/lib/frases";
+import type { AgenteDetalle, AgenteId } from "@/lib/tipos";
+import { Modelo } from "./modelo";
+
+function Instrucciones({ id, texto }: { id: AgenteId; texto: string }) {
+  const [editando, setEditando] = useState(false);
+  const [nuevo, setNuevo] = useState(texto);
+  const guardar = () => pedir(`/api/agentes/${id}`, "PUT", { instrucciones: nuevo }).then(() => refrescar("/api/agentes")).then(() => { setEditando(false); }, (e: Error) => toast.error(e.message));
+  if (!editando) return <div className="py-6"><Texto>{texto}</Texto><Button size="lg" variant="outline" className="mt-6 rounded-full px-5" onClick={() => { setNuevo(texto); setEditando(true); }}>Cambiar instrucciones</Button></div>;
+  return (
+    <div className="space-y-4 py-6">
+      <textarea autoFocus value={nuevo} onChange={(e) => setNuevo(e.target.value)} aria-label="Instrucciones" className="field-sizing-content min-h-96 w-full resize-none rounded-2xl border bg-transparent p-4 outline-none focus:border-foreground/30" />
+      <div className="sticky bottom-14 flex gap-2 bg-background py-3 md:bottom-0"><Button size="lg" disabled={nuevo === texto} className="rounded-full px-5" onClick={() => void guardar()}>Guardar</Button><Button size="lg" variant="ghost" className="rounded-full" onClick={() => setEditando(false)}>Cancelar</Button></div>
+    </div>
+  );
+}
+
+function Archivos({ archivos }: { archivos: AgenteDetalle["archivos"] }) {
+  const { abrir } = useVisor();
+  if (!archivos.length) return <p className="py-14 text-center text-muted-foreground">Todavía no ha guardado nada.</p>;
+  return (
+    <div className="py-4">{archivos.map((a) => (
+      <button key={a.ruta} type="button" onClick={() => abrir(a.ruta)} className="-mx-3 flex w-[calc(100%+1.5rem)] items-baseline gap-4 rounded-xl px-3 py-3 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><span className="flex-1 truncate font-medium">{nombreArchivo(a.ruta)}</span><span className="shrink-0 text-sm text-muted-foreground">{a.fecha ? dia(a.fecha) : "Al día"}</span></button>
+    ))}</div>
+  );
+}
+
+const marco = "mx-auto max-w-[640px] px-4 pt-8 lg:pt-12";
+export const PerfilCargando = () => (
+  <div className={marco}>
+    <Cargando>
+      <span className="mb-8 flex items-center gap-5 sm:gap-7"><span className="size-28 shrink-0 rounded-full bg-muted" /><span className="flex-1 space-y-4"><Barra className="h-5 w-32" /><Barra className="w-4/5" /></span></span>
+      <span className="block h-[58px] rounded-3xl border" />
+    </Cargando>
+  </div>
+);
+
+export function Perfil({ id }: { id: AgenteId }) {
+  const a = agente(id);
+  const { data, error } = useAgente(id);
+  const { data: trabajos } = useTrabajos();
+  const [p, poner] = useDireccion();
+  const pedida = p.get("ver"), ver = pedida === "instrucciones" || pedida === "archivos" ? pedida : "trabajo";
+  const ocupado = trabajos?.some((t) => t.estado === "marcha" && t.equipo.includes(id));
+  return (
+    <div className={marco}>
+      <header className="mb-8 flex items-center gap-5 sm:gap-7">
+        <motion.span initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}><Cara id={id} tam={112} anillo gira={ocupado} /></motion.span>
+        <div><h1 className="text-2xl font-semibold tracking-tight">{a.nombre}</h1><p className="mt-1 text-balance text-muted-foreground">{a.frase}</p><Modelo id={id} /></div>
+      </header>
+      <Redactor agente={id} />
+      <Pestanas id="perfil" valor={ver} alCambiar={(v) => poner({ ver: v === "trabajo" ? undefined : v })} opciones={[{ id: "trabajo", texto: "Lo que ha hecho" }, { id: "instrucciones", texto: "Instrucciones" }, { id: "archivos", texto: "Archivos" }]} className="mt-8 border-b" />
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={ver} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}>
+          {ver === "trabajo" ? <Muro de={id} /> : !data ? (error ? <p role="alert" className="py-14 text-center text-muted-foreground">{error.message}</p> : <TextoCargando className="py-8" />) : ver === "instrucciones" ? <Instrucciones id={id} texto={data.instrucciones} /> : <Archivos archivos={data.archivos} />}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}

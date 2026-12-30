@@ -1,0 +1,31 @@
+# Claves
+.env
+.env.*
+!.env.example
+
+# Lo que se genera
+app/node_modules/
+app/.next/
+app/.datos/
+app/*.tsbuildinfo
+app/next-env.d.ts
+__pycache__/
+exportado/
+
+# Tu empresa. Nunca entra al repositorio del código: tiene su propio historial en .historial
+/.historial/
+/.ejemplo
+/datos.db*
+/copia/
+/empresa/
+/ventas/
+/growth/
+/finanzas/
+/operaciones/
+/producto/
+/bandeja/
+/semanas/
+/videos/*
+!/videos/base/
+/videos/base/gsap.min.js
+/videos/base/musica.wav

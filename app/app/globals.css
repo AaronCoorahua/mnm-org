@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--letra);
+  --color-background: var(--background); --color-foreground: var(--foreground);
+  --color-card: var(--card); --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover); --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground); --color-brand-hover: var(--brand-hover); --color-brand-text: var(--brand-text);
+  --color-secondary: var(--muted); --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--muted); --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--brand-text); --color-border: var(--border); --color-input: var(--border); --color-ring: var(--ring);
+  --color-aviso: var(--aviso); --color-aviso-suave: var(--aviso-suave); --color-bien: var(--bien);
+  --radius-sm: 0.5rem; --radius-md: 0.625rem; --radius-lg: 0.75rem; --radius-xl: 1rem; --radius-2xl: 1.25rem; --radius-3xl: 1.75rem;
+  /* Cuatro tamaños: 24 el título, 18 las secciones, 15 lo que se lee y 14 lo secundario. El de 12 solo donde no cabe otro: el mapa, las fechas del calendario y el nombre bajo una cara. */
+  --text-base: 0.9375rem; --text-base--line-height: 1.5;
+  --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --background: #FFFFFF; --foreground: #111113; --card: #FFFFFF; --popover: #FFFFFF;
+  --muted: #F4F4F5; --muted-foreground: #6B6B73; --border: #EBEBED; --ring: #F0443880;
+  --primary: #D92D20; --primary-foreground: #FFFFFF; --brand-hover: #B42318; --brand-text: #C4271B;
+  --aviso: #93480A; --aviso-suave: #FFF6E5; --bien: #067647;
+}
+.dark {
+  color-scheme: dark;
+  --background: #0C0C0D; --foreground: #F4F4F5; --card: #0C0C0D; --popover: #18181B;
+  --muted: #1B1B1E; --muted-foreground: #A1A1AA; --border: #26262A;
+  --primary: #E5382B; --brand-hover: #C4271B; --brand-text: #FF8A80;
+  --aviso: #FDC46B; --aviso-suave: #2A1F0C; --bien: #47CD89;
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { @media (width >= 48rem) { scrollbar-gutter: stable; } }
+  body { @apply bg-background text-foreground antialiased; font-size: 15px; line-height: 1.5; }
+  ::selection { background: #F0443833; }
+  /* Una barra delgada y redonda, sin flechas ni fondo. */
+  ::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; }
+  ::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 99px; background: color-mix(in oklab, var(--foreground) 22%, transparent) content-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in oklab, var(--foreground) 42%, transparent); }
+  ::-webkit-scrollbar-button, ::-webkit-scrollbar-corner { display: none; }
+  button, [role="button"], [role="menuitem"], [role="tab"] { cursor: pointer; }
+}
+
+@utility sin-barra { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+/* Un control chico que se toca como uno de 44 px, sin verse más grande. Va con `relative`. */
+@utility toque { &::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, 2.75rem); height: max(100%, 2.75rem); translate: -50% -50%; } }
+/* El enlace de una fila se toca en toda la fila, que va con `relative`. Lo demás que se toque ahí va con `relative z-10`. */
+@utility toda-la-fila { outline: none; &::after { content: ""; position: absolute; inset: 0; border-radius: 1rem; } &:focus-visible::after { box-shadow: 0 0 0 2px var(--ring); } }
+
+/* Lo que todavía carga se dibuja solo si tarda. */
+.espera { animation: asomar 0.15s 0.3s both; }
+@keyframes asomar { from { opacity: 0; } }
+
+/* El anillo de una historia. Gira solo mientras el agente trabaja: se mueve una capa, no se repinta el degradado. */
+/* ui: ok 20, es la señal de historia: sale únicamente con un trabajo en curso y se apaga al terminar */
+.anillo { background: conic-gradient(from 0deg, #F79009, #F04438, #EE46BC, #7A5AF8, #F79009); }
+.anillo[data-gira] { animation: girar 1.6s linear infinite; }
+@keyframes girar { to { transform: rotate(1turn); } }
+
+/* ui: ok 20, avisa que el texto sigue: el pie se desvanece en vez de cortarse */
+.desvanece { mask-image: linear-gradient(to bottom, #000 calc(100% - 3.5rem), rgb(0 0 0 / 0.12)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .anillo[data-gira] { animation: none; }
+}

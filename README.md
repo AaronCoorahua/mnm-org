@@ -1,0 +1,151 @@
+<p align="center">
+  <img src="docs/imagenes/portada.webp" alt="MNM Org: tu empresa, con un equipo de agentes" width="100%">
+</p>
+
+<p align="center">
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/versión-0.1.0-D92D20" alt="Versión 0.1.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-111113" alt="Licencia MIT"></a>
+  <img src="https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-6B6B73" alt="Windows, macOS y Linux">
+  <a href="https://code.claude.com/docs"><img src="https://img.shields.io/badge/usa-Claude%20Code-6B6B73" alt="Usa Claude Code"></a>
+</p>
+
+<p align="center">
+  <a href="#instalar">Instalar</a> &nbsp;|&nbsp;
+  <a href="#el-equipo">El equipo</a> &nbsp;|&nbsp;
+  <a href="docs/GUIA.md">Guía</a> &nbsp;|&nbsp;
+  <a href="CHANGELOG.md">Cambios</a> &nbsp;|&nbsp;
+  <a href="README.en.md">English</a>
+</p>
+
+**MNM Org es una app que corre en tu computadora y le da a tu empresa un equipo de agentes.** Buscan clientes, escriben correos y publicaciones, llevan la caja y arman el plan de la semana. Tú lees, corriges y decides qué sale.
+
+Está hecha para quien lleva una empresa casi solo y ya paga Claude. Usa ese mismo plan, sin claves de API ni otra suscripción.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagenes/hoy-oscuro.webp">
+  <img src="docs/imagenes/hoy-claro.webp" alt="La pantalla Hoy, con el equipo, lo que hay por revisar y el ritmo de la semana">
+</picture>
+
+<sub>Todas las capturas son de Tostaduría Nube Baja, una empresa inventada que viene incluida.</sub>
+
+## Instalar
+
+Necesitas:
+
+- [Claude Code](https://code.claude.com/docs/en/setup) con tu sesión iniciada y un plan de pago (Pro o Max)
+- [Node.js 22](https://nodejs.org) o más nuevo
+- [Python 3.10](https://www.python.org/downloads/) o más nuevo
+- [Git](https://git-scm.com)
+
+**1. Baja el proyecto**
+
+```sh
+git clone https://github.com/AaronCoorahua/mnm-org.git
+cd mnm-org
+```
+
+**2. Ábrelo**
+
+| Windows | macOS y Linux |
+|---|---|
+| Doble clic en `abrir.cmd` | `./abrir.sh` |
+
+La primera vez instala lo que falta y tarda un par de minutos. Después abre en segundos, en `http://127.0.0.1:4100`.
+
+**3. Cuéntale de tu empresa**
+
+En Hoy, toca **Contarlo** y di qué vendes, a quién y qué quieres lograr. Si prefieres mirar antes, toca **Mirar con datos inventados** y quítalos cuando quieras.
+
+<details>
+<summary>Actualizar a una versión nueva</summary>
+
+<br>
+
+```sh
+git pull
+```
+
+Cierra la app y vuelve a abrirla: se prepara sola. Tus datos no se tocan. Si git dice que hay conflictos, mira [docs/PROBLEMAS.md](docs/PROBLEMAS.md).
+
+</details>
+
+<details>
+<summary>Dictar en vez de escribir (opcional)</summary>
+
+<br>
+
+Copia `.env.example` como `.env` y pon una [clave de Groq](https://console.groq.com/keys). Lo que dictas viaja a Groq y al reconocimiento de voz de tu navegador.
+
+</details>
+
+## El equipo
+
+| | Agente | Qué hace | Pruébalo con |
+|:-:|---|---|---|
+| <img src="app/public/agentes/manu.webp" width="48" alt=""> | **Coordinación** | Le dices qué quieres lograr y lo reparte, con fechas | `/plan ocho pedidos al mes para marzo` |
+| <img src="app/public/agentes/ventas.webp" width="48" alt=""> | **Ventas** | Busca clientes, prepara mensajes y reuniones | `/prospectar 5` |
+| <img src="app/public/agentes/growth.webp" width="48" alt=""> | **Growth** | Publicaciones, novedades y competencia | `/calendario` |
+| <img src="app/public/agentes/video.webp" width="48" alt=""> | **Video** | De una idea a un video corto | `/video cómo se tuesta un lote` |
+| <img src="app/public/agentes/finanzas.webp" width="48" alt=""> | **Finanzas** | La caja, los vencimientos y los precios | `/finanzas pagué 60 de Google hoy` |
+| <img src="app/public/agentes/operaciones.webp" width="48" alt=""> | **Operaciones** | Responde a tus clientes y arranca a los nuevos | `/soporte` y el mensaje |
+| <img src="app/public/agentes/producto.webp" width="48" alt=""> | **Producto** | Ordena lo que te piden y dice qué vale la pena | `/producto entregas los sábados` |
+| <img src="app/public/agentes/editor.webp" width="48" alt=""> | **Editor** | Cambia esta app cuando se lo pides | “Muestra la prioridad en el tablero” |
+
+Se pasan el trabajo entre ellos: cuando un cliente acepta probar, Operaciones recibe la tarea sola. El modelo de cada uno se elige en su perfil. Los [comandos](docs/GUIA.md#los-comandos) son los mismos en la app y en Claude Code.
+
+## Cómo se ve un día
+
+**Lees lo que prepararon.** Copias el texto, lo envías tú y marcas “Ya lo envié”. El cliente queda al día.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagenes/borrador-oscuro.webp">
+  <img src="docs/imagenes/borrador-claro.webp" alt="Un correo por revisar, con los botones Copiar texto, Ya lo envié, Editar y Pedir cambios">
+</picture>
+
+**Ves en qué va cada cliente** y qué toca hacer, con fecha.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagenes/clientes-oscuro.webp">
+  <img src="docs/imagenes/clientes-claro.webp" alt="La tabla de clientes, con etapa, próximo paso y fecha">
+</picture>
+
+**Mueves el plan.** Arrastra una tarea a “En marcha” y su agente empieza.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagenes/plan-oscuro.webp">
+  <img src="docs/imagenes/plan-claro.webp" alt="El plan como tablero, con las tareas del equipo y las tuyas">
+</picture>
+
+También pueden trabajar solos, con el horario que elijas. Viene apagado y tiene topes: dos trabajos a la vez, 12 al día y 25 minutos cada uno.
+
+## Lo que puedes esperar
+
+- **Nada sale solo.** No envían, no publican y no pagan. Todo termina en una bandeja y lo mandas tú.
+- **Las cuentas no las hace la IA.** Saldos, fechas y metas salen de un programa que da siempre lo mismo.
+- **Si no lo saben, lo dicen.** Cada borrador pasa un control: un precio que no es tuyo o una cifra sin fuente se marcan antes de que lo leas.
+- **Tus datos se quedan en tu equipo,** en archivos que puedes abrir. No entran a este repositorio y tienen su propio historial. Lo que un agente lee sí viaja a Claude, como cuando lo usas normalmente.
+
+Antes de poner datos de clientes, lee [SECURITY.md](SECURITY.md): dice qué protege y qué no.
+
+## Lo que todavía no
+
+- No se conecta a tu correo, tu calendario ni tus redes.
+- Es para una persona en una computadora. No tiene usuarios ni contraseñas.
+- La app y los agentes hablan solo español.
+- Cada trabajo gasta de tu plan de Claude. Abajo a la izquierda ves cuánto.
+- Es una versión 0.1. En macOS todavía no se ha probado; en Windows y Linux, sí.
+
+## Más
+
+| | |
+|---|---|
+| [Guía de uso](docs/GUIA.md) | Cada pantalla, cada comando y el trabajo automático |
+| [Si algo falla](docs/PROBLEMAS.md) | No abre, un agente falla, recuperar algo borrado |
+| [Cómo está hecho](docs/ARQUITECTURA.md) | Las piezas y dónde está cada cosa |
+| [Cómo ayudar](CONTRIBUTING.md) | Preparar tu copia, sumar un comando, mandar un cambio |
+
+## Licencia
+
+[MIT](LICENSE). Incluye skills de [Corey Haines](https://github.com/coreyhaines31/marketingskills), [Anthropic](https://github.com/anthropics/knowledge-work-plugins) y [GreenSock](https://github.com/greensock/gsap-skills), cada uno con [su licencia](SKILLS-EXTERNOS.md).
+
+MNM Org es un proyecto independiente. No lo hace ni lo respalda Anthropic; Claude es una marca de Anthropic.

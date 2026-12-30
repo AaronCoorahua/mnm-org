@@ -1,0 +1,2 @@
+- Los movimientos están en la tabla `caja` y lo que vence en `por_pagar`: `python scripts/org.py lista caja`. El monto va sin signo y con punto decimal. Lo que pone un socio es un ingreso con concepto `aporte`.
+- La moneda, los precios y el impuesto están en `empresa/empresa.json`. No los copies aquí.

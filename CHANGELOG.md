@@ -10,7 +10,7 @@ Primera versión.
 
 ### Incluye
 - Siete agentes que preparan el trabajo (Coordinación, Ventas, Growth, Video, Finanzas, Operaciones y Producto) y un Editor que cambia la app cuando se lo pides.
-- La app en tu equipo: Hoy, Plan (tablero y calendario), Clientes y Equipo, en claro y en oscuro, también en el celular del navegador.
+- La app en tu equipo: Hoy, Plan (tablero y calendario), Clientes y Equipo, en claro y en oscuro.
 - 21 comandos, los mismos en la app y en Claude Code.
 - Trabajo automático con horario y topes, apagado al instalar.
 - Control de cada borrador antes de que lo veas, y nada se envía solo.

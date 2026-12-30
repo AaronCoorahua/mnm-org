@@ -21,10 +21,12 @@
 
 Está hecha para quien lleva una empresa casi solo y ya paga Claude. Usa ese mismo plan, sin claves de API ni otra suscripción.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagenes/hoy-oscuro.webp">
   <img src="docs/imagenes/hoy-claro.webp" alt="La pantalla Hoy, con el equipo, lo que hay por revisar y el ritmo de la semana">
 </picture>
+</p>
 
 <sub>Todas las capturas son de Tostaduría Nube Baja, una empresa inventada que viene incluida.</sub>
 
@@ -54,7 +56,9 @@ La primera vez instala lo que falta y tarda un par de minutos. Después abre en 
 
 **3. Cuéntale de tu empresa**
 
-En Hoy, toca **Contarlo** y di qué vendes, a quién y qué quieres lograr. Si prefieres mirar antes, toca **Mirar con datos inventados** y quítalos cuando quieras.
+En Hoy, toca **Contarlo** y di qué vendes, a quién, cuánto cuesta y qué quieres lograr. Con eso todo el equipo trabaja para tu empresa: los comandos son iguales para todos, pero leen lo que contaste antes de empezar.
+
+Si prefieres mirar antes, toca **Mirar con datos inventados** y quítalos cuando quieras.
 
 <details>
 <summary>Actualizar a una versión nueva</summary>
@@ -97,24 +101,30 @@ Se pasan el trabajo entre ellos: cuando un cliente acepta probar, Operaciones re
 
 **Lees lo que prepararon.** Copias el texto, lo envías tú y marcas “Ya lo envié”. El cliente queda al día.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagenes/borrador-oscuro.webp">
   <img src="docs/imagenes/borrador-claro.webp" alt="Un correo por revisar, con los botones Copiar texto, Ya lo envié, Editar y Pedir cambios">
 </picture>
+</p>
 
 **Ves en qué va cada cliente** y qué toca hacer, con fecha.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagenes/clientes-oscuro.webp">
   <img src="docs/imagenes/clientes-claro.webp" alt="La tabla de clientes, con etapa, próximo paso y fecha">
 </picture>
+</p>
 
 **Mueves el plan.** Arrastra una tarea a “En marcha” y su agente empieza.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagenes/plan-oscuro.webp">
   <img src="docs/imagenes/plan-claro.webp" alt="El plan como tablero, con las tareas del equipo y las tuyas">
 </picture>
+</p>
 
 También pueden trabajar solos, con el horario que elijas. Viene apagado y tiene topes: dos trabajos a la vez, 12 al día y 25 minutos cada uno.
 

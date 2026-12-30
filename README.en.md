@@ -10,10 +10,12 @@ It is made for people who run a company mostly alone and already pay for Claude.
 
 > **The app and the agents speak Spanish only for now.** This page is here so you can decide whether it is useful to you.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagenes/hoy-oscuro.webp">
   <img src="docs/imagenes/hoy-claro.webp" alt="The Today screen, with the team, the drafts to review and the week's pace">
 </picture>
+</p>
 
 <sub>The company in the screenshots is made up and comes included.</sub>
 

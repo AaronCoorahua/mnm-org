@@ -18,7 +18,7 @@ import type { AgenteDetalle, AgenteId } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 import { Modelo } from "./modelo";
 
-/** Las que trae se actualizan con la app y no se tocan; las tuyas se suman. */
+/** Las que trae se actualizan con la app y no se tocan; lo de tu empresa se suma. */
 function Instrucciones({ id, base, propias }: { id: AgenteId; base: string; propias: string }) {
   const [editando, setEditando] = useState(false);
   const [nuevo, setNuevo] = useState(propias);
@@ -26,15 +26,15 @@ function Instrucciones({ id, base, propias }: { id: AgenteId; base: string; prop
   if (!editando) return (
     <div className="space-y-10 py-6">
       <section>
-        {propias && <><h2 className="mb-3 text-lg font-semibold tracking-tight">Las que agregaste</h2><Texto>{propias}</Texto></>}
-        <Button size="lg" variant="outline" className={cn("rounded-full px-5", propias && "mt-5")} onClick={() => { setNuevo(propias); setEditando(true); }}>{propias ? "Cambiar las tuyas" : "Agregar instrucciones"}</Button>
+        {propias && <><h2 className="mb-3 text-lg font-semibold tracking-tight">De tu empresa</h2><Texto>{propias}</Texto></>}
+        <Button size="lg" variant="outline" className={cn("rounded-full px-5", propias && "mt-5")} onClick={() => { setNuevo(propias); setEditando(true); }}>{propias ? "Cambiar" : "Agregar algo de tu empresa"}</Button>
       </section>
-      <section><h2 className="mb-3 text-lg font-semibold tracking-tight">Las que trae</h2><Texto>{base}</Texto></section>
+      <section><h2 className="mb-3 text-lg font-semibold tracking-tight">Cómo trabaja</h2><Texto>{base}</Texto></section>
     </div>
   );
   return (
     <div className="space-y-4 py-6">
-      <textarea autoFocus value={nuevo} onChange={(e) => setNuevo(e.target.value)} aria-label="Tus instrucciones" placeholder="Por ejemplo: a los clientes grandes les escribo yo." className="field-sizing-content min-h-48 w-full resize-none rounded-2xl border bg-transparent p-4 outline-none focus:border-foreground/30" />
+      <textarea autoFocus value={nuevo} onChange={(e) => setNuevo(e.target.value)} aria-label="De tu empresa" placeholder="Por ejemplo: a los clientes grandes les escribo yo." className="field-sizing-content min-h-48 w-full resize-none rounded-2xl border bg-transparent p-4 outline-none focus:border-foreground/30" />
       <div className="sticky bottom-14 flex gap-2 bg-background py-3 md:bottom-0"><Button size="lg" disabled={nuevo.trim() === propias} className="rounded-full px-5" onClick={() => void guardar()}>Guardar</Button><Button size="lg" variant="ghost" className="rounded-full" onClick={() => setEditando(false)}>Cancelar</Button></div>
     </div>
   );

@@ -12,7 +12,7 @@ En Windows, doble clic en **`abrir.cmd`**. En macOS y Linux, `./abrir.sh`. Se ab
   4. **¿Qué pasó hoy?** Cuéntalo con tus palabras y Coordinación actualiza los clientes, el plan y la caja.
 - **Plan:** todo lo que viene, como tablero o como calendario. Arrastra una tarea a “En marcha” y su agente empieza con lo que dejaron listo los anteriores.
 - **Clientes:** cada uno con su etapa, próximo paso, fecha, último contacto y prioridad, en tabla o en tablero. Al abrirlo cambias cualquier dato y ves su historial: lo que envías y lo que hacen los agentes se anota solo; lo que hablas por fuera lo anotas tú. “Descuidados” son los que no tienen próximo paso, se les pasó la fecha o llevan más de 14 días en silencio.
-- **Equipo:** qué se pasan entre ellos, qué hacen solos (Automático), dónde está lo que vendes (Proyecto) y el historial completo. En el perfil de cada uno están sus archivos, sus listas (caja, pedidos, experimentos) y sus instrucciones. A las que trae le sumas las tuyas, y si chocan ganan las tuyas.
+- **Equipo:** qué se pasan entre ellos, qué hacen solos (Automático), dónde está lo que vendes (Proyecto) y el historial completo. En el perfil de cada uno están sus archivos, sus listas (caja, pedidos, experimentos) y sus instrucciones. Cómo trabaja viene con la app y mejora con cada versión; ahí mismo le agregas lo que solo vale en tu empresa.
 
 Dentro de un trabajo, “Trabajó 2 min” abre sus pasos y pensamientos (Claude los resume en inglés). Lo que lances desde VS Code también aparece aquí. Si cambias el código de la app desde VS Code, cierra su ventana y vuelve a abrirla: se prepara sola.
 

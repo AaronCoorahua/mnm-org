@@ -6,7 +6,7 @@ Aquí se anota lo que cambia en cada versión. El formato es el de [Keep a Chang
 
 ### Agregado
 - Equipo, Proyecto: enlaza la carpeta de lo que vendes y los agentes la leen para saber qué hace y cómo se usa. No pueden cambiarla.
-- Instrucciones propias para cada agente, que se suman a las que trae.
+- En el perfil de cada agente puedes agregar lo que solo vale en tu empresa. Se suma a cómo trabaja, que viene con la app.
 
 ### Cambiado
 - El modelo y las instrucciones de cada agente se guardan en `empresa/` y ya no en los archivos del programa: `git pull` no choca con ellos. Si en la 0.1.0 le cambiaste el modelo a Coordinación, elígelo otra vez.

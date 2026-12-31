@@ -5,6 +5,12 @@ Aquí se anota lo que cambia en cada versión. El formato es el de [Keep a Chang
 ## [Sin publicar]
 
 ### Agregado
+- **Más proveedores.** El equipo, o un solo agente, puede trabajar con Codex (tu plan de ChatGPT), OpenCode (más de 75 proveedores y modelos en tu equipo) o Grok Build, además de Claude. Se elige en Equipo, Proveedores. Se probaron en Windows con un modelo simulado: si algo falla con tu cuenta, cuéntalo en un issue.
+- **Aprenden de ti.** Lo que corriges, pides cambiar o descartas se vuelve lecciones cortas por agente (`/aprender`). Se ven y se quitan en su perfil, y se quedan en tu empresa.
+- **Se arreglan solos lo que pueden.** Con Automático encendido, vuelven a intentar lo que falló, corrigen una vez el borrador que no pasó el control y, si se acaba el cupo, esperan y siguen.
+- Medir un experimento y pagar algo que vence ya crean su tarea. Al marcar hecha la del pago, queda pagado.
+- `AGENTS.md`, para que cualquier programa encuentre las reglas de la carpeta.
+- `python scripts/org.py buscar`: busca en la empresa y en los proyectos enlazados sin mostrar archivos de claves.
 - Equipo, Proyecto: enlaza la carpeta de lo que vendes y los agentes la leen para saber qué hace y cómo se usa. No pueden cambiarla.
 - En el perfil de cada agente puedes agregar lo que solo vale en tu empresa. Se suma a cómo trabaja, que viene con la app.
 - Los videos y audios quedan fuera del repositorio, estén donde estén, y los agentes ya no pueden cambiar la plantilla común de `videos/base`.

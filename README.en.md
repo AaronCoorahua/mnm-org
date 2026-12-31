@@ -6,7 +6,7 @@
 
 **MNM Org is an app that runs on your computer and gives your company a team of agents.** They look for customers, write emails and posts, keep the books and plan the week. You read, correct and decide what goes out.
 
-It is made for people who run a company mostly alone and already pay for Claude. It uses that same plan: no API keys, no extra subscription.
+It is made for people who run a company mostly alone and already pay for Claude or ChatGPT. It uses that same plan: no API keys, no extra subscription.
 
 > **The app and the agents speak Spanish only for now.** This page is here so you can decide whether it is useful to you.
 
@@ -21,7 +21,7 @@ It is made for people who run a company mostly alone and already pay for Claude.
 
 ## Install
 
-You need [Claude Code](https://code.claude.com/docs/en/setup) signed in with a paid plan (Pro or Max), [Node.js 22+](https://nodejs.org), [Python 3.10+](https://www.python.org/downloads/) and [Git](https://git-scm.com).
+You need [Claude Code](https://code.claude.com/docs/en/setup) signed in with a paid plan (Pro or Max), or Codex, OpenCode 1.x or Grok Build with your own account, plus [Node.js 22+](https://nodejs.org), [Python 3.10+](https://www.python.org/downloads/) and [Git](https://git-scm.com).
 
 ```sh
 git clone https://github.com/AaronCoorahua/mnm-org.git
@@ -39,11 +39,13 @@ Coordination splits a goal into dated tasks. Sales finds customers and prepares 
 
 - **Nothing goes out by itself.** They never send, publish or pay. Everything lands in a tray and you send it.
 - **The AI does not do the math.** Balances, dates and goals come from a plain program.
-- **Your data stays on your computer,** out of this repository, with its own history. What an agent reads does go to Claude, as in any Claude Code session.
+- **Your data stays on your computer,** out of this repository, with its own history. What an agent reads does go to the provider you choose, as in any session of that program.
+- **They learn how you like things.** When you correct a draft, it becomes a short lesson they remember. You can see and remove every lesson.
+- **Claude is the most tested.** Codex, OpenCode and Grok were tested on Windows against a simulated model; real-world use is still ahead.
 - **One person, one computer.** No accounts, no email or calendar connections yet. Tested on Windows and Linux; not yet on macOS.
 
 Read [SECURITY.md](SECURITY.md) before adding customer data (in Spanish).
 
 ## License
 
-[MIT](LICENSE). Third-party skills keep [their own licenses](SKILLS-EXTERNOS.md). An independent project, not made or endorsed by Anthropic.
+[MIT](LICENSE). Third-party skills keep [their own licenses](SKILLS-EXTERNOS.md). An independent project, not made or endorsed by Anthropic, OpenAI, OpenCode or xAI.

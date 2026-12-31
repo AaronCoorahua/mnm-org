@@ -6,7 +6,7 @@
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/versión-0.1.0-D92D20" alt="Versión 0.1.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-111113" alt="Licencia MIT"></a>
   <img src="https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-6B6B73" alt="Windows, macOS y Linux">
-  <a href="https://code.claude.com/docs"><img src="https://img.shields.io/badge/usa-Claude%20Code-6B6B73" alt="Usa Claude Code"></a>
+  <a href="docs/GUIA.md#con-qué-programa-trabajan"><img src="https://img.shields.io/badge/Claude%20Code%20%7C%20Codex%20%7C%20OpenCode%20%7C%20Grok-6B6B73" alt="Funciona con Claude Code, Codex, OpenCode y Grok"></a>
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 
 **MNM Org es una app que corre en tu computadora y le da a tu empresa un equipo de agentes.** Buscan clientes, escriben correos y publicaciones, llevan la caja y arman el plan de la semana. Tú lees, corriges y decides qué sale.
 
-Está hecha para quien lleva una empresa casi solo y ya paga Claude. Usa ese mismo plan, sin claves de API ni otra suscripción.
+Está hecha para quien lleva una empresa casi solo y ya paga Claude o ChatGPT. Usa ese mismo plan, sin claves de API ni otra suscripción.
 
 <p>
 <picture>
@@ -34,7 +34,7 @@ Está hecha para quien lleva una empresa casi solo y ya paga Claude. Usa ese mis
 
 Necesitas:
 
-- [Claude Code](https://code.claude.com/docs/en/setup) con tu sesión iniciada y un plan de pago (Pro o Max)
+- [Claude Code](https://code.claude.com/docs/en/setup) con tu sesión iniciada y un plan de pago (Pro o Max). También sirven Codex, OpenCode y Grok Build: [cuál elegir](docs/GUIA.md#con-qué-programa-trabajan)
 - [Node.js 22](https://nodejs.org) o más nuevo
 - [Python 3.10](https://www.python.org/downloads/) o más nuevo
 - [Git](https://git-scm.com)
@@ -98,7 +98,7 @@ Copia `.env.example` como `.env` y pon una [clave de Groq](https://console.groq.
 | <img src="app/public/agentes/operaciones.webp" width="48" alt=""> | **Operaciones** | Responde a tus clientes y arranca a los nuevos | `/soporte` y el mensaje |
 | <img src="app/public/agentes/producto.webp" width="48" alt=""> | **Producto** | Ordena lo que te piden y dice qué vale la pena | `/producto entregas los sábados` |
 
-Se pasan el trabajo entre ellos: cuando un cliente acepta probar, Operaciones recibe la tarea sola. El modelo de cada uno se elige en su perfil. Los [comandos](docs/GUIA.md#los-comandos) son los mismos en la app y en Claude Code.
+Se pasan el trabajo entre ellos: cuando un cliente acepta probar, Operaciones recibe la tarea sola. Con qué modelo trabaja cada uno se elige en su perfil. Los [comandos](docs/GUIA.md#los-comandos) son los mismos con cualquier programa.
 
 ## Cómo se ve un día
 
@@ -129,14 +129,16 @@ Se pasan el trabajo entre ellos: cuando un cliente acepta probar, Operaciones re
 </picture>
 </p>
 
-También pueden trabajar solos, con el horario que elijas. Viene apagado y tiene topes: dos trabajos a la vez, 12 al día y 25 minutos cada uno.
+También pueden trabajar solos, con el horario que elijas. Viene apagado y tiene topes: dos trabajos a la vez, 12 al día y 25 minutos cada uno. Si algo falla lo intentan otra vez, y si se acaba el cupo esperan.
+
+**Y van aprendiendo cómo te gusta.** Cuando corriges un borrador o pides un cambio, lo convierten en una lección corta que recuerdan la próxima vez. Las ves y las quitas en el perfil de cada agente, y se quedan en tu equipo.
 
 ## Lo que puedes esperar
 
 - **Nada sale solo.** No envían, no publican y no pagan. Todo termina en una bandeja y lo mandas tú.
 - **Las cuentas no las hace la IA.** Saldos, fechas y metas salen de un programa que da siempre lo mismo.
 - **Si no lo saben, lo dicen.** Cada borrador pasa un control: un precio que no es tuyo o una cifra sin fuente se marcan antes de que lo leas.
-- **Tus datos se quedan en tu equipo,** en archivos que puedes abrir. No entran a este repositorio y tienen su propio historial. Lo que un agente lee sí viaja a Claude, como cuando lo usas normalmente.
+- **Tus datos se quedan en tu equipo,** en archivos que puedes abrir. No entran a este repositorio y tienen su propio historial. Lo que un agente lee sí viaja al proveedor que elegiste, como cuando lo usas normalmente.
 
 Antes de poner datos de clientes, lee [SECURITY.md](SECURITY.md): dice qué protege y qué no.
 
@@ -145,7 +147,8 @@ Antes de poner datos de clientes, lee [SECURITY.md](SECURITY.md): dice qué prot
 - No se conecta a tu correo, tu calendario ni tus redes.
 - Es para una persona en una computadora. No tiene usuarios ni contraseñas.
 - La app y los agentes hablan solo español.
-- Cada trabajo gasta de tu plan de Claude. Abajo a la izquierda ves cuánto.
+- Cada trabajo gasta de tu cuenta. Con Claude, abajo a la izquierda ves cuánto.
+- Codex, OpenCode y Grok son nuevos aquí: se probaron en Windows con un modelo simulado y falta uso de verdad.
 - Es una versión 0.1. En macOS todavía no se ha probado; en Windows y Linux, sí.
 
 ## Más
@@ -161,4 +164,4 @@ Antes de poner datos de clientes, lee [SECURITY.md](SECURITY.md): dice qué prot
 
 [MIT](LICENSE). Incluye skills de [Corey Haines](https://github.com/coreyhaines31/marketingskills), [Anthropic](https://github.com/anthropics/knowledge-work-plugins) y [GreenSock](https://github.com/greensock/gsap-skills), cada uno con [su licencia](SKILLS-EXTERNOS.md).
 
-MNM Org es un proyecto independiente. No lo hace ni lo respalda Anthropic; Claude es una marca de Anthropic.
+MNM Org es un proyecto independiente. No lo hace ni lo respalda Anthropic; Claude es una marca de Anthropic. Tampoco tiene relación con OpenAI, OpenCode ni xAI.

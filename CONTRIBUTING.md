@@ -35,6 +35,12 @@ Abre esta carpeta y pídele el cambio en el chat. Te pregunta antes de tocar `ap
 
 Cómo actúa un agente va en `.claude/agents/` y `CLAUDE.md`, y le sirve a cualquier empresa. Lo que solo vale en la tuya va en `empresa/`.
 
+Con Codex, OpenCode u otro programa también se puede: `AGENTS.md` los lleva a las mismas reglas.
+
+## Si tocas los programas que mueven a los agentes
+
+Los permisos de cada uno se arman en `app/lib/servidor/aislar.ts` y se prueban en `app/pruebas/motores.test.ts`. Si cambias algo ahí, pruébalo además con el programa de verdad: que lea la empresa, que no lea `.env` ni otra carpeta y que no escriba en `app/`. Para no gastar, apúntalo a un modelo simulado con `CODEX_BIN`, `OPENCODE_BIN` o `GROK_BIN`.
+
 ## Si tu copia tiene datos de tu empresa
 
 Tus carpetas ya están en `.gitignore`. Para que tampoco se cuele el nombre de un cliente en un texto o en el código, activa el control, una sola vez:

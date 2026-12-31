@@ -7,10 +7,19 @@ Cierra la ventana de la app y vuelve a abrir `abrir.cmd` (o `./abrir.sh`). Si di
 En macOS y Linux: `./abrir.sh apagar`. En Windows: abre el Administrador de tareas y termina “Node.js”. Si tienes otros programas con Node abiertos, ciérralos antes.
 
 ### Los agentes fallan apenas empiezan
-Abre una terminal y escribe `claude`. Si no se reconoce, falta instalar Claude Code; si pide entrar, entra con tu cuenta. Si sale que llegaste al límite, espera: la barra de abajo a la izquierda dice cuánto queda.
+Abre una terminal y escribe el nombre del programa que usan: `claude`, `codex`, `opencode` o `grok`. Si no se reconoce, falta instalarlo (Equipo, Proveedores dice cómo); si pide entrar, entra con tu cuenta. Si sale que llegaste al límite, espera, o pon a ese agente con otro programa en su perfil.
+
+### Un proveedor no se deja elegir
+Equipo, Proveedores dice por qué. Antes de dejarte usar uno, la app comprueba que pueda limitarlo a las carpetas de tu empresa:
+- **Codex en Windows** necesita Windows 11 24H2 o 25H2, con las actualizaciones al día.
+- **OpenCode** tiene que ser la versión 1.
+- **Está instalado y dice que no:** cierra la app y vuelve a abrirla. Si lo instalaste en un lugar poco común, dile dónde: `CODEX_BIN=/ruta/a/codex ./abrir.sh`.
+
+### Un agente aprendió algo que no es
+En su perfil, Instrucciones, toca Quitar. No vuelve a aprenderlo.
 
 ### Un agente se queda pidiendo permiso
-Abre `claude` una vez dentro de esta carpeta y acepta que confías en ella.
+Con Claude, abre `claude` una vez dentro de esta carpeta y acepta que confías en ella.
 
 ### “Falta Python”, pero está instalado
 En Windows, vuelve a correr su instalador y marca “Add to PATH”. Si tienes varios, dile cuál: `ORG_PYTHON=/ruta/a/python3`.

@@ -25,6 +25,7 @@
       "Edit(/app/**)",
       "Edit(/scripts/**)",
       "Edit(/plantillas/**)",
+      "Edit(/videos/base/**)",
       "Bash(git push *)",
       "Bash(gh *)",
       "PowerShell(git push *)",

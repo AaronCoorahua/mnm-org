@@ -24,7 +24,7 @@ const PERMITIDO = [
   "Edit(/empresa/negocio.md)", "Edit(/empresa/decisiones.md)",
 ];
 /** El programa no lo cambia nadie que haya lanzado la app. En el chat de Claude Code sí se puede, con permiso de la persona (.claude/settings.json). */
-const NEGADO = ["mcp__*", `Read(${comoRegla(DATOS)}/**)`, ...["app/**", "scripts/**", "plantillas/**", ".claude/**", ".githooks/**", "CLAUDE.md"].map((c) => `Edit(/${c})`), ...["Bash", "PowerShell"].flatMap((c) => [`${c}(git push *)`, `${c}(gh *)`])];
+const NEGADO = ["mcp__*", `Read(${comoRegla(DATOS)}/**)`, ...["app/**", "scripts/**", "plantillas/**", "videos/base/**", ".claude/**", ".githooks/**", "CLAUDE.md"].map((c) => `Edit(/${c})`), ...["Bash", "PowerShell"].flatMap((c) => [`${c}(git push *)`, `${c}(gh *)`])];
 /** Contar qué hace la empresa es lo único que deja a un agente escribir sus metas y sus precios: lo está dictando la persona. */
 const AL_EMPEZAR = ["metas.md", "empresa.json", "voz.md"].map((n) => `Edit(/empresa/${n})`);
 

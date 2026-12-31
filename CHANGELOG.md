@@ -7,6 +7,7 @@ Aquí se anota lo que cambia en cada versión. El formato es el de [Keep a Chang
 ### Agregado
 - Equipo, Proyecto: enlaza la carpeta de lo que vendes y los agentes la leen para saber qué hace y cómo se usa. No pueden cambiarla.
 - En el perfil de cada agente puedes agregar lo que solo vale en tu empresa. Se suma a cómo trabaja, que viene con la app.
+- Los videos y audios quedan fuera del repositorio, estén donde estén, y los agentes ya no pueden cambiar la plantilla común de `videos/base`.
 - Control para quien manda cambios desde una copia con su empresa adentro: un commit con un cliente, tu firma o una clave no pasa. Se activa con `git config core.hooksPath .githooks`.
 
 ### Cambiado

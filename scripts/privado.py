@@ -3,7 +3,8 @@
   python scripts/privado.py            revisa lo que está en git add
 Con `git config core.hooksPath .githooks` se corre solo en cada commit, y si encuentra algo no lo deja pasar.
 
-Conoce tus clientes, tu firma, tus claves y lo que agregues en empresa/privado.txt, una cosa por línea. No sabe leer imágenes: esas las miras tú.
+Conoce tus clientes, tu firma, tus claves y lo que agregues en empresa/privado.txt, una cosa por línea. Tampoco deja pasar lo que .gitignore deja fuera, como los videos, aunque se agregue a la fuerza.
+No sabe leer imágenes: esas las miras tú.
 """
 from __future__ import annotations
 
@@ -74,12 +75,13 @@ def git(*orden: str, entrada: str | None = None) -> str:
 
 
 def revisar(mensaje: str = "") -> int:
-    nuevos = [x for x in git("diff", "--cached", "--name-only", "--diff-filter=d").splitlines() if x]
-    mal = [f"{x}: esa carpeta o archivo es de tu empresa" for x in git("check-ignore", "--no-index", "--stdin", entrada="\n".join(nuevos)).splitlines()]
+    # Con -z, separados por un cero: así un nombre con espacios o tildes, o el salto de línea de Windows, no esconde un archivo.
+    nuevos = [x for x in git("diff", "--cached", "--name-only", "--no-renames", "--diff-filter=d", "-z").split("\0") if x]
+    mal = [f"{x}: es de tu empresa, un video o algo que no se publica" for x in git("check-ignore", "--no-index", "--stdin", "-z", entrada="\0".join(nuevos)).split("\0") if x]
     lineas = agregadas(git("diff", "--cached", "-U0", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/"))
     mal += hallazgos([*lineas, *((x, x) for x in nuevos), ("El mensaje del commit", mensaje)], privados())
     for x in nuevos:
-        if x.lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".pdf")):
+        if x.lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".gif", ".pdf")):
             print(f"Mira tú {x}: no sé leer imágenes.")
     if mal:
         print("Esto no puede ir al repositorio público:\n" + "\n".join(f"- {x}" for x in mal))

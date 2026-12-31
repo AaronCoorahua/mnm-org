@@ -43,7 +43,7 @@ Tus carpetas ya están en `.gitignore`. Para que tampoco se cuele el nombre de u
 git config core.hooksPath .githooks
 ```
 
-Desde ahí, cada commit se compara con tus clientes, tu firma y tus claves, y si encuentra algo no pasa. Agrega lo que quieras cuidar en `empresa/privado.txt`, una cosa por línea. Las imágenes no las sabe leer: haz las capturas con los datos inventados.
+Desde ahí, cada commit se compara con tus clientes, tu firma y tus claves, y si encuentra algo no pasa. Agrega lo que quieras cuidar en `empresa/privado.txt`, una cosa por línea. Los videos y audios no pasan nunca. Las imágenes no las sabe leer: haz las capturas con los datos inventados.
 
 ## Sumar un comando
 

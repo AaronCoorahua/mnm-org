@@ -30,6 +30,14 @@ exportado/
 /bandeja/
 /semanas/
 /videos/*
+# De videos/ solo se comparte la plantilla y sus letras
 !/videos/base/
-/videos/base/gsap.min.js
-/videos/base/musica.wav
+/videos/base/*
+!/videos/base/plantilla.html
+!/videos/base/letras/
+# Un video o un audio no entra, esté en la carpeta que esté
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3

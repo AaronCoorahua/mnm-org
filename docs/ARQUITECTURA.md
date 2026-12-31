@@ -28,6 +28,7 @@ flowchart LR
 | `scripts/org.py` | Las cuentas, el control de los borradores y el ejemplo |
 | `scripts/datos.py` | Las tablas y qué acepta cada una (SQLite) |
 | `scripts/copia.py` | El historial de la empresa, un git aparte |
+| `scripts/privado.py` | Que nada de tu empresa entre en un commit |
 | `scripts/video.mjs` | De HTML a imágenes y MP4 |
 | `.claude/agents/` | Quién es cada agente, con qué modelo y qué herramientas viene. Lo que tu empresa le cambia va en `empresa/modelos.json` y `empresa/agentes/`, y la app lo junta al lanzarlo |
 | `.claude/skills/` | Los comandos (`/correo`, `/plan`...) y la técnica que consultan |

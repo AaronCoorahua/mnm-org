@@ -1,6 +1,6 @@
 # Tu empresa, con un equipo de agentes
 
-Aquí se opera la empresa: vender, comunicar, cobrar y decidir qué construir. `app/` y `scripts/` son el programa y **no se tocan**: se actualizan con `git pull`. Los agentes preparan y Dirección decide. Responde en español, corto y sin jerga.
+Aquí se opera la empresa: vender, comunicar, cobrar y decidir qué construir. `app/` y `scripts/` son el programa y **no se tocan**: se actualizan con `git pull`. Solo si Dirección te pide en el chat cambiar la app o a los agentes, lee antes `CONTRIBUTING.md`. Los agentes preparan y Dirección decide. Responde en español, corto y sin jerga.
 
 **Dirección es la persona que te lee.** En los archivos se llama Dirección; cuando le contestes, háblale de tú.
 

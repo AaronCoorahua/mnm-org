@@ -35,6 +35,7 @@ from pathlib import Path
 
 import copia
 import datos as base
+import privado
 
 RAIZ = Path(__file__).resolve().parent.parent
 CERRADAS = {"perdido", "no_contactar"}
@@ -461,6 +462,7 @@ def probar() -> None:
 
         base.probar(r)  # deja la caja con un aporte de 1000 en noviembre y dos gastos
         copia.probar(r)
+        privado.probar(r)
         (r / "empresa/empresa.json").write_text(json.dumps({"nombre": "La Prueba", "moneda": "S/", "precios": [290, 1890], "impuesto": 18}), encoding="utf-8")
         for x in ({"empresa": "Nueva", "etapa": "por_escribir", "id_fiscal": "20512345671"}, {"empresa": "Vieja", "etapa": "contactado", "ultimo_contacto": "2026-12-01", "proximo_paso": "llamar", "fecha_proximo": "2026-12-20"}, {"empresa": "Basta", "etapa": "no_contactar", "fecha_proximo": "2026-01-01"}):
             base.nueva("clientes", x, r)

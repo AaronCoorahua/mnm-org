@@ -8,9 +8,9 @@ No abras un issue público. Usa [Report a vulnerability](https://github.com/Aaro
 
 - **Solo existe en tu equipo.** Escucha en `127.0.0.1` y rechaza pedidos que lleguen con otro nombre o desde otra página.
 - **Nada sale solo.** Los agentes no tienen permiso para enviar, publicar ni pagar, y no usan las conexiones de tu cuenta de Claude.
-- **Permisos por carpeta.** Cada trabajo solo puede escribir en las carpetas de la empresa. No pueden tocar el programa, sus permisos ni leer `.env`.
+- **Permisos por carpeta.** Cada trabajo solo puede escribir en las carpetas de la empresa. No pueden tocar el programa, sus permisos ni leer `.env`. Si abres Claude Code en esta carpeta y le pides cambiar el programa, te pregunta antes de cada cambio y antes de subir algo.
 - **Tu proyecto, solo para leer.** Si enlazas una carpeta, los agentes la leen y no la cambian. Se les niegan `.git` y los archivos de claves más comunes (`.env`, `*.pem`, `*.key`, `credentials*`). Solo tú enlazas carpetas, desde la app.
-- **Tus datos no van con el código.** Tienen su propio historial en `.historial`, y `.gitignore` los deja fuera de este repositorio.
+- **Tus datos no van con el código.** Tienen su propio historial en `.historial`, y `.gitignore` los deja fuera de este repositorio. Si vas a mandar cambios, activa además [el control de cada commit](CONTRIBUTING.md#si-tu-copia-tiene-datos-de-tu-empresa).
 
 ## Qué no protege
 

@@ -21,10 +21,16 @@
       "Edit(/videos/**)",
       "Bash(node scripts/video.mjs *)"
     ],
-    "deny": [
+    "ask": [
       "Edit(/app/**)",
       "Edit(/scripts/**)",
       "Edit(/plantillas/**)",
+      "Bash(git push *)",
+      "Bash(gh *)",
+      "PowerShell(git push *)",
+      "PowerShell(gh *)"
+    ],
+    "deny": [
       "Edit(/.claude/settings.json)",
       "Read(/.env)",
       "Read(/.env.*)",
@@ -32,11 +38,7 @@
       "Read(/datos.db*)",
       "Edit(/datos.db*)",
       "Edit(/copia/**)",
-      "Edit(/.historial/**)",
-      "Bash(git push *)",
-      "Bash(gh *)",
-      "PowerShell(git push *)",
-      "PowerShell(gh *)"
+      "Edit(/.historial/**)"
     ]
   },
   "showThinkingSummaries": true

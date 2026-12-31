@@ -7,8 +7,10 @@ Aquí se anota lo que cambia en cada versión. El formato es el de [Keep a Chang
 ### Agregado
 - Equipo, Proyecto: enlaza la carpeta de lo que vendes y los agentes la leen para saber qué hace y cómo se usa. No pueden cambiarla.
 - En el perfil de cada agente puedes agregar lo que solo vale en tu empresa. Se suma a cómo trabaja, que viene con la app.
+- Control para quien manda cambios desde una copia con su empresa adentro: un commit con un cliente, tu firma o una clave no pasa. Se activa con `git config core.hooksPath .githooks`.
 
 ### Cambiado
+- En el chat de Claude Code ya puedes pedir cambios a la app: pregunta antes de cada uno y antes de subir algo. Los agentes que lanza la app siguen sin poder.
 - El modelo y las instrucciones de cada agente se guardan en `empresa/` y ya no en los archivos del programa: `git pull` no choca con ellos. Si en la 0.1.0 le cambiaste el modelo a Coordinación, elígelo otra vez.
 
 ### Quitado

@@ -1,0 +1,4 @@
+#!/bin/sh
+# No deja hacer un commit con datos de tu empresa. Se activa con: git config core.hooksPath .githooks
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) p=python ;; *) p=python3 ;; esac
+exec "${ORG_PYTHON:-$p}" scripts/privado.py "$1"

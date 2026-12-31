@@ -23,6 +23,8 @@ const PERMITIDO = [
   ...["ventas", "growth", "finanzas", "producto", "operaciones", "bandeja", "semanas", "videos"].map((c) => `Edit(/${c}/**)`),
   "Edit(/empresa/negocio.md)", "Edit(/empresa/decisiones.md)",
 ];
+/** El programa no lo cambia nadie que haya lanzado la app. En el chat de Claude Code sí se puede, con permiso de la persona (.claude/settings.json). */
+const NEGADO = ["mcp__*", `Read(${comoRegla(DATOS)}/**)`, ...["app/**", "scripts/**", "plantillas/**", ".claude/**", ".githooks/**", "CLAUDE.md"].map((c) => `Edit(/${c})`), ...["Bash", "PowerShell"].flatMap((c) => [`${c}(git push *)`, `${c}(gh *)`])];
 /** Contar qué hace la empresa es lo único que deja a un agente escribir sus metas y sus precios: lo está dictando la persona. */
 const AL_EMPEZAR = ["metas.md", "empresa.json", "voz.md"].map((n) => `Edit(/empresa/${n})`);
 
@@ -219,7 +221,7 @@ export function lanzar(texto: string, quien?: AgenteId, seguir?: string, solo = 
     ...(agente && agente !== "manu" && !entrada.startsWith("/") ? ["--agent", agente] : ["--model", modeloDe("manu"), ...(deManu ? ["--append-system-prompt", deManu] : [])]),
     ...(equipo ? ["--agents", path.join(DATOS, `${id}.equipo`)] : []), "--settings", otras.ajustes,
     "--thinking-display", "summarized",
-    "--disallowedTools", "mcp__*", `Read(${comoRegla(DATOS)}/**)`, ...otras.negar, "--allowedTools", ...PERMITIDO, ...otras.permitir, ...(separar(entrada).comando?.id === "empezar" ? AL_EMPEZAR : [])];
+    "--disallowedTools", ...NEGADO, ...otras.negar, "--allowedTools", ...PERMITIDO, ...otras.permitir, ...(separar(entrada).comando?.id === "empezar" ? AL_EMPEZAR : [])];
   const env = entornoClaude();
   env.ORG_QUIEN = agente ?? separar(pedido).comando?.agente ?? "manu"; // Con esto la base anota quién escribió cada cosa.
   env.CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1"; // Esa memoria es de quien programa; la de la empresa está en empresa/.

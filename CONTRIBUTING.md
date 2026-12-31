@@ -31,11 +31,19 @@ Dónde está cada cosa: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 ## Si programas con Claude Code
 
-Los permisos de esta carpeta son para los agentes de la empresa, así que les prohíben tocar `app/` y `scripts/`. Para programar, ábrelo sin ellos:
+Abre esta carpeta y pídele el cambio en el chat. Te pregunta antes de tocar `app/` o `scripts/` y antes de subir algo. Los agentes que lanza la app no pueden.
+
+Cómo actúa un agente va en `.claude/agents/` y `CLAUDE.md`, y le sirve a cualquier empresa. Lo que solo vale en la tuya va en `empresa/`.
+
+## Si tu copia tiene datos de tu empresa
+
+Tus carpetas ya están en `.gitignore`. Para que tampoco se cuele el nombre de un cliente en un texto o en el código, activa el control, una sola vez:
 
 ```sh
-claude --setting-sources user,local
+git config core.hooksPath .githooks
 ```
+
+Desde ahí, cada commit se compara con tus clientes, tu firma y tus claves, y si encuentra algo no pasa. Agrega lo que quieras cuidar en `empresa/privado.txt`, una cosa por línea. Las imágenes no las sabe leer: haz las capturas con los datos inventados.
 
 ## Sumar un comando
 

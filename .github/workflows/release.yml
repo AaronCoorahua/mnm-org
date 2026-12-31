@@ -1,0 +1,26 @@
+# When a vX.Y.Z tag is pushed, publishes the release with its notes from CHANGELOG.md.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          test "$version" = "$(node -p "require('./app/package.json').version")" || { echo "The tag does not match app/package.json"; exit 1; }
+          awk -v v="[$version]" '/^## /{inside = index($0, v) > 0; next} /^\[.*\]: /{inside = 0} inside' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "$version is missing in CHANGELOG.md"; exit 1; }
+          gh release create "$TAG" --title "$TAG" --notes-file notes.md --verify-tag

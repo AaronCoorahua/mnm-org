@@ -1,4 +1,4 @@
-name: Revisar
+name: Check
 
 on:
   push:
@@ -9,11 +9,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: revisar-${{ github.ref }}
+  group: check-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  revisar:
+  check:
     strategy:
       fail-fast: false
       matrix:
@@ -34,4 +34,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: npm ci --no-audit --no-fund
-      - run: node comprobar.mjs --todo
+      - run: node check.mjs --all

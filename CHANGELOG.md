@@ -1,49 +1,66 @@
-# Cambios
+# Changelog
 
-Aquí se anota lo que cambia en cada versión. El formato es el de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y los números siguen [SemVer](https://semver.org/lang/es/): mientras empiece por 0, una versión intermedia (0.2, 0.3) puede traer cambios que obliguen a ajustar algo.
+What changes in each version. The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the numbers follow [SemVer](https://semver.org): while they start with 0, a middle version (0.2, 0.3) may bring changes that make you adjust something.
 
-## [Sin publicar]
+## [Unreleased]
+
+## [0.3.0] - 2026-12-31
+
+### Added
+- **English and Spanish.** The first time, Today asks which language you work in, and you change it whenever you like at the bottom left. The screens, the answers of the scripts, a new company's templates and the language your agents write in all follow it.
+- Adding another language is copying the `app/locales/en` folder and translating it. The tests tell you if a sentence is missing.
+
+### Changed
+- **Everything has an English name now:** folders, tables, commands, rules, code and documents. `/correo` is `/email`, `bandeja/` is `drafts/`, `datos.db` is `data.db`. The [guide](docs/GUIDE.md#the-commands) has the full list of commands.
+- **If you come from 0.2.0 or earlier, your company is moved on its own** the first time you open the app. Nothing is translated or deleted: only the names change, and the originals are kept in `.before-0.3.0/`. The app stays in Spanish until you change it.
+- The app is opened with `start.cmd` on Windows and `./start.sh` on macOS and Linux. If you had a shortcut to `abrir.cmd`, make it again.
+- `README.md` is in English and `README.es.md` in Spanish. The guide and the other documents are in English.
+- The checks are `npm run check` and `node check.mjs --all`.
+
+### Fixed
+- The made-up company can be brought back after removing it.
 
 ## [0.2.0] - 2026-12-31
 
-### Agregado
-- **Más proveedores.** El equipo, o un solo agente, puede trabajar con Codex (tu plan de ChatGPT), OpenCode (más de 75 proveedores y modelos en tu equipo) o Grok Build, además de Claude. Se elige en Equipo, Proveedores. Se probaron en Windows con un modelo simulado: si algo falla con tu cuenta, cuéntalo en un issue.
-- **Aprenden de ti.** Lo que corriges, pides cambiar o descartas se vuelve lecciones cortas por agente (`/aprender`). Se ven y se quitan en su perfil, y se quedan en tu empresa.
-- **Se arreglan solos lo que pueden.** Con Automático encendido, vuelven a intentar lo que falló, corrigen una vez el borrador que no pasó el control y, si se acaba el cupo, esperan y siguen.
-- Medir un experimento y pagar algo que vence ya crean su tarea. Al marcar hecha la del pago, queda pagado.
-- `AGENTS.md`, para que cualquier programa encuentre las reglas de la carpeta.
-- `python scripts/org.py buscar`: busca en la empresa y en los proyectos enlazados sin mostrar archivos de claves.
-- Equipo, Proyecto: enlaza la carpeta de lo que vendes y los agentes la leen para saber qué hace y cómo se usa. No pueden cambiarla.
-- En el perfil de cada agente puedes agregar lo que solo vale en tu empresa. Se suma a cómo trabaja, que viene con la app.
-- Los videos y audios quedan fuera del repositorio, estén donde estén, y los agentes ya no pueden cambiar la plantilla común de `videos/base`.
-- Control para quien manda cambios desde una copia con su empresa adentro: un commit con un cliente, tu firma o una clave no pasa. Se activa con `git config core.hooksPath .githooks`.
+### Added
+- **More providers.** The team, or a single agent, can work with Codex (your ChatGPT plan), OpenCode (more than 75 providers, and models on your computer) or Grok Build, besides Claude. It is chosen in Team, Providers. They were tested on Windows with a simulated model: if something fails with your account, tell us in an issue.
+- **They learn from you.** What you correct, ask to change or discard becomes short lessons for each agent. You see and remove them in its profile, and they stay in your company.
+- **They fix what they can on their own.** With Automatic on, they try again what failed, fix once the draft that did not pass the check and, if the quota runs out, wait and go on.
+- Measuring an experiment and paying something that is due now create their own task. When you mark the payment's task as done, it is recorded as paid.
+- `AGENTS.md`, so that any program finds the folder's rules.
+- `python scripts/org.py buscar`: searches the company and the linked projects without showing key files.
+- Team, Project: link the folder of what you sell and the agents read it to know what it does and how it is used. They cannot change it.
+- In each agent's profile you can add what only applies to your company. It is added to how it works, which comes with the app.
+- Videos and audio stay out of the repository, wherever they are, and the agents can no longer change the shared template in `videos/base`.
+- A check for whoever sends changes from a copy with their company inside: a commit with a customer, your signature or a key does not go through. It is turned on with `git config core.hooksPath .githooks`.
 
-### Cambiado
-- En el chat de Claude Code ya puedes pedir cambios a la app: pregunta antes de cada uno y antes de subir algo. Los agentes que lanza la app siguen sin poder.
-- El modelo y las instrucciones de cada agente se guardan en `empresa/` y ya no en los archivos del programa: `git pull` no choca con ellos. Si en la 0.1.0 le cambiaste el modelo a Coordinación, elígelo otra vez.
+### Changed
+- In the Claude Code chat you can now ask for changes to the app: it asks before each one and before pushing anything. The agents launched by the app still cannot.
+- Each agent's model and instructions are kept in `empresa/` and no longer in the program's files: `git pull` does not clash with them. If in 0.1.0 you changed Coordination's model, choose it again.
 
-### Quitado
-- El Editor, el agente que cambiaba la app. Así tu copia queda igual al repositorio y `git pull` trae lo nuevo sin conflictos. Si tenía tareas, pasan a ser tuyas.
-- El control que exigía, en un correo en frío, una frase para pedir que no le escriban más.
+### Removed
+- The Editor, the agent that changed the app. That way your copy stays the same as the repository and `git pull` brings what is new without conflicts. If it had tasks, they become yours.
+- The check that required a cold email to have a sentence for asking not to be written to again.
 
-### Corregido
-- `comprobar.mjs --todo` ya no puede empezar rutinas ni tareas si la carpeta tiene una empresa con el trabajo automático encendido.
-- Si mueves o renombras la carpeta, las conversaciones anteriores siguen mostrando bien sus archivos.
+### Fixed
+- `comprobar.mjs --todo` can no longer start routines or tasks if the folder has a company with automatic work turned on.
+- If you move or rename the folder, earlier conversations still show their files correctly.
 
 ## [0.1.0] - 2026-12-30
 
-Primera versión.
+First version.
 
-### Incluye
-- Siete agentes que preparan el trabajo (Coordinación, Ventas, Growth, Video, Finanzas, Operaciones y Producto) y un Editor que cambia la app cuando se lo pides.
-- La app en tu equipo: Hoy, Plan (tablero y calendario), Clientes y Equipo, en claro y en oscuro.
-- 21 comandos, los mismos en la app y en Claude Code.
-- Trabajo automático con horario y topes, apagado al instalar.
-- Control de cada borrador antes de que lo veas, y nada se envía solo.
-- Datos en SQLite y archivos de texto, con historial propio separado del código.
-- Primer uso guiado y una empresa inventada para probar.
-- Windows, macOS y Linux.
+### Included
+- Seven agents that prepare the work (Coordination, Sales, Growth, Video, Finance, Operations and Product) and an Editor that changes the app when you ask.
+- The app on your computer: Today, Plan (board and calendar), Customers and Team, in light and dark.
+- 21 commands, the same in the app and in Claude Code.
+- Automatic work with a schedule and limits, off when installed.
+- A check on every draft before you see it, and nothing is sent on its own.
+- Data in SQLite and text files, with its own history apart from the code.
+- A guided first run and a made-up company to try it with.
+- Windows, macOS and Linux.
 
-[Sin publicar]: https://github.com/AaronCoorahua/mnm-org/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/AaronCoorahua/mnm-org/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/AaronCoorahua/mnm-org/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/AaronCoorahua/mnm-org/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AaronCoorahua/mnm-org/releases/tag/v0.1.0

@@ -1,23 +1,24 @@
-# Seguridad
+# Security
 
-## Avisar de una falla
+## Reporting a flaw
 
-No abras un issue público. Usa [Report a vulnerability](https://github.com/AaronCoorahua/mnm-org/security/advisories/new) y cuenta cómo se repite. Se corrige en la última versión publicada.
+Do not open a public issue. Use [Report a vulnerability](https://github.com/AaronCoorahua/mnm-org/security/advisories/new) and explain how to reproduce it. It is fixed in the latest published version.
 
-## Qué protege la app
+## What the app protects
 
-- **Solo existe en tu equipo.** Escucha en `127.0.0.1` y rechaza pedidos que lleguen con otro nombre o desde otra página.
-- **Nada sale solo.** Los agentes no tienen permiso para enviar, publicar ni pagar, y no usan las conexiones de tu cuenta.
-- **Permisos por carpeta.** Cada trabajo solo puede escribir en las carpetas de la empresa. No pueden tocar el programa, sus permisos ni leer `.env`. Si abres Claude Code en esta carpeta y le pides cambiar el programa, te pregunta antes de cada cambio y antes de subir algo.
-- **Solo programas que se pueden limitar.** Antes de dejarte elegir Codex, la app prueba que se pueda encerrar en tu equipo, y de OpenCode acepta solo la versión cuyos permisos conoce.
-- **Lo que aprenden lo ves tú.** Tienen la orden de aprender solo de lo que corriges o de lo que comprobaron aquí, nunca de una página o un correo, y la base rechaza las lecciones con enlaces o direcciones. Están en el perfil de cada agente, con su porqué y un botón para quitarlas.
-- **Tu proyecto, solo para leer.** Si enlazas una carpeta, los agentes la leen y no la cambian. Se les niegan `.git` y los archivos de claves más comunes (`.env`, `*.pem`, `*.key`, `credentials*`). Solo tú enlazas carpetas, desde la app.
-- **Tus datos no van con el código.** Tienen su propio historial en `.historial`, y `.gitignore` los deja fuera de este repositorio. Si vas a mandar cambios, activa además [el control de cada commit](CONTRIBUTING.md#si-tu-copia-tiene-datos-de-tu-empresa).
+- **It only exists on your computer.** It listens on `127.0.0.1` and rejects requests that arrive under another name or from another page.
+- **Nothing goes out by itself.** The agents have no permission to send, publish or pay, and they do not use the connections in your account.
+- **Permissions by folder.** Each job can only write in the company folders. They cannot touch the program or its permissions, or read `.env`. If you open Claude Code in this folder and ask it to change the program, it asks you before each change and before pushing anything.
+- **Only programs that can be limited.** Before letting you choose Codex, the app tests that it can be confined on your computer, and it only accepts the version of OpenCode whose permissions it knows.
+- **You see what they learn.** They are told to learn only from what you correct or from what they verified here, never from a page or an email, and the database rejects lessons with links or addresses. Lessons are in each agent's profile, with their reason and a button to remove them.
+- **Your project, read-only.** If you link a folder, the agents read it and do not change it. They are denied `.git` and the most common key files (`.env`, `*.pem`, `*.key`, `credentials*`). Only you link folders, from the app.
+- **Your data does not travel with the code.** It has its own history in `.history`, and `.gitignore` keeps it out of this repository. If you are going to send changes, also turn on [the check on every commit](CONTRIBUTING.md#if-your-copy-holds-your-companys-data).
 
-## Qué no protege
+## What it does not protect
 
-- **Lo que lee un agente viaja al proveedor que elegiste**, igual que cuando usas su programa: Anthropic, OpenAI, xAI o el que conectes en OpenCode. Mira qué hace cada uno con lo que recibe. Lo que dictas por voz viaja a Groq y al reconocimiento de tu navegador. No pongas en la empresa lo que no pueda salir de tu equipo, ni enlaces un proyecto con claves escritas en el código o con datos de clientes adentro.
-- **Los permisos dependen del programa, y casi nunca son una caja cerrada.** Con Claude Code, OpenCode y Grok los hace cumplir el propio programa: una falla suya los abre. Con Codex los hace cumplir el sistema y sus comandos no tienen internet, pero adentro puede correr cualquier comando, también uno que cambie `datos.db` sin pasar por el script. Para eso está el historial.
-- **Las instrucciones escondidas existen.** Una página web puede traer instrucciones escondidas. Los agentes tienen la orden de tratarlas como dato, y eso baja el riesgo sin quitarlo.
-- **No hay usuario ni contraseña.** Quien use tu sesión de la computadora ve todo. No publiques el puerto en internet.
-- **`datos.db` y `.historial` no van cifrados.** Cifra el disco si te preocupa perder el equipo.
+- **What an agent reads travels to the provider you chose**, just as when you use its program: Anthropic, OpenAI, xAI or whichever one you connect in OpenCode. Look at what each one does with what it receives. What you dictate travels to Groq and to your browser's speech recognition. Do not put in the company anything that must not leave your computer, and do not link a project with keys written in the code or customer data inside.
+- **The permissions depend on the program, and they are almost never a sealed box.** With Claude Code, OpenCode and Grok, the program itself enforces them: a flaw in it opens them. With Codex the system enforces them and its commands have no internet, but inside it can run any command, including one that changes `data.db` without going through the script. That is what the history is for.
+- **Hidden instructions exist.** A web page can carry hidden instructions. The agents are told to treat them as data, which lowers the risk without removing it.
+- **There is no user or password.** Whoever uses your session on the computer sees everything. Do not expose the port to the internet.
+- **`data.db` and `.history` are not encrypted.** Encrypt the disk if losing the computer worries you.
+- **Coming from a version before 0.3.0**, `.before-0.3.0/` keeps a copy of your files with their old names. It holds the same data as your company: delete it once you have checked that everything is there.

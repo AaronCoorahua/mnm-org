@@ -1,11 +1,11 @@
-name: Una idea
-description: Algo que te haría falta
+name: An idea
+description: Something you are missing
 labels: [idea]
 body:
   - type: textarea
-    id: problema
-    attributes: { label: Qué te cuesta hoy, description: La última vez que te pasó y cómo lo resolviste. }
+    id: problem
+    attributes: { label: What is hard today, description: "The last time it happened to you and how you solved it. English or Spanish, as you prefer." }
     validations: { required: true }
   - type: textarea
     id: idea
-    attributes: { label: Qué te gustaría que pasara }
+    attributes: { label: What you would like to happen }

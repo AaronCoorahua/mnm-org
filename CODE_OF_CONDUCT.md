@@ -1,7 +1,7 @@
-# Código de conducta
+# Code of conduct
 
-Este proyecto adopta el [Contributor Covenant, versión 2.1](https://www.contributor-covenant.org/es/version/2/1/code_of_conduct/).
+This project adopts the [Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).
 
-En corto: trata a los demás con respeto, critica el código y no a la persona, y no compartas datos privados de nadie. No se aceptan insultos, acoso ni discriminación.
+In short: treat others with respect, criticize the code and not the person, and do not share anyone's private data. Insults, harassment and discrimination are not accepted.
 
-Si algo no va bien, avisa a quien mantiene el proyecto por un [reporte privado](https://github.com/AaronCoorahua/mnm-org/security/advisories/new). Se trata con reserva y puede terminar en un aviso, en borrar el comentario o en dejar fuera a quien lo hizo.
+If something is wrong, tell whoever maintains the project through a [private report](https://github.com/AaronCoorahua/mnm-org/security/advisories/new). It is handled confidentially and may end in a warning, in the comment being deleted or in the person being left out.

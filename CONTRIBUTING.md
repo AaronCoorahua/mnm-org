@@ -1,8 +1,10 @@
-# Cómo ayudar
+# How to help
 
-Gracias por querer mejorar MNM Org. Para algo chico, manda el cambio directo. Para algo grande, abre antes un issue: así no trabajas en algo que quizá no entre.
+Thank you for wanting to improve MNM Org. For something small, send the change directly. For something big, open an issue first, so you do not work on something that may not go in.
 
-## Preparar tu copia
+Code, comments, rules and documents are in English. What people read in the app comes from `app/locales/`, in every language.
+
+## Set up your copy
 
 ```sh
 git clone https://github.com/AaronCoorahua/mnm-org.git
@@ -11,58 +13,73 @@ npm ci
 npm run dev        # http://127.0.0.1:4100
 ```
 
-En Hoy, toca “Mirar con datos inventados” para trabajar con una empresa inventada. **No pruebes con datos de clientes reales.**
+In Today, click “Look around with made-up data” to work with a made-up company. **Do not test with data from real customers.**
 
-## Antes de mandar un cambio
+## Before sending a change
 
 ```sh
-npm run revisar              # tipos, reglas de código y pruebas
-node comprobar.mjs --todo    # lo mismo, y además prepara la versión final
+npm run check           # types, code rules and tests
+node check.mjs --all    # the same, and it also builds the final version
 ```
 
-Tiene que terminar en “Todo bien.” Es lo mismo que corre en GitHub, en Windows y en Linux.
+It has to end with “All good.” It is the same thing that runs on GitHub, on Windows and on Linux.
 
-- Un cambio por pull request, lo más chico que lo resuelva entero.
-- Si tocas una regla, un cálculo o los datos, agrega su prueba.
-- Si se ve en pantalla, pon una captura en claro y otra en oscuro, y lee antes [scripts/ui/UI.md](scripts/ui/UI.md).
-- Si cambia cómo se usa, ponlo en [docs/GUIA.md](docs/GUIA.md) y en “Sin publicar” de [CHANGELOG.md](CHANGELOG.md).
+- One change per pull request, as small as possible while solving it completely.
+- If you touch a rule, a calculation or the data, add its test.
+- If it shows on screen, include one screenshot in light and one in dark, and read [scripts/ui/UI.md](scripts/ui/UI.md) first.
+- If it changes how the app is used, put it in [docs/GUIDE.md](docs/GUIDE.md) and under “Unreleased” in [CHANGELOG.md](CHANGELOG.md).
 
-Dónde está cada cosa: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+Where everything is: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Si programas con Claude Code
+## Texts and languages
 
-Abre esta carpeta y pídele el cambio en el chat. Te pregunta antes de tocar `app/` o `scripts/` y antes de subir algo. Los agentes que lanza la app no pueden.
+No text for people is written in the code. In a screen it is `tr("customers.add")`, in the scripts `t("...")`, and the sentence lives in `app/locales/<language>/`:
 
-Cómo actúa un agente va en `.claude/agents/` y `CLAUDE.md`, y le sirve a cualquier empresa. Lo que solo vale en la tuya va en `empresa/`.
+| File | What it holds |
+|---|---|
+| `app.json` | What the app shows |
+| `cli.json` | What the scripts answer |
+| `style.json` | How that language is written in the drafts: the words that sound like a robot, and similar |
+| `templates/empty/`, `templates/example/` | What a new company starts with, and the made-up one |
 
-Con Codex, OpenCode u otro programa también se puede: `AGENTS.md` los lleva a las mismas reglas.
+Plurals, dates and numbers use [ICU messages](https://formatjs.github.io/docs/core-concepts/icu-syntax/) through [use-intl](https://next-intl.dev/docs/environments/core-library).
 
-## Si tocas los programas que mueven a los agentes
+**To add a language:** copy `app/locales/en` with the new language's code, translate the files and add its line to `LOCALES` in `app/lib/i18n.ts`. It shows up in the menu and in the first run. The tests tell you if a sentence or a value inside it is missing.
 
-Los permisos de cada uno se arman en `app/lib/servidor/aislar.ts` y se prueban en `app/pruebas/motores.test.ts`. Si cambias algo ahí, pruébalo además con el programa de verdad: que lea la empresa, que no lea `.env` ni otra carpeta y que no escriba en `app/`. Para no gastar, apúntalo a un modelo simulado con `CODEX_BIN`, `OPENCODE_BIN` o `GROK_BIN`.
+## If you code with Claude Code
 
-## Si tu copia tiene datos de tu empresa
+Open this folder and ask for the change in the chat. It asks you before touching `app/` or `scripts/` and before pushing anything. The agents launched by the app cannot do that.
 
-Tus carpetas ya están en `.gitignore`. Para que tampoco se cuele el nombre de un cliente en un texto o en el código, activa el control, una sola vez:
+How an agent behaves goes in `.claude/agents/` and `CLAUDE.md`, and serves any company. What only applies to yours goes in `company/`.
+
+Codex, OpenCode and other programs work too: `AGENTS.md` takes them to the same rules.
+
+## If you touch the programs that drive the agents
+
+Each one's permissions are put together in `app/lib/server/confine.ts` and tested in `app/tests/engines.test.ts`. If you change something there, also try it with the real program: that it reads the company, that it does not read `.env` or another folder, and that it does not write in `app/`. To avoid spending, point it to a simulated model with `CODEX_BIN`, `OPENCODE_BIN` or `GROK_BIN`.
+
+## If your copy holds your company's data
+
+Your folders are already in `.gitignore`. So that a customer's name does not slip into a text or the code either, turn on the check, just once:
 
 ```sh
 git config core.hooksPath .githooks
 ```
 
-Desde ahí, cada commit se compara con tus clientes, tu firma y tus claves, y si encuentra algo no pasa. Agrega lo que quieras cuidar en `empresa/privado.txt`, una cosa por línea. Los videos y audios no pasan nunca. Las imágenes no las sabe leer: haz las capturas con los datos inventados.
+From then on every commit is compared with your customers, your signature and your keys, and if it finds something it does not go through. Add whatever you want to look after in `company/private.txt`, one per line. Videos and audio never go through. It cannot read images: take the screenshots with the made-up data.
 
-## Sumar un comando
+## Adding a command
 
-1. Crea `.claude/skills/tu-comando/SKILL.md`. Copia uno parecido.
-2. Agrégalo a `COMANDOS` en `app/lib/agentes.ts` y a la tabla de `docs/GUIA.md`.
-3. Pruébalo con el ejemplo. Un comando prepara y deja el resultado en `bandeja/`; nunca envía, publica ni paga.
+1. Create `.claude/skills/your-command/SKILL.md`. Copy a similar one.
+2. Add it to `COMMANDS` in `app/lib/agents.ts`, its label to `commands` in each `app/locales/<language>/app.json`, and its row to the table in `docs/GUIDE.md`.
+3. Try it with the example. A command prepares and leaves the result in `drafts/`; it never sends, publishes or pays.
 
-## Lo que no va a entrar
+## What will not go in
 
-- Enviar, publicar o pagar sin que una persona lo apruebe.
-- Correos en lote, o sacar datos de redes de forma automática.
-- Guardar los datos de la empresa fuera de su equipo.
+- Sending, publishing or paying without a person approving it.
+- Bulk email, or scraping data from social networks.
+- Keeping the company's data outside its computer.
 
-## Sacar una versión
+## Releasing a version
 
-Quien mantiene el proyecto cambia el número en `app/package.json`, pasa “Sin publicar” a la versión nueva en `CHANGELOG.md` y sube la etiqueta `vX.Y.Z`. GitHub publica la versión con esas notas.
+Whoever maintains the project changes the number in `app/package.json`, moves “Unreleased” to the new version in `CHANGELOG.md` and pushes the `vX.Y.Z` tag. GitHub publishes the version with those notes.

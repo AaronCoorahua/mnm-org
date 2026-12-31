@@ -1,0 +1,19 @@
+name: Something failed
+description: The app does not open, an agent was left halfway or something gives a wrong result
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "What you did, what you expected and what you saw. Remove real customer names, emails and amounts. English or Spanish, as you prefer." }
+    validations: { required: true }
+  - type: dropdown
+    id: system
+    attributes: { label: System, options: [Windows, macOS, Linux] }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: MNM Org version, placeholder: 0.3.0 }
+    validations: { required: true }
+  - type: textarea
+    id: output
+    attributes: { label: What the black window says, description: The last thing it wrote. Check that it has no data of yours., render: text }

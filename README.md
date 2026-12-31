@@ -1,71 +1,73 @@
 <p align="center">
-  <img src="docs/imagenes/portada.webp" alt="MNM Org: tu empresa, con un equipo de agentes" width="100%">
+  <img src="docs/images/cover.webp" alt="MNM Org: your company, with a team of agents" width="100%">
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/versión-0.2.0-D92D20" alt="Versión 0.2.0"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-111113" alt="Licencia MIT"></a>
-  <img src="https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-6B6B73" alt="Windows, macOS y Linux">
-  <a href="docs/GUIA.md#con-qué-programa-trabajan"><img src="https://img.shields.io/badge/Claude%20Code%20%7C%20Codex%20%7C%20OpenCode%20%7C%20Grok-6B6B73" alt="Funciona con Claude Code, Codex, OpenCode y Grok"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.3.0-D92D20" alt="Version 0.3.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111113" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-6B6B73" alt="Windows, macOS and Linux">
+  <a href="docs/GUIDE.md#which-program-they-run-on"><img src="https://img.shields.io/badge/Claude%20Code%20%7C%20Codex%20%7C%20OpenCode%20%7C%20Grok-6B6B73" alt="Works with Claude Code, Codex, OpenCode and Grok"></a>
 </p>
 
 <p align="center">
-  <a href="#instalar">Instalar</a> &nbsp;|&nbsp;
-  <a href="#el-equipo">El equipo</a> &nbsp;|&nbsp;
-  <a href="docs/GUIA.md">Guía</a> &nbsp;|&nbsp;
-  <a href="CHANGELOG.md">Cambios</a> &nbsp;|&nbsp;
-  <a href="README.en.md">English</a>
+  <a href="#install">Install</a> &nbsp;|&nbsp;
+  <a href="#the-team">The team</a> &nbsp;|&nbsp;
+  <a href="docs/GUIDE.md">Guide</a> &nbsp;|&nbsp;
+  <a href="CHANGELOG.md">Changes</a> &nbsp;|&nbsp;
+  <a href="README.es.md">Español</a>
 </p>
 
-**MNM Org es una app que corre en tu computadora y le da a tu empresa un equipo de agentes.** Buscan clientes, escriben correos y publicaciones, llevan la caja y arman el plan de la semana. Tú lees, corriges y decides qué sale.
+**MNM Org is an app that runs on your computer and gives your company a team of agents.** They look for customers, write emails and posts, keep the cash book and put the week's plan together. You read, correct and decide what goes out.
 
-Está hecha para quien lleva una empresa casi solo y ya paga Claude o ChatGPT. Usa ese mismo plan, sin claves de API ni otra suscripción.
+It is made for people who run a company mostly alone and already pay for Claude or ChatGPT. It uses that same plan, with no API keys and no other subscription.
 
 <p>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/imagenes/hoy-oscuro.webp">
-  <img src="docs/imagenes/hoy-claro.webp" alt="La pantalla Hoy, con el equipo, lo que hay por revisar y el ritmo de la semana">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/today-dark.webp">
+  <img src="docs/images/today-light.webp" alt="The Today screen, with the team, what there is to review and the week's pace">
 </picture>
 </p>
 
-<sub>Todas las capturas son de Tostaduría Nube Baja, una empresa inventada que viene incluida.</sub>
+<sub>All the screenshots are of Low Cloud Coffee, a made-up company that comes included.</sub>
 
-## Instalar
+## Install
 
-Necesitas:
+You need:
 
-- [Claude Code](https://code.claude.com/docs/en/setup) con tu sesión iniciada y un plan de pago (Pro o Max). También sirven Codex, OpenCode y Grok Build: [cuál elegir](docs/GUIA.md#con-qué-programa-trabajan)
-- [Node.js 22](https://nodejs.org) o más nuevo
-- [Python 3.10](https://www.python.org/downloads/) o más nuevo
+- [Claude Code](https://code.claude.com/docs/en/setup), signed in, with a paid plan (Pro or Max). Codex, OpenCode and Grok Build work too: [which one to choose](docs/GUIDE.md#which-program-they-run-on)
+- [Node.js 22](https://nodejs.org) or newer
+- [Python 3.10](https://www.python.org/downloads/) or newer
 - [Git](https://git-scm.com)
 
-**1. Baja el proyecto**
+**1. Download the project**
 
 ```sh
 git clone https://github.com/AaronCoorahua/mnm-org.git
 cd mnm-org
 ```
 
-**2. Ábrelo**
+**2. Open it**
 
-| Windows | macOS y Linux |
+| Windows | macOS and Linux |
 |---|---|
-| Doble clic en `abrir.cmd` | `./abrir.sh` |
+| Double-click `start.cmd` | `./start.sh` |
 
-La primera vez instala lo que falta y tarda un par de minutos. Después abre en segundos, en `http://127.0.0.1:4100`.
+The first time it installs what is missing and takes a couple of minutes. After that it opens in seconds, at `http://127.0.0.1:4100`.
 
-**3. Cuéntale de tu empresa**
+**3. Choose the language and tell it about your company**
 
-En Hoy, toca **Contarlo** y di qué vendes, a quién, cuánto cuesta y qué quieres lograr. Con eso todo el equipo trabaja para tu empresa: los comandos son iguales para todos, pero leen lo que contaste antes de empezar.
+Today first asks which language you work in, English or Spanish. You change it whenever you like, at the bottom left.
 
-Si prefieres mirar antes, toca **Mirar con datos inventados** y quítalos cuando quieras.
+Then click **Tell them** and say what you sell, to whom, what it costs and what you want to achieve. With that, the whole team works for your company: the commands are the same for everyone, but they read what you told them before starting.
 
-**4. Enlaza tu proyecto, si vendes un programa o una web**
+If you would rather look first, click **Look around with made-up data** and remove it whenever you like.
 
-En Equipo, Proyecto, elige su carpeta. Los agentes la leen para saber cómo se usa y no la cambian. Es más fácil si las dos carpetas están juntas: [cómo ordenarlas](docs/GUIA.md#enlazar-tu-proyecto).
+**4. Link your project, if you sell software or a website**
+
+In Team, Project, choose its folder. The agents read it to know how it is used, and do not change it. It is easier if the two folders are together: [how to arrange them](docs/GUIDE.md#linking-your-project).
 
 <details>
-<summary>Actualizar a una versión nueva</summary>
+<summary>Updating to a new version</summary>
 
 <br>
 
@@ -73,95 +75,94 @@ En Equipo, Proyecto, elige su carpeta. Los agentes la leen para saber cómo se u
 git pull
 ```
 
-Cierra la app y vuelve a abrirla: se prepara sola. Tus datos no se tocan. Si git dice que hay conflictos, mira [docs/PROBLEMAS.md](docs/PROBLEMAS.md).
+Close the app and open it again: it gets itself ready. If you come from 0.2.0 or earlier, your folders and tables move to English names and the originals are kept in `.before-0.3.0/`. If git says there are conflicts, see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
 </details>
 
 <details>
-<summary>Dictar en vez de escribir (opcional)</summary>
+<summary>Dictating instead of typing (optional)</summary>
 
 <br>
 
-Copia `.env.example` como `.env` y pon una [clave de Groq](https://console.groq.com/keys). Lo que dictas viaja a Groq y al reconocimiento de voz de tu navegador.
+Copy `.env.example` as `.env` and add a [Groq key](https://console.groq.com/keys). What you dictate travels to Groq and to your browser's speech recognition.
 
 </details>
 
-## El equipo
+## The team
 
-| | Agente | Qué hace | Pruébalo con |
+| | Agent | What it does | Try it with |
 |:-:|---|---|---|
-| <img src="app/public/agentes/manu.webp" width="48" alt=""> | **Coordinación** | Le dices qué quieres lograr y lo reparte, con fechas | `/plan ocho pedidos al mes para marzo` |
-| <img src="app/public/agentes/ventas.webp" width="48" alt=""> | **Ventas** | Busca clientes, prepara mensajes y reuniones | `/prospectar 5` |
-| <img src="app/public/agentes/growth.webp" width="48" alt=""> | **Growth** | Publicaciones, novedades y competencia | `/calendario` |
-| <img src="app/public/agentes/video.webp" width="48" alt=""> | **Video** | De una idea a un video corto | `/video cómo se tuesta un lote` |
-| <img src="app/public/agentes/finanzas.webp" width="48" alt=""> | **Finanzas** | La caja, los vencimientos y los precios | `/finanzas pagué 60 de Google hoy` |
-| <img src="app/public/agentes/operaciones.webp" width="48" alt=""> | **Operaciones** | Responde a tus clientes y arranca a los nuevos | `/soporte` y el mensaje |
-| <img src="app/public/agentes/producto.webp" width="48" alt=""> | **Producto** | Ordena lo que te piden y dice qué vale la pena | `/producto entregas los sábados` |
+| <img src="app/public/agents/coordinator.webp" width="48" alt=""> | **Coordination** | You say what you want to achieve and it hands it out, with dates | `/plan eight orders a month by March` |
+| <img src="app/public/agents/sales.webp" width="48" alt=""> | **Sales** | Finds customers, prepares messages and meetings | `/prospect 5` |
+| <img src="app/public/agents/growth.webp" width="48" alt=""> | **Growth** | Posts, news and competitors | `/calendar` |
+| <img src="app/public/agents/video.webp" width="48" alt=""> | **Video** | From an idea to a short video | `/video how a batch is roasted` |
+| <img src="app/public/agents/finance.webp" width="48" alt=""> | **Finance** | The cash book, the bills and the prices | `/finance I paid Google 60 today` |
+| <img src="app/public/agents/operations.webp" width="48" alt=""> | **Operations** | Answers your customers and gets the new ones started | `/support` and the message |
+| <img src="app/public/agents/product.webp" width="48" alt=""> | **Product** | Sorts what people ask you for and says what is worth it | `/product Saturday deliveries` |
 
-Se pasan el trabajo entre ellos: cuando un cliente acepta probar, Operaciones recibe la tarea sola. Con qué modelo trabaja cada uno se elige en su perfil. Los [comandos](docs/GUIA.md#los-comandos) son los mismos con cualquier programa.
+They hand work to each other: when a customer agrees to try, Operations gets the task on its own. Which model each one works with is chosen in its profile. The [commands](docs/GUIDE.md#the-commands) are the same with any program.
 
-## Cómo se ve un día
+## What a day looks like
 
-**Lees lo que prepararon.** Copias el texto, lo envías tú y marcas “Ya lo envié”. El cliente queda al día.
-
-<p>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/imagenes/borrador-oscuro.webp">
-  <img src="docs/imagenes/borrador-claro.webp" alt="Un correo por revisar, con los botones Copiar texto, Ya lo envié, Editar y Pedir cambios">
-</picture>
-</p>
-
-**Ves en qué va cada cliente** y qué toca hacer, con fecha.
+**You read what they prepared.** You copy the text, send it yourself and click “I sent it”. The customer is brought up to date.
 
 <p>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/imagenes/clientes-oscuro.webp">
-  <img src="docs/imagenes/clientes-claro.webp" alt="La tabla de clientes, con etapa, próximo paso y fecha">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/draft-dark.webp">
+  <img src="docs/images/draft-light.webp" alt="An email to review, with the buttons Copy text, I sent it, Edit and Ask for changes">
 </picture>
 </p>
 
-**Mueves el plan.** Arrastra una tarea a “En marcha” y su agente empieza.
+**You see where each customer stands** and what is next, with a date.
 
 <p>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/imagenes/plan-oscuro.webp">
-  <img src="docs/imagenes/plan-claro.webp" alt="El plan como tablero, con las tareas del equipo y las tuyas">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/customers-dark.webp">
+  <img src="docs/images/customers-light.webp" alt="The customers table, with stage, next step and date">
 </picture>
 </p>
 
-También pueden trabajar solos, con el horario que elijas. Viene apagado y tiene topes: dos trabajos a la vez, 12 al día y 25 minutos cada uno. Si algo falla lo intentan otra vez, y si se acaba el cupo esperan.
+**You move the plan.** Drag a task to “In progress” and its agent starts.
 
-**Y van aprendiendo cómo te gusta.** Cuando corriges un borrador o pides un cambio, lo convierten en una lección corta que recuerdan la próxima vez. Las ves y las quitas en el perfil de cada agente, y se quedan en tu equipo.
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/plan-dark.webp">
+  <img src="docs/images/plan-light.webp" alt="The plan as a board, with the team's tasks and yours">
+</picture>
+</p>
 
-## Lo que puedes esperar
+They can also work on their own, on the schedule you choose. It comes turned off and has limits: two jobs at a time, 12 a day and 25 minutes each. If something fails they try again, and if the quota runs out they wait.
 
-- **Nada sale solo.** No envían, no publican y no pagan. Todo termina en una bandeja y lo mandas tú.
-- **Las cuentas no las hace la IA.** Saldos, fechas y metas salen de un programa que da siempre lo mismo.
-- **Si no lo saben, lo dicen.** Cada borrador pasa un control: un precio que no es tuyo o una cifra sin fuente se marcan antes de que lo leas.
-- **Tus datos se quedan en tu equipo,** en archivos que puedes abrir. No entran a este repositorio y tienen su propio historial. Lo que un agente lee sí viaja al proveedor que elegiste, como cuando lo usas normalmente.
+**And they learn how you like things.** When you correct a draft or ask for a change, they turn it into a short lesson they remember next time. You see and remove them in each agent's profile, and they stay on your computer.
 
-Antes de poner datos de clientes, lee [SECURITY.md](SECURITY.md): dice qué protege y qué no.
+## What you can expect
 
-## Lo que todavía no
+- **Nothing goes out by itself.** They do not send, publish or pay. Everything ends up waiting for your review, and you send it.
+- **The AI does not do the math.** Balances, dates and goals come from a program that always gives the same answer.
+- **If they do not know, they say so.** Every draft goes through a check: a price that is not yours or a figure without a source is marked before you read it.
+- **Your data stays on your computer,** in files you can open. It does not enter this repository and has its own history. What an agent reads does travel to the provider you chose, as when you use it normally.
 
-- No se conecta a tu correo, tu calendario ni tus redes.
-- Es para una persona en una computadora. No tiene usuarios ni contraseñas.
-- La app y los agentes hablan solo español.
-- Cada trabajo gasta de tu cuenta. Con Claude, abajo a la izquierda ves cuánto.
-- Codex, OpenCode y Grok son nuevos aquí: se probaron en Windows con un modelo simulado y falta uso de verdad.
-- Es una versión 0.2. En macOS todavía no se ha probado; en Windows y Linux, sí.
+Before adding customer data, read [SECURITY.md](SECURITY.md): it says what is protected and what is not.
 
-## Más
+## What it does not do yet
+
+- It does not connect to your email, your calendar or your social networks.
+- It is for one person on one computer. It has no users or passwords.
+- Each job spends from your account. With Claude, you see how much at the bottom left.
+- Codex, OpenCode and Grok are new here: they were tested on Windows with a simulated model and still need real use.
+- It is a 0.3 version. It has not been tested on macOS yet; on Windows and Linux, it has.
+
+## More
 
 | | |
 |---|---|
-| [Guía de uso](docs/GUIA.md) | Cada pantalla, cada comando y el trabajo automático |
-| [Si algo falla](docs/PROBLEMAS.md) | No abre, un agente falla, recuperar algo borrado |
-| [Cómo está hecho](docs/ARQUITECTURA.md) | Las piezas y dónde está cada cosa |
-| [Cómo ayudar](CONTRIBUTING.md) | Preparar tu copia, sumar un comando, mandar un cambio |
+| [User guide](docs/GUIDE.md) | Every screen, every command and automatic work |
+| [If something fails](docs/TROUBLESHOOTING.md) | It does not open, an agent fails, recovering something deleted |
+| [How it is built](docs/ARCHITECTURE.md) | The pieces and where everything is |
+| [How to help](CONTRIBUTING.md) | Set up your copy, add a command or a language, send a change |
 
-## Licencia
+## License
 
-[MIT](LICENSE). Incluye skills de [Corey Haines](https://github.com/coreyhaines31/marketingskills), [Anthropic](https://github.com/anthropics/knowledge-work-plugins) y [GreenSock](https://github.com/greensock/gsap-skills), cada uno con [su licencia](SKILLS-EXTERNOS.md).
+[MIT](LICENSE). Includes skills by [Corey Haines](https://github.com/coreyhaines31/marketingskills), [Anthropic](https://github.com/anthropics/knowledge-work-plugins) and [GreenSock](https://github.com/greensock/gsap-skills), each with [its own license](THIRD-PARTY-SKILLS.md).
 
-MNM Org es un proyecto independiente. No lo hace ni lo respalda Anthropic; Claude es una marca de Anthropic. Tampoco tiene relación con OpenAI, OpenCode ni xAI.
+MNM Org is an independent project. It is not made or endorsed by Anthropic; Claude is a trademark of Anthropic. It has no relation to OpenAI, OpenCode or xAI either.

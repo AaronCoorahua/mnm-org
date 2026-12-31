@@ -67,6 +67,7 @@ export function Automatico() {
         <span className="flex-1"><span className="block text-lg font-semibold">Que trabajen solos</span><span className="block text-muted-foreground">{a.activo ? `Hoy ${a.usados === 1 ? "empezó 1 trabajo" : `empezaron ${a.usados} trabajos`}. Al llegar a ${a.tope} esperan a mañana. Nada se envía ni se publica sin ti.` : "Ahora solo trabajan cuando tú se lo pides."}</span></span>
         <Switch checked={a.activo} onCheckedChange={(activo) => void cambiar({ activo })} className="mt-1.5" />
       </label>
+      {a.pausa && <p role="status" className="mt-4 text-brand-text">En pausa hasta las {horaDe(a.pausa.hasta)}. {a.pausa.porque}</p>}
       {solos.length > 0 && (
         <section className="mt-7">
           <h2 className="mb-1 text-lg font-semibold tracking-tight">Lo que empezó solo hoy</h2>

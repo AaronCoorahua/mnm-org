@@ -37,6 +37,7 @@ export const COMANDOS: Comando[] = [
   { id: "cierre", agente: "manu", etiqueta: "Qué pasó hoy", pista: "", deHoy: true },
   { id: "repartir", agente: "manu", etiqueta: "Repartir lo que escribiste", pista: "", deHoy: true },
   { id: "repaso", agente: "manu", etiqueta: "Repaso del equipo", pista: "", deHoy: true },
+  { id: "aprender", agente: "manu", etiqueta: "Aprender de tus correcciones", pista: "", deHoy: true },
   { id: "empezar", agente: "manu", etiqueta: "Contar qué hace mi empresa", pista: "Qué vendes, a quién, cuánto cuesta y qué quieres lograr en tres meses", obligatorio: true, deHoy: true },
   { id: "plan", agente: "manu", etiqueta: "Convertir un objetivo en plan", pista: "Tres clientes probando antes del 28 de febrero", obligatorio: true },
   { id: "llego", agente: "ventas", etiqueta: "Me escribió alguien", pista: "Pega el mensaje, o cuenta quién es y qué te dijo", obligatorio: true },

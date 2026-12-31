@@ -6,7 +6,7 @@ import { LISTAS, hallar } from "../lib/listas.ts";
 import type { Org, Tarea, Trabajo } from "../lib/tipos.ts";
 
 const tarea = (x: Partial<Tarea>): Tarea => ({ id: "1", tarea: "x", para: "ventas", pide: "manu", estado: "por_hacer", inicio: "2026-12-28", fin: "2026-12-28", despues_de: "", pedido: "", nota: "", resultado: "", trabajo: "", terminada: "", creada: "", fija: "no", ...x });
-const trabajo = (x: Partial<Trabajo>): Trabajo => ({ id: "a", agente: "ventas", equipo: ["ventas"], pedido: "hola", inicio: 0, fin: 1000, estado: "listo", archivos: [], pasos: 1, desdeApp: true, solo: false, visto: false, ...x });
+const trabajo = (x: Partial<Trabajo>): Trabajo => ({ id: "a", agente: "ventas", equipo: ["ventas"], pedido: "hola", inicio: 0, fin: 1000, estado: "listo", archivos: [], pasos: 1, desdeApp: true, solo: false, visto: false, motor: "claude", intento: 1, corregido: false, ...x });
 const org = (x: Partial<Org>) => ({ tareas: [], hoy: "2026-12-28", meta: "", bandeja: [], enviados: [], embudo: [], etapas: [], ...x }) as unknown as Org;
 const borrador = { archivo: "b.md", fecha: "", datos: {}, cuerpo: "" };
 const claves = (d: ReturnType<typeof miDia>) => d.revisar.map((r) => [r.borrador?.archivo, r.tarea?.id, r.trabajo?.id]);

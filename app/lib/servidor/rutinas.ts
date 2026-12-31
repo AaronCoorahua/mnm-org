@@ -3,7 +3,8 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import path from "node:path";
 import { miDia, solas } from "../hoy";
 import { MAX_MINUTOS, RUTINAS, proxima, toca, type Ajustes, type Automatico, type Horario, type Rutina, type Ultima } from "../rutinas";
-import { alDia, empezar } from "./plan";
+import { enPausa, porCorregir, porReintentar } from "../solo";
+import { alDia, empezar, retomar } from "./plan";
 import { Aviso, guardarHistorial } from "./py";
 import { alDespertar, dejarRecados, recados } from "./reloj";
 import { DATOS, ORG } from "./rutas";
@@ -29,12 +30,12 @@ const conHorario = (r: Rutina, a: Ajustes): Rutina => ({ ...r, activa: a.rutinas
 const deHoy = () => { const hoy = new Date().toDateString(); return listar().filter((t) => t.solo && new Date(t.inicio).toDateString() === hoy); };
 
 /** Coordinación lee lo que escribiste. Va primero y no cuenta para el tope: habla la persona, no un agente. Si no puede empezar, el recado espera. */
-function escuchar() {
+async function escuchar() {
   for (const t of listar()) if (t.pedido.startsWith("/repartir") && t.estado === "listo" && !t.visto && /^Nada por repartir/.test(t.respuesta ?? "")) verlo(t.id);
   if (listar().some((t) => t.estado === "marcha" && t.pedido.startsWith("/repartir"))) return true;
   const rs = recados();
   if (!rs.length) return false;
-  lanzar(`/repartir ${rs.map((r) => `${r.donde}:\n${r.texto}`).join("\n\n")}`);
+  await lanzar(`/repartir ${rs.map((r) => `${r.donde}:\n${r.texto}`).join("\n\n")}`);
   dejarRecados([]);
   return true;
 }
@@ -43,20 +44,30 @@ function escuchar() {
 export async function latido() {
   const a = ajustes();
   if (!a.activo) return;
-  if (escuchar()) return; // Lo que escribió puede cambiar el plan: nadie empieza hasta que se reparta.
+  if (await escuchar()) return; // Lo que escribió puede cambiar el plan: nadie empieza hasta que se reparta.
   const solos = listar().filter((t) => t.solo && t.estado === "marcha");
   for (const t of solos) if (Date.now() - t.inicio > MAX_MINUTOS * 60_000) detener(t.id);
   let libres = Math.min(A_LA_VEZ - solos.length, a.tope - deHoy().length);
   if (libres <= 0) return;
 
   const ahora = new Date();
+  if (enPausa(listar(), ahora.getTime())) return;
   const tocan = RUTINAS.map((r) => conHorario(r, a)).filter((r) => toca(r, Math.max(ultimas()[r.id]?.cuando ?? 0, a.desde, a.rutinas[r.id]?.desde ?? 0), ahora)).sort((x, y) => Number(x.alFinal ?? 0) - Number(y.alFinal ?? 0) || x.hora.localeCompare(y.hora));
   const o = await alDia();
+  for (const { borrador, trabajo, avisos } of porCorregir(o, listar(), ahora.getTime()).slice(0, libres)) {
+    await retomar(trabajo.id, await lanzar(`El control marcó esto en bandeja/${borrador.archivo}:\n${avisos.map((x) => `- ${x}`).join("\n")}\n\nCorrígelo en ese mismo archivo y vuelve a pasarlo por el control. Lo que dependa de un dato que no tienes, déjalo como está y dilo. No cambies nada más.`, trabajo.agente, trabajo.id, true, { corregido: true }));
+    libres--;
+  }
+  for (const { trabajo, tarea } of porReintentar(o, listar(), ahora.getTime()).slice(0, libres)) {
+    if (tarea) await empezar([tarea.id], true); else await lanzar(trabajo.pedido, undefined, undefined, true, { intento: trabajo.intento + 1 });
+    verlo(trabajo.id); // El que falló ya no hace falta mirarlo.
+    libres--;
+  }
   for (const r of tocan) {
     if (libres <= 0 || (r.alFinal && listar().some((t) => t.solo && t.estado === "marcha"))) return;
     const salto = r.sobra?.(o, miDia(o, listar()).revisar.length);
     if (salto) { anotarUltima(r.id, { salto }); continue; }
-    anotarUltima(r.id, { trabajo: lanzar(r.pedido, undefined, undefined, true) });
+    anotarUltima(r.id, { trabajo: await lanzar(r.pedido, undefined, undefined, true) });
     libres--;
   }
   if (libres > 0) { const ids = solas(o, listar()).slice(0, libres).map((t) => t.id); if (ids.length) await empezar(ids, true); }
@@ -86,7 +97,7 @@ export const escucha = () => ajustes().activo;
 
 export function automatico(): Automatico {
   const a = ajustes(), u = ultimas(), ahora = new Date();
-  return { activo: a.activo, tope: a.tope, usados: deHoy().length, conWindows: process.platform === "win32" ? existsSync(INICIO) : undefined, rutinas: RUTINAS.map((r) => conHorario(r, a)).map((r) => ({ id: r.id, agente: r.agente, nombre: r.nombre, que: r.que, activa: r.activa, dias: r.dias, hora: r.hora, ultima: u[r.id], sigue: a.activo ? proxima(r, ahora) : undefined })) };
+  return { activo: a.activo, tope: a.tope, usados: deHoy().length, pausa: a.activo ? enPausa(listar(), ahora.getTime()) : undefined, conWindows: process.platform === "win32" ? existsSync(INICIO) : undefined, rutinas: RUTINAS.map((r) => conHorario(r, a)).map((r) => ({ id: r.id, agente: r.agente, nombre: r.nombre, que: r.que, activa: r.activa, dias: r.dias, hora: r.hora, ultima: u[r.id], sigue: a.activo ? proxima(r, ahora) : undefined })) };
 }
 
 export function ajustar(p: { activo?: unknown; tope?: unknown; conWindows?: unknown; id?: unknown; horario?: Partial<Horario> }) {
@@ -105,10 +116,10 @@ export function ajustar(p: { activo?: unknown; tope?: unknown; conWindows?: unkn
   guardarHistorial("Rutinas");
 }
 
-export function correr(id: string) {
+export async function correr(id: string) {
   const r = RUTINAS.find((x) => x.id === id);
   if (!r) throw new Aviso("No encuentro esa rutina.");
-  const trabajo = lanzar(r.pedido);
+  const trabajo = await lanzar(r.pedido);
   anotarUltima(id, { trabajo });
   return { id: trabajo };
 }

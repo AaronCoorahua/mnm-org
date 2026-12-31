@@ -1,5 +1,5 @@
 import { AGENTES } from "@/lib/agentes";
-import { detalleAgente, guardarInstrucciones, guardarModelo } from "@/lib/servidor/org";
+import { cambiarLeccion, detalleAgente, guardarInstrucciones, guardarModelo } from "@/lib/servidor/org";
 import { responder } from "@/lib/servidor/respuesta";
 import { Aviso } from "@/lib/servidor/py";
 
@@ -12,6 +12,7 @@ const conocido = async ({ params }: C) => {
 };
 export const GET = (_: Request, c: C) => responder(async () => detalleAgente(await conocido(c)));
 export const PUT = (req: Request, c: C) => responder(async () => {
-  const { propias, modelo } = await req.json(), id = await conocido(c);
+  const { propias, modelo, leccion, estado } = await req.json(), id = await conocido(c);
+  if (leccion !== undefined) return cambiarLeccion(String(leccion), estado === "activa" ? "activa" : "retirada");
   return modelo === undefined ? guardarInstrucciones(id, String(propias ?? "")) : guardarModelo(id, String(modelo));
 });

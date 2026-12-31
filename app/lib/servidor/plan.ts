@@ -48,9 +48,10 @@ async function arrancar(ids: string[], solo: boolean) {
     const t = tareas.find((x) => x.id === id);
     if (!t) { aviso = "Esa tarea ya no existe."; continue; }
     if (t.para === "direccion") { aviso = "Esa te toca a ti."; continue; }
-    if (t.trabajo && columna(t, [detalle(t.trabajo)].flatMap((x) => x ?? [])) === "en_marcha") { aviso = "Ya está en marcha."; continue; }
+    const antes = t.trabajo ? detalle(t.trabajo) : undefined;
+    if (antes && columna(t, [antes]) === "en_marcha") { aviso = "Ya está en marcha."; continue; }
     try {
-      const trabajo = lanzar(encargo(t, tareas), t.para, undefined, solo);
+      const trabajo = await lanzar(encargo(t, tareas), t.para, undefined, solo, solo && antes?.estado === "fallo" ? { intento: antes.intento + 1 } : {});
       empezaron.push(id);
       await escribirTarea("cambia", id, { estado: "en_marcha", trabajo });
     } catch (e) {

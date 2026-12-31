@@ -14,7 +14,7 @@ Pedido: $ARGUMENTS
 
 **Si pide una pieza** (o no pide nada: elige tú el tema más útil para un cliente esta semana):
 1. Comprueba hoy cada hecho, cifra o norma en su fuente. Si no lo logras, no lo cites. Lo que digas que hace nuestro producto, compruébalo en el proyecto (`empresa/proyectos.json`).
-2. Lee `empresa/voz.md` y lo que haya en `empresa/ejemplos/`. Escribe la pieza para LinkedIn salvo que pida otra cosa: la primera línea es el hecho, se puede leer en un minuto y termina donde termina el dato. Sin anuncio de la empresa al final.
+2. Lee `empresa/voz.md`, lo que haya en `empresa/ejemplos/` y las dos últimas publicaciones de `bandeja/enviado/`: así quedaron después de que Dirección las corrigió. Escribe la pieza para LinkedIn salvo que pida otra cosa: la primera línea es el hecho, se puede leer en un minuto y termina donde termina el dato. Sin anuncio de la empresa al final.
 3. Guárdala en `bandeja/` con `tipo: publicacion` y `fuentes`, y pásale el control.
 4. Si nadie la ha puesto en el calendario, no la agregues tú: Dirección la publica cuando quiera.
 5. Si es un formato o canal nuevo, agrega la fila en la tabla `experimentos`.

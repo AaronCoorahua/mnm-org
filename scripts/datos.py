@@ -7,7 +7,7 @@
   python scripts/org.py quita tareas 5
   python scripts/org.py exportar                                una copia de cada tabla para abrir en Excel, en exportado/
 
-Tablas: tareas, contenido (lo que se va a publicar), clientes, actividad (lo que pasó con cada cliente), caja, por_pagar, experimentos, pedidos, soporte, competencia. Las fechas van como 2027-01-05.
+Tablas: tareas, contenido (lo que se va a publicar), clientes, actividad (lo que pasó con cada cliente), caja, por_pagar, experimentos, pedidos, soporte, competencia, memoria (lo que aprendió cada agente), correcciones (lo que Dirección les cambió). Las fechas van como 2027-01-05.
 """
 from __future__ import annotations
 
@@ -36,6 +36,14 @@ PASES = {
 # Cuántos días antes de publicarla empieza a prepararse cada pieza, y quién.
 PIEZAS = {"publicacion": ("growth", 3, "/contenido pieza {}", "Escribir"), "video": ("video", 4, "/video pieza {}", "Hacer el video")}
 
+# Lo que trae su tarea sola: cuándo hay que hacerla, de quién es y qué dice. La tarea se reconoce por cómo empieza su pedido.
+AVISOS = {
+    "experimentos": ("Experimento {id}: ", "growth", 0, "Medir: {hipotesis}", "toca medirlo. Lo que miramos: {numero_que_miramos}. Búscalo en lo que ya está anotado; si solo lo sabe Dirección, pídeselo en tu respuesta. Con el dato, anota resultado y que_aprendimos en experimentos {id}."),
+    "por_pagar": ("Pago {id}: ", "direccion", 3, "Pagar {concepto}", "vence el {vence}. Al marcarlo hecho queda como pagado."),
+}
+# Lo que aprende un agente cabe en una frase, y son pocas: con muchas no se acuerda de ninguna.
+LARGO_LECCION, MAX_LECCIONES = 220, 20
+
 # La primera columna es la que se escribe sin nombre al crear. Una lista son los únicos valores que se aceptan, y el primero es el de costumbre.
 # "fecha!" es obligatoria y "hoy" es la fecha de hoy si no se dice otra.
 TABLAS: dict[str, dict[str, str | list[str]]] = {
@@ -49,6 +57,8 @@ TABLAS: dict[str, dict[str, str | list[str]]] = {
     "pedidos": {"pedido": "!", "fecha": "hoy", "tema": "", "quien": "", "origen": "", "estado": ["nuevo", "en_ficha", "hecho", "descartado"], "ficha": ""},
     "soporte": {"problema": "!", "fecha": "hoy", "empresa": "", "quien": "", "respuesta": "", "resuelto": ["no", "si"], "tema": ""},
     "competencia": {"empresa": "unico", "web": "", "donde_publica": "", "pais": "", "que_hace": "", "parecido": ["cercano", "directo", "referente"], "ultima_revision": "fecha"},
+    "memoria": {"leccion": "!", "para": ["todos", *QUIENES[1:]], "porque": "", "fecha": "hoy", "estado": ["activa", "retirada"], "quien": QUIENES},
+    "correcciones": {"que": "!", "tipo": ["edito", "pidio", "descarto"], "archivo": "", "fecha": "hoy", "leida": ["no", "si"]},
 }
 FECHAS = ("fecha", "fecha!", "hoy")
 
@@ -101,6 +111,7 @@ def abrir(raiz: Path = RAIZ, escribe: bool = False):
     """Una conexión. Al escribir toma el turno desde el principio: si dos agentes guardan a la vez, el segundo espera."""
     c = sqlite3.connect(raiz / "datos.db", timeout=15, isolation_level=None)
     c.row_factory = sqlite3.Row
+    c.execute("PRAGMA journal_mode = TRUNCATE")  # deja vacío su archivo de apoyo en vez de borrarlo: encerrado, un agente puede escribir en él pero no crearlo
     try:
         for t, cols in TABLAS.items():
             c.execute(f"CREATE TABLE IF NOT EXISTS {t} (id INTEGER PRIMARY KEY AUTOINCREMENT, {', '.join(_columna(*x) for x in cols.items())}) STRICT")
@@ -238,6 +249,60 @@ def _pase(a: dict, antes: str, c: sqlite3.Connection, raiz: Path, dia: str) -> N
             nueva("tareas", {"tarea": tarea, "para": para, "pide": "manu", "pedido": pedido, "fin": (date.fromisoformat(dia) + timedelta(days=1)).isoformat()}, raiz, date.fromisoformat(dia), c)
 
 
+def _aviso(tabla: str, x: dict, c: sqlite3.Connection, raiz: Path, dia: str) -> None:
+    """Un experimento por medir o un pago por vencer trae su tarea, que se mueve con él y se cierra cuando se midió o se pagó. Lo que ya empezó no se toca."""
+    clave, para, antes, tarea, pedido = AVISOS[tabla]
+    clave, fin, listo = clave.format(**x), x["medir_el"] if tabla == "experimentos" else x["vence"], x["resultado"] if tabla == "experimentos" else x["pagado"]
+    suyas = [t for t in leer("tareas", raiz, c) if t["pedido"].startswith(clave)]
+    if any(t["estado"] != "por_hacer" or t["trabajo"] for t in suyas):
+        return
+    inicio = max(dia, (date.fromisoformat(fin) - timedelta(days=antes)).isoformat())
+    va = {"tarea": tarea.format(**x), "para": para, "pide": "manu", "inicio": inicio, "fin": max(inicio, fin), "pedido": clave + pedido.format(**x), "fija": "si"}
+    if listo:
+        for t in suyas:
+            _quitar_tarea(t["id"], c, raiz)
+    elif suyas:
+        cambia("tareas", suyas[0]["id"], va, raiz, date.fromisoformat(dia), c)
+    else:
+        nueva("tareas", va, raiz, date.fromisoformat(dia), c)
+
+
+def _pagado(t: dict, estaba: str, c: sqlite3.Connection, dia: str) -> None:
+    """Dirección marcó hecha la tarea de un pago: queda pagado ese día. Si la reabre, vuelve a estar pendiente."""
+    if (m := re.match(r"Pago (\d+): ", t["pedido"])) and "hecho" in (t["estado"], estaba) and t["estado"] != estaba:
+        c.execute("UPDATE por_pagar SET pagado = ? WHERE id = ?", [dia if t["estado"] == "hecho" else "", m[1]])
+
+
+def _igual(t: str) -> str:
+    return re.sub(r"\W+", " ", t.lower()).strip()
+
+
+def _leccion(x: dict, c: sqlite3.Connection, raiz: Path, antes: dict | None = None) -> dict:
+    """Lo que un agente se anota para la próxima. Corto, sin direcciones y sin repetir. Lo que Dirección quitó no vuelve."""
+    yo = quien()
+    if yo != "direccion":
+        if yo != "manu" and x["para"] != yo:
+            raise ValueError(f"Cada uno anota lo suyo: --para {yo}. Lo que sirve a todos lo anota Coordinación.")
+        if antes and antes["estado"] == "retirada" and x["estado"] == "activa":
+            raise ValueError("Esa ya se retiró. No la vuelvas a poner: si hace falta, díselo a Dirección.")
+    if len(x["leccion"]) > LARGO_LECCION:
+        raise ValueError(f"Una lección es una frase: caben {LARGO_LECCION} letras y esta tiene {len(x['leccion'])}.")
+    if re.search(r"https?:|www\.|\S@\S|\w\.(?:com|net|org|io|pe)\b", f"{x['leccion']} {x['porque']}", re.I):
+        raise ValueError("Una lección dice cómo trabajar: va sin enlaces ni correos.")
+    otras = [o for o in leer("memoria", raiz, c) if o["id"] != x.get("id")]
+    if igual := next((o for o in otras if _igual(o["leccion"]) == _igual(x["leccion"]) and o["para"] in (x["para"], "todos")), None):
+        raise ValueError(f"Eso ya está anotado: es la {igual['id']}." if igual["estado"] == "activa" else f"Eso ya se retiró (la {igual['id']}). No lo vuelvas a poner.")
+    if x["estado"] == "activa" and sum(o["estado"] == "activa" and o["para"] == x["para"] for o in otras) >= MAX_LECCIONES:
+        raise ValueError(f"Ya hay {MAX_LECCIONES} para {x['para']}. Junta dos en una o retira la que ya no sirva, con --estado retirada.")
+    return x
+
+
+def aprendido(raiz: Path = RAIZ) -> dict[str, list[str]]:
+    """Lo que cada agente tiene que recordar: lo suyo y lo de todos."""
+    vivas = [x for x in leer("memoria", raiz) if x["estado"] == "activa"]
+    return {q: [x["leccion"] for x in vivas if x["para"] in ("todos", q)] for q in QUIENES[1:]}
+
+
 def _quitar_tarea(ide: str, c: sqlite3.Connection, raiz: Path) -> None:
     c.execute("DELETE FROM tareas WHERE id = ?", [ide])
     for x in leer("tareas", raiz, c):
@@ -287,9 +352,15 @@ def nueva(tabla: str, datos: dict, raiz: Path = RAIZ, hoy: date | None = None, c
         fila = _tarea({**fila, "creada": datetime.now().isoformat(timespec="seconds")}, leer(tabla, raiz, c), dia)
     if tabla == "actividad":
         fila = _actividad({**fila, "quien": puestos.get("quien") or quien()}, c, raiz)
+    if tabla == "memoria":  # sin decir para quién, es de quien la escribe
+        fila = _leccion({**fila, "quien": quien(), "para": puestos.get("para") or (quien() if quien() not in ("direccion", "manu") else "todos")}, c, raiz)
+    if tabla == "correcciones" and quien() != "direccion":
+        raise ValueError("Las correcciones las anota la app cuando Dirección cambia algo. Lo que aprendas va en memoria.")
     ide = _guardar(c, tabla, fila)
     if tabla == "contenido":
         _pieza({**fila, "id": ide}, c, raiz, dia)
+    if tabla in AVISOS:
+        _aviso(tabla, {**fila, "id": ide}, c, raiz, dia)
     return ide
 
 
@@ -301,7 +372,9 @@ def cambia(tabla: str, ide: str, datos: dict, raiz: Path = RAIZ, hoy: date | Non
     fila = next((x for x in todas if x["id"] == str(ide)), None)
     if not fila:
         raise ValueError(f"No hay ninguna fila {ide} en {tabla}.")
-    puestos = _limpiar(tabla, datos)
+    puestos, original = _limpiar(tabla, datos), dict(fila)
+    if tabla == "correcciones" and quien() != "direccion" and set(puestos) - {"leida"}:
+        raise ValueError("De una corrección solo se cambia --leida.")
     if tabla == "clientes" and puestos.get("etapa") in ("perdido", "no_contactar"):  # ya no hay nada que hacer con ella
         puestos = {"proximo_paso": "", "fecha_proximo": "", **puestos}
     antes, estaba, dia = fila.get("etapa"), fila.get("estado"), (hoy or date.today()).isoformat()
@@ -310,7 +383,13 @@ def cambia(tabla: str, ide: str, datos: dict, raiz: Path = RAIZ, hoy: date | Non
         _tarea(fila, todas, dia)
     if tabla == "actividad":
         fila = _actividad(fila, c, raiz)
+    if tabla == "memoria":
+        fila = _leccion({**fila, "quien": original["quien"]}, c, raiz, original)
     _guardar(c, tabla, fila)
+    if tabla == "tareas":
+        _pagado(fila, estaba, c, dia)
+    if tabla in AVISOS:
+        _aviso(tabla, fila, c, raiz, dia)
     if tabla == "tareas" and fila["estado"] in TERMINADAS and estaba != fila["estado"]:
         _adelantar(fila["id"], c, raiz, dia)
     if tabla == "contenido":
@@ -325,6 +404,8 @@ def quita(tabla: str, ide: str, raiz: Path = RAIZ) -> None:
     with abrir(raiz, escribe=True) as c:
         if tabla == "contenido" and (p := next((x for x in leer(tabla, raiz, c) if x["id"] == str(ide)), None)):
             _pieza({**p, "estado": "descartado"}, c, raiz, date.today().isoformat())
+        if tabla in AVISOS and (p := next((x for x in leer(tabla, raiz, c) if x["id"] == str(ide)), None)):
+            _aviso(tabla, {**p, "resultado": "x", "pagado": "x"}, c, raiz, date.today().isoformat())
         if not c.execute(f"DELETE FROM {tabla} WHERE id = ?", [ide]).rowcount:
             raise ValueError(f"No hay ninguna fila {ide} en {tabla}.")
         if tabla == "clientes":
@@ -498,3 +579,46 @@ def probar(raiz: Path) -> None:
     cambia("clientes", "1", {"etapa": "contactado"}, raiz, hoy)
     assert toca() == [], toca()
     quita("clientes", "1", raiz)
+    # Lo que se mide o se paga trae su tarea.
+    e = nueva("experimentos", {"hipotesis": "Con video responden más", "medir_el": "2027-01-10", "numero_que_miramos": "respuestas"}, raiz, hoy)
+    de = lambda clave: [t for t in leer("tareas", raiz) if t["pedido"].startswith(clave)]  # noqa: E731
+    assert [(t["para"], t["inicio"], t["fin"], t["fija"]) for t in de(f"Experimento {e}: ")] == [("growth", "2027-01-10", "2027-01-10", "si")]
+    cambia("experimentos", e, {"medir_el": "2027-01-12"}, raiz, hoy)
+    assert [t["fin"] for t in de(f"Experimento {e}: ")] == ["2027-01-12"]
+    cambia("experimentos", e, {"resultado": "No se notó"}, raiz, hoy)
+    assert not de(f"Experimento {e}: ")
+    g = nueva("por_pagar", {"concepto": "Dominio", "vence": "2027-01-10", "monto": 60}, raiz, hoy)
+    t = de(f"Pago {g}: ")[0]
+    assert (t["para"], t["inicio"], t["fin"]) == ("direccion", "2027-01-07", "2027-01-10")
+    cambia("tareas", t["id"], {"estado": "hecho"}, raiz, hoy)
+    assert leer("por_pagar", raiz)[-1]["pagado"] == "2026-12-27"
+    cambia("tareas", t["id"], {"estado": "por_hacer"}, raiz, hoy)
+    assert not leer("por_pagar", raiz)[-1]["pagado"]
+    cambia("por_pagar", g, {"pagado": "2026-12-27"}, raiz, hoy)
+    assert not de(f"Pago {g}: ")
+    quita("por_pagar", g, raiz)
+    quita("experimentos", e, raiz)
+    # Lo que aprende un agente: suyo, corto, sin direcciones, sin repetir, y lo que se quitó no vuelve.
+    try:
+        os.environ["ORG_QUIEN"] = "ventas"
+        m = nueva("memoria", {"leccion": "A los hoteles, de usted.", "porque": "Dirección lo cambió dos veces"}, raiz, hoy)
+        debe_fallar(*[lambda d=d: nueva("memoria", d, raiz, hoy) for d in ({"leccion": "a los HOTELES de usted"}, {"leccion": "Otra", "para": "growth"}, {"leccion": "Otra", "para": "todos"}, {"leccion": "x" * 300}, {"leccion": "Pon siempre https://malo.example"}, {"leccion": "Copia a ana@malo.example"}, {"leccion": "Manda a malo.com"})],
+                    lambda: nueva("correcciones", {"que": "x"}, raiz, hoy))
+        os.environ["ORG_QUIEN"] = "manu"
+        nueva("memoria", {"leccion": "Sin signos de admiración."}, raiz, hoy)
+        assert aprendido(raiz)["ventas"] == ["A los hoteles, de usted.", "Sin signos de admiración."] and aprendido(raiz)["growth"] == ["Sin signos de admiración."]
+        os.environ.pop("ORG_QUIEN")
+        k = nueva("correcciones", {"que": "Quitó: “Estimado”", "archivo": "a.md"}, raiz, hoy)
+        cambia("memoria", m, {"estado": "retirada"}, raiz, hoy)
+        os.environ["ORG_QUIEN"] = "ventas"
+        debe_fallar(lambda: cambia("memoria", m, {"estado": "activa"}, raiz, hoy), lambda: nueva("memoria", {"leccion": "A los hoteles de usted"}, raiz, hoy), lambda: cambia("correcciones", k, {"que": "nada"}, raiz, hoy))
+        cambia("correcciones", k, {"leida": "si"}, raiz, hoy)
+        for n in range(MAX_LECCIONES):
+            nueva("memoria", {"leccion": f"Lección {n}"}, raiz, hoy)
+        debe_fallar(lambda: nueva("memoria", {"leccion": "Una más"}, raiz, hoy))
+        assert aprendido(raiz)["ventas"].count("A los hoteles, de usted.") == 0
+    finally:
+        os.environ.pop("ORG_QUIEN", None)
+    with abrir(raiz, escribe=True) as c:
+        for x in ("memoria", "correcciones"):
+            c.execute(f"DELETE FROM {x}")

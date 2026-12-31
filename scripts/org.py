@@ -6,6 +6,7 @@ Uso (desde la carpeta del proyecto):
   python scripts/org.py lectura GUION     si cada texto de un video alcanza a leerse (guion.csv: texto,inicio,fin)
   python scripts/org.py cuenta "950/(345-90*2.5)"   una operación
   python scripts/org.py lista | nueva | cambia | quita | csv | exportar   los datos de la empresa (ver scripts/datos.py)
+  python scripts/org.py buscar "texto" --en CARPETA   en los archivos, sin pasar por las claves (ver scripts/buscar.py)
   python scripts/org.py guardar | reponer                            el historial (ver scripts/copia.py)
   python scripts/org.py probar            pruebas de este archivo
 
@@ -15,6 +16,7 @@ Para empezar:
   python scripts/org.py ejemplo quitar    borra ese ejemplo y te deja en blanco
 
 Lo que usa la app:
+  python scripts/org.py aprendido                lo que cada agente tiene que recordar, en JSON
   python scripts/org.py todo                     lo que muestra la app, en JSON
   python scripts/org.py enviado ARCHIVO          Dirección ya lo envió: lo archiva y pone al día el embudo
   python scripts/org.py descartar ARCHIVO        lo saca de la bandeja sin borrarlo
@@ -33,6 +35,7 @@ from collections import Counter
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+import buscar
 import copia
 import datos as base
 import privado
@@ -311,10 +314,20 @@ def _suya(datos: dict, raiz: Path, c) -> str:
     return next((x["id"] for x in base.leer("contenido", raiz, c) if x["id"] == datos.get("pieza")), "")
 
 
+def descartar(nombre: str, raiz: Path = RAIZ) -> None:
+    """Lo saca de la bandeja y lo deja anotado: que Dirección no lo quiera también enseña."""
+    p = raiz / "bandeja" / Path(nombre).name
+    datos, cuerpo = partes(p.read_text(encoding="utf-8-sig")) if p.is_file() else ({}, "")
+    mover(nombre, "bandeja", "bandeja/descartado", raiz)
+    base.nueva("correcciones", {"que": f"Descartó “{datos.get('asunto') or nombre}”. Empezaba: “{' '.join(cuerpo.split())[:300]}”", "tipo": "descarto", "archivo": nombre}, raiz)
+
+
 def restaurar(nombre: str, raiz: Path = RAIZ) -> None:
     """Devuelve a la bandeja algo descartado o enviado. Si se había marcado como enviado, la empresa vuelve a como estaba."""
     enviado_antes = (raiz / "bandeja/enviado" / Path(nombre).name).is_file()
     mover(nombre, "bandeja/enviado" if enviado_antes else "bandeja/descartado", "bandeja", raiz)
+    with base.abrir(raiz, escribe=True) as c:
+        c.execute("DELETE FROM correcciones WHERE archivo = ? AND tipo = 'descarto' AND leida = 'no'", [nombre])
     antes = (raiz / "bandeja/enviado" / nombre).with_suffix(".antes")
     if enviado_antes and antes.is_file():
         fila = json.loads(antes.read_text(encoding="utf-8"))
@@ -421,6 +434,9 @@ def quitar_ejemplo(raiz: Path = RAIZ, hoy: date | None = None) -> None:
     with base.abrir(raiz, escribe=True) as c:
         for tabla, ids in trajo["filas"].items():
             c.executemany(f"DELETE FROM {base.comprobar_tabla(tabla) and tabla} WHERE id = ?", [(i,) for i in ids])
+        # Lo que se aprendió con el ejemplo era de esa empresa, no de la tuya.
+        c.execute("DELETE FROM memoria")
+        c.execute("DELETE FROM correcciones")
         # Lo anotado sobre un cliente del ejemplo se va con él.
         c.execute("DELETE FROM actividad WHERE cliente NOT IN (SELECT CAST(id AS TEXT) FROM clientes)")
     for ruta in trajo["archivos"]:
@@ -449,6 +465,8 @@ def todo(raiz: Path = RAIZ) -> dict:
         "tareas": base.leer("tareas", raiz),
         "contenido": base.leer("contenido", raiz),
         "ritmo": ritmo(raiz),
+        "memoria": base.leer("memoria", raiz)[::-1],
+        "porAprender": [x["fecha"] for x in base.leer("correcciones", raiz) if x["leida"] == "no"],
         "meta": meta(raiz),
     }
 
@@ -463,6 +481,7 @@ def probar() -> None:
         base.probar(r)  # deja la caja con un aporte de 1000 en noviembre y dos gastos
         copia.probar(r)
         privado.probar(r)
+        buscar.probar(r / "buscar")
         (r / "empresa/empresa.json").write_text(json.dumps({"nombre": "La Prueba", "moneda": "S/", "precios": [290, 1890], "impuesto": 18}), encoding="utf-8")
         for x in ({"empresa": "Nueva", "etapa": "por_escribir", "id_fiscal": "20512345671"}, {"empresa": "Vieja", "etapa": "contactado", "ultimo_contacto": "2026-12-01", "proximo_paso": "llamar", "fecha_proximo": "2026-12-20"}, {"empresa": "Basta", "etapa": "no_contactar", "fecha_proximo": "2026-01-01"}):
             base.nueva("clientes", x, r)
@@ -568,12 +587,18 @@ if __name__ == "__main__":
         print("Listo: quité el ejemplo." if resto == ["quitar"] else "Listo: la app tiene los datos de una empresa inventada. Para quitarla: python scripts/org.py ejemplo quitar")
     elif orden == "todo":
         print(json.dumps(todo(), ensure_ascii=False))
-    elif orden in ("lista", "nueva", "cambia", "quita", "csv", "exportar", "guardar", "reponer"):
+    elif orden == "aprendido":
+        print(json.dumps(base.aprendido(), ensure_ascii=False))
+    elif orden in ("lista", "nueva", "cambia", "quita", "csv", "exportar", "guardar", "reponer", "buscar"):
         try:
             if orden == "guardar":
                 copia.guardar(" ".join(resto) or "Cambios")
             elif orden == "reponer":
                 copia.reponer()
+            elif orden == "buscar":
+                if not resto:
+                    raise ValueError(buscar.__doc__)
+                print(buscar.buscar(resto[0], **{k: v for k, v in base.opciones(resto[1:]).items() if k in ("en", "nombres")}))
             else:
                 base.main(orden, resto)
         except ValueError as e:
@@ -589,7 +614,7 @@ if __name__ == "__main__":
             elif orden == "restaurar":
                 restaurar(resto[0])
             else:
-                mover(resto[0], "bandeja", "bandeja/descartado", RAIZ)
+                descartar(resto[0])
         except (ValueError, SyntaxError, ZeroDivisionError, TypeError) as e:
             sys.exit(str(e))
     else:

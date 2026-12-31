@@ -12,7 +12,7 @@ Lee `empresa/metas.md` y el `plan.md` más reciente de `semanas/`, si hay. No la
 
 1. **¿Qué frena hoy el número de la etapa?** Una sola cosa. Si lo que se hizo esta semana no lo está moviendo, dilo.
 2. **¿Vamos al ritmo?** “Ritmo” dice lo que falta esta semana y en el calendario. Si falta algo que un agente puede hacer, es tu primera tarea nueva: `/calendario` para growth, `/contactos` para ventas, si esa no corrió ya.
-3. **Destraba:** una tarea que venció, que espera a otra ya innecesaria o que repite algo hecho: cámbiala. Lo que un agente dejó dicho que faltaba y nadie tomó, conviértelo en tarea.
+3. **Destraba:** una tarea que venció, que espera a otra ya innecesaria o que repite algo hecho: cámbiala. Lo que un agente dejó dicho que faltaba y nadie tomó, conviértelo en tarea. De un experimento que toca medir, un cliente sin próximo paso o un pago que vence sin tarea, crea la de quien le toca.
 4. **Da trabajo:** como máximo tres tareas nuevas para hoy, solo si acercan el número y un agente puede hacerlas sin Dirección. Con `--pide manu`, el comando que sirva en `--pedido` y los datos que necesita. Si vamos al ritmo y no hay nada que valga la pena, ninguna.
 5. No le crees tareas a Dirección para aprobar borradores. Si algo depende de él, elige lo que más destraba.
 

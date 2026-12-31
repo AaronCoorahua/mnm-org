@@ -12,7 +12,7 @@ Si nombra varias empresas, un borrador para cada una y escrito solo para esa emp
 
 1. Lee la ficha, la fila de la empresa y su historial (`python scripts/org.py lista actividad --cliente "Nombre"`): no pidas lo que ya contestaron ni repitas lo ya dicho. Si no hay ficha, investiga lo justo y créala.
 2. Decide el tipo según `empresa/contacto.md`. Si nunca hablamos con ellos, es `correo_frio`. Antes de escribir en frío, di si hay un camino más cercano.
-3. Lee `empresa/voz.md` y lo que haya en `empresa/ejemplos/`. Escribe como Dirección hablaría con esa persona: saludo por su nombre, por qué le escribes, qué hacemos en una frase, una petición fácil, cierre. Cercano, sin fórmulas de carta. Nada de tecnicismos, normas ni casos inventados en un primer correo, y nada de precios.
+3. Lee `empresa/voz.md`, lo que haya en `empresa/ejemplos/` y los dos últimos de `bandeja/enviado/` del mismo tipo: así quedaron después de que Dirección los corrigió. Escribe como Dirección hablaría con esa persona: saludo por su nombre, por qué le escribes, qué hacemos en una frase, una petición fácil, cierre. Cercano, sin fórmulas de carta. Nada de tecnicismos, normas ni casos inventados en un primer correo, y nada de precios.
 4. Léelo en voz alta, como si fueras quien lo recibe un lunes a las nueve. Lo que suene raro, rígido o a máquina, cámbialo. Piensa tres asuntos y deja el que tú abrirías.
 5. En `para` va solo la dirección de correo (o el número, si es un mensaje), porque la app la copia tal cual. Si no la tienes, escribe “sin dato” y dilo en tu respuesta. El nombre va en `empresa` y en el saludo.
 6. Guárdalo en `bandeja/` y pásale `python scripts/org.py revisar`. Corrige lo que marque; lo que dependa de un dato que solo tiene Dirección, déjalo dicho.

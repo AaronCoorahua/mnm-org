@@ -16,7 +16,7 @@ Contexto de Dirección para esta semana: $ARGUMENTS
    - **La semana, día por día**: qué se publica, a quién se le escribe y qué hace Dirección. Después, las tres cosas que más importan, en orden.
    - **Qué no se hace esta semana** y por qué.
    - **Tu decisión**: preguntas de sí o no, con tu recomendación.
-   - **Qué aprendimos**: si algo falló dos veces, propone el cambio exacto en la instrucción.
+   - **Qué aprendimos**: lo que funcionó o falló dos veces. Si le sirve a alguien la próxima vez, anótalo en `memoria`; si haría falta cambiar una regla, propón el texto exacto.
 5. Pon el plan al día con el script: cambia fechas de las atrasadas, crea lo que falte y no repitas lo que ya está.
    - **Contenido y contactos** ya vienen puestos desde el viernes. Si “Ritmo” dice que falta algo de esta semana, crea hoy la tarea `/calendario` para growth o `/contactos` para ventas.
    - **Dirección tiene algo cada día hábil:** hasta cuatro cosas cortas, que juntas no pasen de hora y media. Una tarea suya de más de dos días se parte en pasos con fecha: el primero, esta semana.

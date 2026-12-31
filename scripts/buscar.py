@@ -45,6 +45,7 @@ def archivos(donde: Path, casas: list[Path]):
 
 
 def buscar(texto: str, en: str = "", nombres: str = "", raiz: Path = RAIZ) -> str:
+    raiz = raiz.resolve()  # Windows y macOS pueden dar la misma carpeta con otro nombre.
     casas = permitidas(raiz)
     lugares = [(raiz / en).resolve()] if en else casas
     for x in lugares:

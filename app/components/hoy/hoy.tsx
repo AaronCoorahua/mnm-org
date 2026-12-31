@@ -114,7 +114,7 @@ export function Hoy() {
   );
 }
 
-/** El día completo, en el orden en que se trabaja: revisar, hacer lo tuyo, poner a trabajar al equipo y cerrar. Nada de esto usa Claude hasta que tocas un botón con cara. */
+/** El día completo, en el orden en que se trabaja: revisar, hacer lo tuyo, poner a trabajar al equipo y cerrar. Nada de esto gasta hasta que tocas un botón con cara. */
 function Dia({ o, trabajos }: { o: Org; trabajos: Trabajo[] }) {
   const router = useRouter();
   const p = useSearchParams();

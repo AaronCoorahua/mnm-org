@@ -10,6 +10,7 @@ import { AGENTES, COMANDOS, agente as buscar, comando as buscarComando, separar,
 import { lanzar, useOrg, useTrabajos } from "@/lib/api";
 import { nombreModelo } from "@/lib/frases";
 import { suele } from "@/lib/hoy";
+import { esMotor } from "@/lib/motores";
 import type { AgenteId } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +22,8 @@ function Quien({ id, cmd, elegido }: { id: AgenteId; cmd?: Comando; elegido: boo
   const { data: trabajos = [] } = useTrabajos();
   const ms = suele(trabajos, (t) => { const c = separar(t.pedido).comando; return cmd ? c?.id === cmd.id : !c && t.agente === id; });
   const min = ms === undefined ? undefined : Math.round(ms / 60_000);
-  return <p className="mt-3 text-sm text-muted-foreground">{elegido ? "Gasta de tu plan." : `Lo hace ${buscar(id).nombre} con ${data ? nombreModelo(data.modelos[id]) : "Claude"} y gasta de tu plan.`}{min !== undefined ? ` Suele tardar ${min > 1 ? `unos ${min} min` : "cerca de un minuto"}.` : ""}</p>;
+  const con = data?.modelos[id], gasta = `gasta de ${esMotor(con) ? "tu cuenta" : "tu plan"}.`;
+  return <p className="mt-3 text-sm text-muted-foreground">{elegido ? `G${gasta.slice(1)}` : `Lo hace ${buscar(id).nombre} con ${con ? nombreModelo(con) : "Claude"} y ${gasta}`}{min !== undefined ? ` Suele tardar ${min > 1 ? `unos ${min} min` : "cerca de un minuto"}.` : ""}</p>;
 }
 
 /** Donde se pide todo. Una ficha elige el comando; escribir a secas también vale. */

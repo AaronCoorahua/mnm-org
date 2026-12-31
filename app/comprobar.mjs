@@ -37,7 +37,7 @@ if (process.argv.includes("--todo")) {
   const h = spawn(process.execPath, [bin("next", "dist", "bin", "next"), "start", "-H", "127.0.0.1", "-p", String(PUERTO)], { cwd: app, env, windowsHide: true, stdio: "ignore" });
   const abre = async (r) => { try { return (await fetch(`http://127.0.0.1:${PUERTO}${r}`)).status; } catch { return 0; } };
   const mal = [];
-  for (const r of ["/", "/plan", "/clientes", "/equipo", "/agente/ventas", "/api/org", "/api/trabajos", "/api/rutinas", "/api/uso"]) {
+  for (const r of ["/", "/plan", "/clientes", "/equipo", "/agente/ventas", "/api/org", "/api/trabajos", "/api/rutinas", "/api/uso", "/api/motores"]) {
     let s = 0;
     for (let i = 0; i < 40 && !s; i++) if (!(s = await abre(r))) await new Promise((x) => setTimeout(x, 500));
     if (s !== 200) mal.push(`${r} contesta ${s || "nada"}`);

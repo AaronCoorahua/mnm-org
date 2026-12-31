@@ -49,7 +49,7 @@ export function Gasto() {
           ))}
         </tbody>
       </table>
-      <p className="mt-6 text-sm text-muted-foreground">Es aproximado. Las barras de la lista comparan a los agentes entre sí.</p>
+      <p className="mt-6 text-sm text-muted-foreground">Es aproximado y solo cuenta lo que gastan con Claude. Las barras de la lista comparan a los agentes entre sí.</p>
     </div>
   );
 }

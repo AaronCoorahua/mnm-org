@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useUso } from "@/lib/api";
+import { useOrg, useUso } from "@/lib/api";
+import { esMotor } from "@/lib/motores";
 import { juntos, porciento } from "@/lib/uso";
 import { cn } from "@/lib/utils";
 
@@ -10,7 +11,8 @@ export function Medidor({ pct, className }: { pct: number; className?: string })
 
 /** Cuánto del plan de Claude gastaron los agentes, siempre a la vista. Al tocarlo se ve cuánto fue de cada uno. */
 export function UsoDelPlan() {
-  const uso = useUso().data?.uso;
+  const org = useOrg().data, medido = useUso().data?.uso;
+  const uso = org && Object.values(org.modelos).every(esMotor) ? null : medido; // Si nadie trabaja con Claude, no hay plan que medir.
   const filas = uso ? [{ largo: "5 horas", corto: "5 h", pct: juntos(uso.cinco) }, { largo: "Semana", corto: "Sem", pct: juntos(uso.semana) }] : [];
   return (
     <Link href="/equipo?ver=uso" aria-label={uso ? `Tus agentes gastaron ${porciento(filas[0].pct)} de tu plan de 5 horas y ${porciento(filas[1].pct)} del de la semana` : "Lo que gastan tus agentes"}

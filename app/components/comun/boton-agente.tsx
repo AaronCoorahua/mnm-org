@@ -4,7 +4,7 @@ import type { AgenteId } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 import { Cara } from "./cara";
 
-/** Un botón con cara pone a trabajar a Claude y gasta del plan. Uno sin cara es de la app: inmediato y sin costo. Es la única señal, así que no se rompe en ninguna pantalla. */
+/** Un botón con cara pone a trabajar a un agente y gasta de tu cuenta. Uno sin cara es de la app: inmediato y sin costo. Es la única señal, así que no se rompe en ninguna pantalla. */
 export function BotonAgente({ quien, className, children, ...p }: { quien: AgenteId | AgenteId[] } & ComponentProps<typeof Button>) {
   return (
     <Button type="button" size="lg" variant="outline" className={cn("rounded-full pr-4 pl-1.5", className)} {...p}>

@@ -11,7 +11,7 @@ import { Muro } from "@/components/trabajo/muro";
 import { Redactor } from "@/components/trabajo/redactor";
 import { Button } from "@/components/ui/button";
 import { agente } from "@/lib/agentes";
-import { pedir, refrescar, useAgente, useTrabajos } from "@/lib/api";
+import { cambiarLeccion, pedir, refrescar, useAgente, useOrg, useTrabajos } from "@/lib/api";
 import { useDireccion } from "@/lib/direccion";
 import { dia, nombreArchivo } from "@/lib/frases";
 import type { AgenteDetalle, AgenteId } from "@/lib/tipos";
@@ -29,6 +29,7 @@ function Instrucciones({ id, base, propias }: { id: AgenteId; base: string; prop
         {propias && <><h2 className="mb-3 text-lg font-semibold tracking-tight">De tu empresa</h2><Texto>{propias}</Texto></>}
         <Button size="lg" variant="outline" className={cn("rounded-full px-5", propias && "mt-5")} onClick={() => { setNuevo(propias); setEditando(true); }}>{propias ? "Cambiar" : "Agregar algo de tu empresa"}</Button>
       </section>
+      <Aprendido id={id} />
       <section><h2 className="mb-3 text-lg font-semibold tracking-tight">Cómo trabaja</h2><Texto>{base}</Texto></section>
     </div>
   );
@@ -37,6 +38,26 @@ function Instrucciones({ id, base, propias }: { id: AgenteId; base: string; prop
       <textarea autoFocus value={nuevo} onChange={(e) => setNuevo(e.target.value)} aria-label="De tu empresa" placeholder="Por ejemplo: a los clientes grandes les escribo yo." className="field-sizing-content min-h-48 w-full resize-none rounded-2xl border bg-transparent p-4 outline-none focus:border-foreground/30" />
       <div className="sticky bottom-14 flex gap-2 bg-background py-3 md:bottom-0"><Button size="lg" disabled={nuevo.trim() === propias} className="rounded-full px-5" onClick={() => void guardar()}>Guardar</Button><Button size="lg" variant="ghost" className="rounded-full" onClick={() => setEditando(false)}>Cancelar</Button></div>
     </div>
+  );
+}
+
+/** Lo que este agente anotó para trabajar mejor aquí. Lo que se quita no vuelve. */
+function Aprendido({ id }: { id: AgenteId }) {
+  const { data } = useOrg();
+  const suyas = data?.memoria.filter((l) => l.estado === "activa" && (l.para === id || l.para === "todos")) ?? [];
+  if (!suyas.length) return null;
+  const fallo = (e: Error) => void toast.error(e.message);
+  const quitar = (cual: string) => cambiarLeccion(id, cual, "retirada").then(() => toast("Ya no lo tendrá en cuenta", { action: { label: "Deshacer", onClick: () => void cambiarLeccion(id, cual, "activa").catch(fallo) } }), fallo);
+  return (
+    <section>
+      <h2 className="text-lg font-semibold tracking-tight">Lo que aprendió</h2>
+      <ul className="mt-1">{suyas.map((l) => (
+        <li key={l.id} className="flex items-start gap-4 border-b py-3.5 last:border-0">
+          <div className="min-w-0 flex-1"><p className="font-medium break-words">{l.leccion}</p><p className="text-sm break-words text-muted-foreground">{[l.porque, l.para === "todos" && "Vale para todo el equipo"].filter(Boolean).map((x) => `${String(x).replace(/\.$/, "")}.`).join(" ")}</p></div>
+          <Button size="lg" variant="ghost" aria-label={`Quitar: ${l.leccion}`} className="-mt-1.5 rounded-full px-4" onClick={() => void quitar(l.id)}>Quitar</Button>
+        </li>
+      ))}</ul>
+    </section>
   );
 }
 

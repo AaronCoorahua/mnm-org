@@ -1,0 +1,62 @@
+{
+  "fake": [
+    {
+      "what": "un final en gerundio que no dice nada",
+      "find": ", (?:garantizando|permitiendo|asegurando|reforzando|destacando|optimizando|generando|brindando|potenciando|contribuyendo|facilitando|logrando|fomentando|impulsando)\\b[^.\\n]*"
+    },
+    {
+      "what": "“no es solo X, es Y”",
+      "find": "\\bno (?:es|se trata) (?:solo|sólo|solamente|únicamente|simplemente)\\b[^.\\n]*|\\bmás que un[ao]? [^.,\\n]+, (?:es )?un[ao]?\\b"
+    },
+    {
+      "what": "una frase hecha",
+      "find": "en un mundo (?:donde|cada vez)|hoy más que nunca|marca un antes y un después|(?:juega|desempeña) un papel|al final del día|la lección es clara|en resumen\\b|en conclusión|espero que (?:este mensaje|este correo|se encuentre|estés|esté) ?[^.\\n]*bien|no dud[ea]s? en|quedo atent[oa]"
+    },
+    {
+      "what": "una autoridad sin nombre",
+      "find": "los expertos (?:coinciden|señalan|afirman)|diversos estudios|cada vez más (?:empresas|clientes)"
+    },
+    {
+      "what": "restos de una conversación con el asistente",
+      "find": "aquí tienes|por supuesto[,!]|¿quieres que"
+    },
+    {
+      "what": "marcas de formato",
+      "find": "\\*\\*|^#+ |(?<= )—(?= )|^\\s*[🌀-🫿☀-➿]"
+    }
+  ],
+  "brochure": "\\b(?:clave|crucial|fundamental|integral|robust[oa]s?|potenciar|optimizar|agilizar|garantizar|impulsar|fomentar|transformar|empoderar|ecosistema|sinergias?|soluciones|a medida|de vanguardia|eficiente(?:mente)?|valios[oa]s?|asimismo|se posiciona|cuenta con|es importante (?:tener|señalar|destacar|mencionar)|cabe (?:destacar|señalar|precisar|mencionar))\\b",
+  "stiff": "\\bestimad[oa]s?\\b|me dirijo a usted|me es grato|por (?:medio|intermedio) de la presente|sin otro particular|a su (?:entera )?disposición|saludos cordiales|cordialmente|atentamente",
+  "promises": "garantiza\\w*|cero errores|sin errores|100 ?%|nunca más",
+  "closings": "Saludos cordiales|Atentamente|Saludos|Un abrazo|Gracias",
+  "test": {
+    "subject": "¿Cómo revisan las facturas?",
+    "body": "Hola. El plan cuesta S/ 290.",
+    "faults": [
+      [
+        "Estimado señor:",
+        "stiff"
+      ],
+      [
+        "Garantizamos el resultado.",
+        "promise"
+      ],
+      [
+        "Lee la factura, garantizando la calidad.",
+        "sounds_fake"
+      ],
+      [
+        "No es solo un revisor, es un aliado.",
+        "sounds_fake"
+      ],
+      [
+        "Los expertos coinciden.",
+        "sounds_fake"
+      ],
+      [
+        "Una solución integral y robusta.",
+        "brochure"
+      ]
+    ]
+  }
+}

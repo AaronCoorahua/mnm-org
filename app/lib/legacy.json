@@ -1,0 +1,110 @@
+{
+  "about": "The Spanish names MNM Org used before 0.3.0 and the ones it uses now. scripts/migrate.py reads it to bring an old installation up to date, and legacy.ts to understand old conversations.",
+  "tables": {
+    "tareas": {
+      "name": "tasks",
+      "columns": { "tarea": "title", "para": "assignee", "pide": "requester", "estado": "status", "inicio": "start", "fin": "due", "despues_de": "depends_on", "pedido": "brief", "nota": "note", "resultado": "result", "trabajo": "job", "terminada": "finished", "creada": "created", "fija": "fixed" },
+      "values": {
+        "para": { "direccion": "owner", "manu": "coordinator", "ventas": "sales", "growth": "growth", "video": "video", "finanzas": "finance", "operaciones": "operations", "producto": "product", "todos": "all" },
+        "pide": { "direccion": "owner", "manu": "coordinator", "ventas": "sales", "growth": "growth", "video": "video", "finanzas": "finance", "operaciones": "operations", "producto": "product", "todos": "all" },
+        "estado": { "por_hacer": "todo", "en_marcha": "doing", "por_revisar": "review", "hecho": "done" },
+        "fija": { "si": "yes", "no": "no" }
+      }
+    },
+    "contenido": {
+      "name": "content",
+      "columns": { "gancho": "hook", "fecha": "date", "formato": "format", "canal": "channel", "serie": "series", "idea": "idea", "fuente": "source", "referencia": "reference", "estado": "status", "publicado": "published_on", "resultado": "result", "aprendimos": "learned", "tarea": "task" },
+      "values": {
+        "formato": { "publicacion": "post", "video": "video" },
+        "estado": { "en_plan": "planned", "idea": "idea", "publicado": "published", "descartado": "discarded" }
+      }
+    },
+    "clientes": {
+      "name": "customers",
+      "columns": { "empresa": "company", "id_fiscal": "tax_id", "tipo": "type", "contacto": "contact", "cargo": "role", "medio": "contact_info", "origen": "origin", "etapa": "stage", "ultimo_contacto": "last_contact", "proximo_paso": "next_step", "fecha_proximo": "next_date", "nota": "note", "prioridad": "priority", "motivo_perdida": "lost_reason" },
+      "values": {
+        "etapa": { "por_investigar": "to_research", "por_escribir": "to_contact", "contactado": "contacted", "conversacion": "talking", "demo": "demo", "piloto": "trial", "cliente": "customer", "perdido": "lost", "no_contactar": "do_not_contact" },
+        "prioridad": { "media": "medium", "alta": "high", "baja": "low" }
+      }
+    },
+    "actividad": {
+      "name": "activity",
+      "columns": { "que": "what", "cliente": "customer", "fecha": "date", "tipo": "type", "quien": "who" },
+      "values": {
+        "tipo": { "nota": "note", "correo": "email", "mensaje": "message", "respuesta": "reply", "llamada": "call", "reunion": "meeting", "etapa": "stage" },
+        "quien": { "direccion": "owner", "manu": "coordinator", "ventas": "sales", "growth": "growth", "video": "video", "finanzas": "finance", "operaciones": "operations", "producto": "product", "todos": "all" }
+      }
+    },
+    "caja": {
+      "name": "cash",
+      "columns": { "concepto": "item", "fecha": "date", "tipo": "type", "monto": "amount", "detalle": "detail", "comprobante": "receipt" },
+      "values": {
+        "tipo": { "": "", "ingreso": "income", "gasto": "expense" }
+      }
+    },
+    "por_pagar": {
+      "name": "bills",
+      "columns": { "concepto": "item", "vence": "due", "monto": "amount", "pagado": "paid_on" }
+    },
+    "experimentos": {
+      "name": "experiments",
+      "columns": { "hipotesis": "hypothesis", "creado": "created", "canal": "channel", "que_hacemos": "what_we_do", "numero_que_miramos": "metric", "medir_el": "measure_on", "resultado": "result", "que_aprendimos": "learned" }
+    },
+    "pedidos": {
+      "name": "requests",
+      "columns": { "pedido": "request", "fecha": "date", "tema": "topic", "quien": "who", "origen": "origin", "estado": "status", "ficha": "spec" },
+      "values": {
+        "estado": { "nuevo": "new", "en_ficha": "specced", "hecho": "done", "descartado": "discarded" }
+      }
+    },
+    "soporte": {
+      "name": "support",
+      "columns": { "problema": "problem", "fecha": "date", "empresa": "company", "quien": "who", "respuesta": "answer", "resuelto": "resolved", "tema": "topic" },
+      "values": {
+        "resuelto": { "si": "yes", "no": "no" }
+      }
+    },
+    "competencia": {
+      "name": "competitors",
+      "columns": { "empresa": "company", "web": "website", "donde_publica": "posts_on", "pais": "country", "que_hace": "what_they_do", "parecido": "similarity", "ultima_revision": "last_review" },
+      "values": {
+        "parecido": { "cercano": "close", "directo": "direct", "referente": "benchmark" }
+      }
+    },
+    "memoria": {
+      "name": "memory",
+      "columns": { "leccion": "lesson", "para": "agent", "porque": "reason", "fecha": "date", "estado": "status", "quien": "who" },
+      "values": {
+        "para": { "direccion": "owner", "manu": "coordinator", "ventas": "sales", "growth": "growth", "video": "video", "finanzas": "finance", "operaciones": "operations", "producto": "product", "todos": "all" },
+        "quien": { "direccion": "owner", "manu": "coordinator", "ventas": "sales", "growth": "growth", "video": "video", "finanzas": "finance", "operaciones": "operations", "producto": "product", "todos": "all" },
+        "estado": { "activa": "active", "retirada": "retired" }
+      }
+    },
+    "correcciones": {
+      "name": "corrections",
+      "columns": { "que": "what", "tipo": "type", "archivo": "file", "fecha": "date", "leida": "read" },
+      "values": {
+        "tipo": { "edito": "edited", "pidio": "asked", "descarto": "discarded" },
+        "leida": { "si": "yes", "no": "no" }
+      }
+    }
+  },
+  "people": { "direccion": "owner", "manu": "coordinator", "ventas": "sales", "growth": "growth", "video": "video", "finanzas": "finance", "operaciones": "operations", "producto": "product", "todos": "all" },
+  "draftHeader": { "tipo": "type", "para": "to", "empresa": "company", "asunto": "subject", "fuentes": "sources", "pieza": "piece", "adjunto": "attachment" },
+  "draftType": { "correo": "email", "correo_frio": "cold_email", "mensaje": "message", "publicacion": "post", "propuesta": "proposal", "soporte": "support" },
+  "commands": { "empezar": "start", "hoy": "today", "cierre": "wrap-up", "semana": "week", "calendario": "calendar", "contactos": "outreach", "llego": "incoming", "seguimiento": "follow-up", "prospectar": "prospect", "correo": "email", "reunion": "meeting", "contenido": "content", "competencia": "competitors", "finanzas": "finance", "soporte": "support", "producto": "product", "aprender": "learn", "repartir": "dispatch", "repaso": "check-in" },
+  "cli": { "estado": "status", "revisar": "check", "lectura": "reading", "cuenta": "calc", "lista": "list", "nueva": "add", "nuevo": "add", "cambia": "set", "quita": "remove", "exportar": "export", "buscar": "search", "guardar": "save", "reponer": "rebuild", "probar": "test", "empezar": "init", "ejemplo": "example", "aprendido": "learned", "todo": "all", "enviado": "sent", "descartar": "discard", "restaurar": "restore", "firmar": "sign" },
+  "cliOptions": { "busca": "find", "en": "in", "nombres": "names" },
+  "folders": { "empresa": "company", "ventas": "sales", "growth": "growth", "finanzas": "finance", "operaciones": "operations", "producto": "product", "bandeja": "drafts", "semanas": "weeks", "videos": "videos", "copia": "backup" },
+  "parts": { "agentes": "agents", "ejemplos": "examples", "enviado": "sent", "descartado": "discarded", "fichas": "profiles", "competencia": "competitors", "imagenes": "frames", "letras": "fonts" },
+  "files": { "negocio.md": "business.md", "metas.md": "goals.md", "voz.md": "voice.md", "contacto.md": "outreach.md", "decisiones.md": "decisions.md", "estrategia.md": "strategy.md", "puesta-en-marcha.md": "onboarding.md", "remitente.json": "sender.json", "ritmo.json": "pace.json", "modelos.json": "models.json", "proyectos.json": "projects.json", "rutinas.json": "routines.json", "empresa.json": "company.json", "privado.txt": "private.txt", "LEEME.md": "README.md", "datos.sql": "data.sql", "plantilla.html": "template.html", "guion.csv": "script.csv", "hoja.png": "sheet.png", "musica.wav": "music.wav", "embudo.csv": "customers.csv", "contenido.csv": "content.csv", "experimentos.csv": "experiments.csv", "competencia.csv": "competitors.csv", "caja.csv": "cash.csv", "por_pagar.csv": "bills.csv", "soporte.csv": "support.csv", "pedidos.csv": "requests.csv", "tareas.csv": "tasks.csv" },
+  "jsonKeys": {
+    "company.json": { "nombre": "name", "moneda": "currency", "precios": "prices", "impuesto": "tax", "palabras": "words" },
+    "pace.json": { "publicacion": "post", "escritas": "outreach", "conversaciones": "conversations" },
+    "sender.json": { "nombre": "name", "telefono": "phone" },
+    "models.json": { "direccion": "owner", "manu": "coordinator", "ventas": "sales", "growth": "growth", "video": "video", "finanzas": "finance", "operaciones": "operations", "producto": "product", "todos": "all" },
+    "routines.json": { "activo": "active", "desde": "since", "tope": "cap", "rutinas": "routines", "activa": "enabled", "dias": "days", "hora": "clock", "cuando": "when", "trabajo": "job", "salto": "skipped", "empezar": "start", "hoy": "today", "cierre": "wrap-up", "semana": "week", "calendario": "calendar", "contactos": "outreach", "llego": "incoming", "seguimiento": "follow-up", "prospectar": "prospect", "correo": "email", "reunion": "meeting", "contenido": "content", "competencia": "competitors", "finanzas": "finance", "soporte": "support", "producto": "product", "aprender": "learn", "repartir": "dispatch", "repaso": "check-in" },
+    "messages.json": { "donde": "where", "texto": "text" },
+    "job": { "texto": "text", "agente": "agent", "inicio": "start", "fin": "end", "codigo": "exitCode", "detenido": "stopped", "oculto": "hidden", "visto": "seen", "solo": "unattended", "motor": "engine", "intento": "attempt", "corregido": "corrected", "sigueDe": "cameFrom", "primero": "first" }
+  }
+}

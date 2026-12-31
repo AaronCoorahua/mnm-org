@@ -1,0 +1,2 @@
+- Movements are in the `cash` table and what is coming due in `bills`: `python scripts/org.py list cash`. The amount goes without a sign and with a decimal point. What a partner puts in is income with the item `contribution`.
+- The currency, the prices and the tax are in `company/company.json`. Do not copy them here.

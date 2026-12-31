@@ -1,0 +1,62 @@
+{
+  "fake": [
+    {
+      "what": "an -ing ending that says nothing",
+      "find": ", (?:ensuring|enabling|allowing|empowering|highlighting|underscoring|fostering|driving|enhancing|streamlining|reinforcing|showcasing|making it (?:easier|possible|a))\\b[^.\\n]*"
+    },
+    {
+      "what": "“it's not just X, it's Y”",
+      "find": "\\b(?:is|are|it[’']s|isn[’']t|aren[’']t) ?(?:not )?(?:just|only|merely|simply) (?:about )?[^.,;\\n]+[,;] ?(?:it|they|but)\\b[^.\\n]*|\\bmore than (?:just )?an? [^.,\\n]+, (?:it[’']s )?an?\\b"
+    },
+    {
+      "what": "a stock phrase",
+      "find": "in (?:a|today[’']s) (?:world where|fast-paced|ever-(?:changing|evolving))|now more than ever|game[- ]changer|(?:plays|play) an? (?:key|crucial|vital|pivotal) role|at the end of the day|the takeaway is|in (?:summary|conclusion)\\b|I hope this (?:email|message) finds you|hope you(?:[’']re| are) doing well|(?:do not|don[’']t) hesitate to|look no further"
+    },
+    {
+      "what": "an authority without a name",
+      "find": "experts (?:agree|say|believe)|studies (?:show|suggest)|more and more (?:companies|businesses|customers)"
+    },
+    {
+      "what": "leftovers of a chat with the assistant",
+      "find": "here(?:[’']s| is) (?:the|your|a) (?:draft|email|post|revised|updated)|^certainly[,!]|^of course[,!]|would you like me to"
+    },
+    {
+      "what": "formatting marks",
+      "find": "\\*\\*|^#+ |(?<= )—(?= )|(?<=\\w)—(?=\\w)|^\\s*[🌀-🫿☀-➿]"
+    }
+  ],
+  "brochure": "\\b(?:crucial|pivotal|robust|seamless(?:ly)?|leverag(?:e|es|ing)|streamline[sd]?|optimi[sz]e[sd]?|empower(?:s|ed)?|unlock(?:s|ed)?|elevate[sd]?|supercharge[sd]?|delve[sd]?|tapestry|ecosystem|synerg(?:y|ies)|solutions|cutting-edge|state-of-the-art|tailored|holistic|comprehensive|effortless(?:ly)?|transformative|innovative|moreover|furthermore|it is important to note|it[’']s worth noting)\\b",
+  "stiff": "\\bdear (?:sir|madam|sirs|mr|ms|mrs)\\b|to whom it may concern|I am writing to (?:you )?(?:regarding|in order|inform)|please find (?:attached|enclosed)|at your earliest convenience|I remain at your disposal|yours (?:sincerely|faithfully|truly)|sincerely,|kind regards|per my last|as per",
+  "promises": "\\bguarantee[sd]?\\b|\\bguaranteed\\b|zero errors|error[- ]free|no mistakes ever|100 ?%|never again",
+  "closings": "Kind regards|Best regards|Warm regards|Yours sincerely|Sincerely|Regards|Best|Thanks|Thank you|Cheers|Talk soon",
+  "test": {
+    "subject": "How do you check your invoices?",
+    "body": "Hi. The plan costs S/ 290.",
+    "faults": [
+      [
+        "Dear Sir,",
+        "stiff"
+      ],
+      [
+        "We guarantee the result.",
+        "promise"
+      ],
+      [
+        "It reads the invoice, ensuring quality.",
+        "sounds_fake"
+      ],
+      [
+        "It's not just a checker, it's a partner.",
+        "sounds_fake"
+      ],
+      [
+        "Experts agree.",
+        "sounds_fake"
+      ],
+      [
+        "A robust and seamless tool.",
+        "brochure"
+      ]
+    ]
+  }
+}

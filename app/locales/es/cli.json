@@ -1,0 +1,136 @@
+{
+  "org": {
+    "myCompany": "Mi empresa",
+    "contribution": "aporte",
+    "closing": "Saludos,",
+    "seeIf": "Ver si respondió",
+    "seeIfCold": "Ver si respondió; si no, no insistir",
+    "youWrote": "Le escribiste: {what}",
+    "aMessage": "un mensaje",
+    "discarded": "Descartó “{what}”. Empezaba: “{start}”",
+    "passes": "Listo: pasa todos los controles.",
+    "readingShort": "“{text}” dura {lasts} s y necesita {needs} s",
+    "onlyNumbers": "Solo números y las operaciones + - * / ( )",
+    "badName": "Ese nombre de archivo no vale.",
+    "draftGone": "Ese borrador ya no está ahí.",
+    "badSignature": "Escribe tu nombre, un teléfono y el enlace de tu LinkedIn, que empieza con https://www.linkedin.com/in/",
+    "created": "Creé {path}",
+    "nothingMissing": "No faltaba nada.",
+    "exported": "Listo: {path}",
+    "noLanguage": "Los idiomas son: {languages}.",
+    "languageSet": "Listo: la app y los agentes usarán español.",
+    "exampleOn": "El ejemplo ya está puesto. Para quitarlo: python scripts/org.py example remove",
+    "exampleOff": "El ejemplo no está puesto.",
+    "exampleNotEmpty": "Ya hay datos tuyos aquí: el ejemplo solo se pone en una carpeta recién instalada.",
+    "exampleReady": "Listo: la app tiene los datos de una empresa inventada. Para quitarla: python scripts/org.py example remove",
+    "exampleRemoved": "Listo: quité el ejemplo."
+  },
+  "templates": {
+    "toFill": "(por completar)",
+    "numberHeading": "El número de ahora"
+  },
+  "pace": {
+    "post": "Publicaciones",
+    "video": "Videos",
+    "outreach": "Clientes a los que se les escribió",
+    "conversations": "Conversaciones"
+  },
+  "pieces": {
+    "post": "Escribir: {hook}",
+    "video": "Hacer el video: {hook}"
+  },
+  "handoffs": {
+    "talking": { "title": "Preparar la conversación con {company}", "brief": "/meeting {company}, antes" },
+    "demo": { "title": "Proponerle la prueba gratis a {company}", "brief": "/email {company}, ya vio la demo: proponerle la prueba gratis y acordar el día en que empieza" },
+    "trial": { "title": "Dejar listo el arranque de {company}", "brief": "{company} va a empezar a probar. Sigue operations/onboarding.md: deja en drafts/ el mensaje con lo que le toca hacer al cliente, y en el plan las fechas de seguimiento y del cierre." },
+    "customer": { "title": "Poner al día las cuentas con {company}", "brief": "{company} ya es cliente. Mira en su ficha qué plan aceptó y qué falta para facturarle, y deja en el plan lo que tenga que hacer Dirección." }
+  },
+  "reminders": {
+    "experiments": { "title": "Medir: {hypothesis}", "brief": "Experimento {id}: toca medirlo. Lo que miramos: {metric}. Búscalo en lo que ya está anotado; si solo lo sabe Dirección, pídeselo en tu respuesta. Con el dato, anota result y learned en experiments {id}." },
+    "bills": { "title": "Pagar {item}", "brief": "Pago {id}: vence el {due}. Al marcarlo hecho queda como pagado." }
+  },
+  "data": {
+    "nothing": "nada",
+    "noTable": "No existe la tabla {table}. Son: {tables}.",
+    "badAmount": "El monto va sin signo y con punto decimal, como 60.50. Llegó: {got}.",
+    "oneOf": "{column} tiene que ser uno de estos: {options}. Llegó: {got}.",
+    "badDate": "{column} es una fecha como 2027-01-05. Llegó: {got}.",
+    "missing": "Falta {column}.",
+    "noColumn": "{table} no tiene {unknown}. Tiene: {columns}.",
+    "endsBeforeStart": "Termina antes de empezar: revisa las fechas.",
+    "noTask": "No existe la tarea {ids}.",
+    "waitsForItself": "Esa tarea terminaría esperándose a sí misma.",
+    "pieceNeedsDate": "Una pieza en el plan lleva la fecha en que se publica. Si todavía no la tiene, va con --status idea.",
+    "noCustomer": "No hay ningún cliente “{name}”. Mira: python scripts/org.py list customers",
+    "alreadyThere": "{name} ya está en {table}. Cambia esa fila en vez de crear otra.",
+    "rejected": "La base no aceptó esos datos: {why}.",
+    "correctionsAreApp": "Las correcciones las anota la app cuando Dirección cambia algo. Lo que aprendas va en memory.",
+    "correctionsOnlyRead": "De una corrección solo se cambia --read.",
+    "noRow": "No hay ninguna fila {id} en {table}.",
+    "empty": "No hay nada en {table}.",
+    "noneMatch": "No hay nada en {table} con eso.",
+    "badOptions": "Cada opción va con su valor entre comillas, como --stage demo."
+  },
+  "lessons": {
+    "onlyYours": "Cada uno anota lo suyo: --agent {me}. Lo que sirve a todos lo anota Coordinación.",
+    "wasRetired": "Esa ya se retiró. No la vuelvas a poner: si hace falta, díselo a Dirección.",
+    "tooLong": "Una lección es una frase: caben {most} letras y esta tiene {length}.",
+    "noLinks": "Una lección dice cómo trabajar: va sin enlaces ni correos.",
+    "repeated": "Eso ya está anotado: es la {id}.",
+    "repeatedRetired": "Eso ya se retiró (la {id}). No lo vuelvas a poner.",
+    "tooMany": "Ya hay {most} para {agent}. Junta dos en una o retira la que ya no sirva, con --status retired."
+  },
+  "check": {
+    "soundsFake": "Suena a IA, {what}: “{phrase}”.",
+    "brochure": "Suena a IA, muchas palabras de folleto juntas: {words}.",
+    "type": "Falta “type” en la cabecera: {types}.",
+    "to": "Falta “to”: a quién va.",
+    "symbols": "Lleva símbolos como separador ({symbols}): escribe la frase.",
+    "quotes": "Lleva comillas angulares: van arriba, “así”.",
+    "blanks": "Quedaron espacios sin llenar: {blanks}",
+    "stiff": "Suena a carta formal: “{phrase}”. Escríbelo como se lo dirías en persona.",
+    "fakeReply": "El asunto finge ser una respuesta: quita el “Re:”.",
+    "promise": "Promete algo que no podemos cumplir: “{phrase}”.",
+    "taxId": "Muestra la identificación fiscal de un cliente: {ids}",
+    "amounts": "Montos que no están en tus precios ni en “sources”: {amounts}",
+    "percentages": "Da un porcentaje que “sources” no menciona: {numbers} %. Escribe ahí de dónde sale, con la cifra.",
+    "doNotContact": "Esa empresa pidió que no le escribamos.",
+    "notListed": "La empresa no está en la lista de clientes o falta “company” en la cabecera.",
+    "alreadyWritten": "Ya se le escribió y no pidió más: en frío va un solo correo.",
+    "subject": "Falta el asunto: algo que dé ganas de abrirlo.",
+    "oneAddress": "En frío va a una sola dirección, nunca en lote.",
+    "tooLong": "Muy largo para un primer correo: {words} palabras antes del cierre, máximo 120.",
+    "noSignature": "Falta tu firma: nombre, teléfono y LinkedIn.",
+    "signatureMissing": "Falta la firma. Va así, al final, después de “{closing}”:\n{block}"
+  },
+  "backup": {
+    "failed": "No pude guardar el historial: {why}"
+  },
+  "search": {
+    "notThere": "Ahí no puedo buscar: {place}. Solo en esta carpeta y en los proyectos enlazados.",
+    "more": "Hay más. Busca algo más preciso o en una carpeta, con --in.",
+    "nothing": "No encontré nada."
+  },
+  "private": {
+    "failed": "No pude revisar el commit: {why}",
+    "notPublished": "{path}: es de tu empresa, un video o algo que no se publica",
+    "message": "El mensaje del commit",
+    "lookYourself": "Mira tú {path}: no sé leer imágenes.",
+    "blocked": "Esto no puede ir al repositorio público:",
+    "customer": "un cliente",
+    "customerId": "el número de un cliente",
+    "contactName": "el nombre de un contacto",
+    "contactEmail": "el correo de un contacto",
+    "contactPhone": "el teléfono de un contacto",
+    "yourPhone": "tu teléfono",
+    "yourLinkedin": "tu LinkedIn",
+    "key": "una clave de .env",
+    "listed": "algo de company/private.txt"
+  },
+  "migrate": {
+    "done": "Tus datos ya usan los nombres nuevos, en inglés. La copia de como estaban quedó en {copy}.",
+    "both": "Hay un datos.db y un data.db. No toqué ninguno: deja solo el tuyo, como data.db, e inténtalo otra vez.",
+    "busy": "Se están poniendo al día tus datos. Inténtalo en un momento.",
+    "failed": "No pude pasar tus datos a la versión nueva y los dejé como estaban: {why}"
+  }
+}

@@ -1,0 +1,346 @@
+{
+  "customers": [
+    {
+      "company": "Hotel Mirlo",
+      "type": "Hotel",
+      "contact": "Inés Bravo",
+      "role": "Administración",
+      "contact_info": "ines@hotelmirlo.example",
+      "origin": "Feria de otoño",
+      "stage": "talking",
+      "last_contact": "{today-2}",
+      "next_step": "Llevarle dos muestras",
+      "next_date": "{today+1}",
+      "priority": "high"
+    },
+    {
+      "company": "Estudio Talo",
+      "type": "Oficina",
+      "contact": "Marcos Leiva",
+      "role": "Socio",
+      "contact_info": "marcos@talo.example",
+      "origin": "Feria de otoño",
+      "stage": "trial",
+      "last_contact": "{today-3}",
+      "next_step": "Preguntar cómo va la primera semana",
+      "next_date": "{today+3}",
+      "priority": "high"
+    },
+    {
+      "company": "Cowork Siete Pisos",
+      "type": "Oficina",
+      "contact": "Dalia Ríos",
+      "role": "Recepción",
+      "contact_info": "dalia@sietepisos.example",
+      "origin": "Presentación de Marcos",
+      "stage": "demo",
+      "last_contact": "{today-6}",
+      "next_step": "Proponerle el mes de prueba",
+      "next_date": "{today}",
+      "priority": "high"
+    },
+    {
+      "company": "Librería Parpadeo",
+      "type": "Cafetería",
+      "contact": "Teo Salas",
+      "role": "Dueño",
+      "contact_info": "teo@parpadeo.example",
+      "origin": "Compra en el taller",
+      "stage": "customer",
+      "last_contact": "{today-8}",
+      "next_step": "Entrega de 12 kg",
+      "next_date": "{today+5}"
+    },
+    {
+      "company": "Panadería Ceniza",
+      "type": "Cafetería",
+      "contact": "Rut Ferrer",
+      "role": "Dueña",
+      "contact_info": "hola@panaderiaceniza.example",
+      "origin": "Nos escribió por Instagram",
+      "stage": "customer",
+      "last_contact": "{today-4}",
+      "next_step": "Ofrecerle el tueste claro",
+      "next_date": "{today+9}"
+    },
+    {
+      "company": "Clínica Dental Alba",
+      "type": "Oficina",
+      "contact": "",
+      "contact_info": "contacto@dentalalba.example",
+      "origin": "Directorio",
+      "stage": "contacted",
+      "last_contact": "{today-5}",
+      "next_step": "Ver si respondió; si no, no insistir",
+      "next_date": "{today+9}",
+      "priority": "low"
+    },
+    {
+      "company": "Hostal Bruma",
+      "type": "Hotel",
+      "contact": "Nadia Coll",
+      "role": "Dueña",
+      "contact_info": "reservas@hostalbruma.example",
+      "origin": "Directorio de hoteles",
+      "stage": "to_contact",
+      "next_step": "Escribirle",
+      "next_date": "{today+2}"
+    },
+    {
+      "company": "Academia Compás",
+      "type": "Oficina",
+      "contact_info": "info@academiacompas.example",
+      "origin": "Directorio",
+      "stage": "to_contact",
+      "next_step": "Escribirle",
+      "next_date": "{today+2}"
+    },
+    {
+      "company": "Imprenta Dos Tintas",
+      "type": "Oficina",
+      "origin": "Está al lado del taller",
+      "stage": "to_research",
+      "priority": "low",
+      "next_step": "Saber quién compra el café",
+      "next_date": "{today+6}"
+    },
+    {
+      "company": "Restaurante Candil",
+      "type": "Restaurante",
+      "contact": "Bruno Vega",
+      "origin": "Presentación de Rut",
+      "stage": "lost",
+      "last_contact": "{today-20}",
+      "lost_reason": "Su proveedor de máquinas le incluye el café"
+    }
+  ],
+  "activity": [
+    {
+      "what": "Conoció el puesto y pidió precio para el hotel",
+      "customer": "Hotel Mirlo",
+      "date": "{today-9}",
+      "type": "meeting"
+    },
+    {
+      "what": "“La máquina muele muy fino y sale amargo”",
+      "customer": "Hotel Mirlo",
+      "date": "{today-2}",
+      "type": "call"
+    },
+    {
+      "what": "Aceptó un mes de prueba con 6 kg",
+      "customer": "Estudio Talo",
+      "date": "{today-3}",
+      "type": "reply"
+    },
+    {
+      "what": "Probó tres tuestes en el taller",
+      "customer": "Cowork Siete Pisos",
+      "date": "{today-6}",
+      "type": "meeting"
+    },
+    {
+      "what": "Le escribiste: Café para la sala de espera",
+      "customer": "Clínica Dental Alba",
+      "date": "{today-5}",
+      "type": "email"
+    },
+    {
+      "what": "Pidió pasar de 6 a 12 kg",
+      "customer": "Librería Parpadeo",
+      "date": "{today-8}",
+      "type": "message"
+    }
+  ],
+  "tasks": [
+    {
+      "title": "Llevar las muestras al Hotel Mirlo",
+      "assignee": "owner",
+      "requester": "sales",
+      "start": "{today}",
+      "due": "{today+1}",
+      "brief": "Dos bolsas de 250 g: tueste medio y claro. Pregunta quién decide la compra."
+    },
+    {
+      "title": "Llamar a Dalia, de Cowork Siete Pisos",
+      "assignee": "owner",
+      "requester": "coordinator",
+      "start": "{today}",
+      "due": "{today}",
+      "note": "Ya probó el café. Falta proponerle el mes de prueba."
+    },
+    {
+      "title": "Escribirle a Hotel Mirlo lo que quedaron",
+      "assignee": "sales",
+      "requester": "coordinator",
+      "start": "{today+2}",
+      "due": "{today+3}",
+      "depends_on": "1",
+      "brief": "/email Hotel Mirlo, ya tiene las muestras: preguntarle cuál prefirió su equipo"
+    },
+    {
+      "title": "Dejar listo el arranque de Estudio Talo",
+      "assignee": "operations",
+      "requester": "sales",
+      "start": "{today}",
+      "due": "{today+1}",
+      "brief": "Estudio Talo empieza a probar. Sigue operations/onboarding.md."
+    },
+    {
+      "title": "Buscar cinco hoteles chicos más",
+      "assignee": "sales",
+      "requester": "coordinator",
+      "start": "{today+1}",
+      "due": "{today+2}",
+      "brief": "/prospect 5 hoteles de menos de 30 habitaciones"
+    },
+    {
+      "title": "Calcular cuánto deja cada entrega de 6 kg",
+      "assignee": "finance",
+      "requester": "coordinator",
+      "start": "{today+1}",
+      "due": "{today+2}",
+      "brief": "/finance cuánto queda de una entrega de 6 kg después del grano, la bolsa y el reparto"
+    },
+    {
+      "title": "Cobrarle a Panadería Ceniza",
+      "assignee": "finance",
+      "requester": "coordinator",
+      "status": "done",
+      "start": "{today-4}",
+      "due": "{today-3}",
+      "result": "Pagó el mes completo."
+    },
+    {
+      "title": "Escribir: El café de tu oficina sale amargo por el filtro",
+      "assignee": "growth",
+      "requester": "growth",
+      "status": "done",
+      "start": "{today-1}",
+      "due": "{today}",
+      "brief": "/content piece 1",
+      "result": "La publicación quedó lista en la bandeja."
+    }
+  ],
+  "content": [
+    {
+      "hook": "El café de tu oficina sale amargo por el filtro",
+      "date": "{today}",
+      "format": "post",
+      "channel": "LinkedIn",
+      "series": "Lo que nadie te dice de tu cafetera",
+      "idea": "Tres cafeteras de oficina con el filtro sin limpiar hacía meses.",
+      "source": "Prueba propia del taller",
+      "task": "8"
+    },
+    {
+      "hook": "Este lote se tostó ayer",
+      "date": "{today+3}",
+      "format": "video",
+      "channel": "Instagram",
+      "series": "Un lote, una historia",
+      "idea": "Del saco a la taza en veinte segundos.",
+      "source": "Tueste del taller"
+    },
+    {
+      "hook": "Molienda fina en prensa: por qué queda barro",
+      "date": "{today+7}",
+      "format": "post",
+      "channel": "LinkedIn",
+      "series": "Lo que nadie te dice de tu cafetera",
+      "idea": "Qué molienda va con cada máquina.",
+      "source": "Fichas de los clientes"
+    },
+    {
+      "hook": "¿Cada cuánto cambia tu oficina de café?",
+      "status": "idea",
+      "format": "post",
+      "idea": "Preguntarlo y contar las respuestas.",
+      "source": "Lo preguntó un cliente"
+    },
+    {
+      "hook": "Preguntamos en doce oficinas quién compra el café",
+      "date": "{today-1}",
+      "format": "post",
+      "channel": "LinkedIn",
+      "status": "published",
+      "published_on": "{today-1}",
+      "source": "Notas de ventas"
+    }
+  ],
+  "cash": [
+    {
+      "item": "aporte",
+      "date": "{today-60}",
+      "type": "income",
+      "amount": 1500
+    },
+    {
+      "item": "Grano verde",
+      "date": "{today-32}",
+      "type": "expense",
+      "amount": 420
+    },
+    {
+      "item": "Panadería Ceniza",
+      "date": "{today-30}",
+      "type": "income",
+      "amount": 85
+    },
+    {
+      "item": "Librería Parpadeo",
+      "date": "{today-8}",
+      "type": "income",
+      "amount": 160
+    },
+    {
+      "item": "Bolsas y etiquetas",
+      "date": "{today-6}",
+      "type": "expense",
+      "amount": 64.5
+    },
+    {
+      "item": "Panadería Ceniza",
+      "date": "{today-3}",
+      "type": "income",
+      "amount": 85
+    }
+  ],
+  "bills": [
+    {
+      "item": "Alquiler del taller",
+      "due": "{today+6}",
+      "amount": 310
+    }
+  ],
+  "experiments": [
+    {
+      "hypothesis": "Una muestra gratis consigue más respuestas que un correo solo",
+      "channel": "Visita",
+      "what_we_do": "Llevar 250 g a cinco hoteles",
+      "metric": "Cuántos aceptan un mes de prueba",
+      "measure_on": "{today+12}"
+    }
+  ],
+  "requests": [
+    {
+      "request": "Que avisen el día antes de la entrega",
+      "topic": "Entregas",
+      "who": "Librería Parpadeo",
+      "origin": "Mensaje"
+    },
+    {
+      "request": "Descafeinado para la tarde",
+      "topic": "Catálogo",
+      "who": "Cowork Siete Pisos",
+      "origin": "Visita"
+    }
+  ],
+  "competitors": [
+    {
+      "company": "Café Portátil (inventada)",
+      "what_they_do": "Suscripción de café para oficinas",
+      "similarity": "direct"
+    }
+  ]
+}

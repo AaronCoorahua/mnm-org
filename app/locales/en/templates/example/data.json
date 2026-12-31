@@ -1,0 +1,346 @@
+{
+  "customers": [
+    {
+      "company": "Blackbird Hotel",
+      "type": "Hotel",
+      "contact": "Iris Brown",
+      "role": "Manager",
+      "contact_info": "iris@blackbirdhotel.example",
+      "origin": "Autumn fair",
+      "stage": "talking",
+      "last_contact": "{today-2}",
+      "next_step": "Bring two samples",
+      "next_date": "{today+1}",
+      "priority": "high"
+    },
+    {
+      "company": "Talo Studio",
+      "type": "Office",
+      "contact": "Mark Lane",
+      "role": "Partner",
+      "contact_info": "mark@talo.example",
+      "origin": "Autumn fair",
+      "stage": "trial",
+      "last_contact": "{today-3}",
+      "next_step": "Ask how the first week is going",
+      "next_date": "{today+3}",
+      "priority": "high"
+    },
+    {
+      "company": "Seven Floors Cowork",
+      "type": "Office",
+      "contact": "Dahlia Reed",
+      "role": "Front desk",
+      "contact_info": "dahlia@sevenfloors.example",
+      "origin": "Introduced by Mark",
+      "stage": "demo",
+      "last_contact": "{today-6}",
+      "next_step": "Offer the trial month",
+      "next_date": "{today}",
+      "priority": "high"
+    },
+    {
+      "company": "Blink Bookshop",
+      "type": "Café",
+      "contact": "Theo Sands",
+      "role": "Owner",
+      "contact_info": "theo@blinkbooks.example",
+      "origin": "Buys at the workshop",
+      "stage": "customer",
+      "last_contact": "{today-8}",
+      "next_step": "12 kg delivery",
+      "next_date": "{today+5}"
+    },
+    {
+      "company": "Ash Bakery",
+      "type": "Café",
+      "contact": "Ruth Ferris",
+      "role": "Owner",
+      "contact_info": "hello@ashbakery.example",
+      "origin": "Wrote to us on Instagram",
+      "stage": "customer",
+      "last_contact": "{today-4}",
+      "next_step": "Offer the light roast",
+      "next_date": "{today+9}"
+    },
+    {
+      "company": "Alba Dental Clinic",
+      "type": "Office",
+      "contact": "",
+      "contact_info": "contact@albadental.example",
+      "origin": "Directory",
+      "stage": "contacted",
+      "last_contact": "{today-5}",
+      "next_step": "See if they answered; if not, leave it there",
+      "next_date": "{today+9}",
+      "priority": "low"
+    },
+    {
+      "company": "Mist Guesthouse",
+      "type": "Hotel",
+      "contact": "Nadia Cole",
+      "role": "Owner",
+      "contact_info": "bookings@mistguesthouse.example",
+      "origin": "Hotel directory",
+      "stage": "to_contact",
+      "next_step": "Write to them",
+      "next_date": "{today+2}"
+    },
+    {
+      "company": "Compass Academy",
+      "type": "Office",
+      "contact_info": "info@compassacademy.example",
+      "origin": "Directory",
+      "stage": "to_contact",
+      "next_step": "Write to them",
+      "next_date": "{today+2}"
+    },
+    {
+      "company": "Two Inks Print Shop",
+      "type": "Office",
+      "origin": "Next door to the workshop",
+      "stage": "to_research",
+      "priority": "low",
+      "next_step": "Find out who buys the coffee",
+      "next_date": "{today+6}"
+    },
+    {
+      "company": "Lantern Restaurant",
+      "type": "Restaurant",
+      "contact": "Bruno West",
+      "origin": "Introduced by Ruth",
+      "stage": "lost",
+      "last_contact": "{today-20}",
+      "lost_reason": "Their machine supplier includes the coffee"
+    }
+  ],
+  "activity": [
+    {
+      "what": "Saw our stand and asked for a price for the hotel",
+      "customer": "Blackbird Hotel",
+      "date": "{today-9}",
+      "type": "meeting"
+    },
+    {
+      "what": "“The machine grinds too fine and it comes out bitter”",
+      "customer": "Blackbird Hotel",
+      "date": "{today-2}",
+      "type": "call"
+    },
+    {
+      "what": "Accepted a trial month with 6 kg",
+      "customer": "Talo Studio",
+      "date": "{today-3}",
+      "type": "reply"
+    },
+    {
+      "what": "Tried three roasts at the workshop",
+      "customer": "Seven Floors Cowork",
+      "date": "{today-6}",
+      "type": "meeting"
+    },
+    {
+      "what": "You wrote to them: Coffee for the waiting room",
+      "customer": "Alba Dental Clinic",
+      "date": "{today-5}",
+      "type": "email"
+    },
+    {
+      "what": "Asked to go from 6 to 12 kg",
+      "customer": "Blink Bookshop",
+      "date": "{today-8}",
+      "type": "message"
+    }
+  ],
+  "tasks": [
+    {
+      "title": "Bring the samples to Blackbird Hotel",
+      "assignee": "owner",
+      "requester": "sales",
+      "start": "{today}",
+      "due": "{today+1}",
+      "brief": "Two 250 g bags: medium and light roast. Ask who decides what they buy."
+    },
+    {
+      "title": "Call Dahlia, from Seven Floors Cowork",
+      "assignee": "owner",
+      "requester": "coordinator",
+      "start": "{today}",
+      "due": "{today}",
+      "note": "They already tried the coffee. The trial month still has to be offered."
+    },
+    {
+      "title": "Write to Blackbird Hotel with what was agreed",
+      "assignee": "sales",
+      "requester": "coordinator",
+      "start": "{today+2}",
+      "due": "{today+3}",
+      "depends_on": "1",
+      "brief": "/email Blackbird Hotel, they have the samples: ask which one their team preferred"
+    },
+    {
+      "title": "Get the start with Talo Studio ready",
+      "assignee": "operations",
+      "requester": "sales",
+      "start": "{today}",
+      "due": "{today+1}",
+      "brief": "Talo Studio is starting a trial. Follow operations/onboarding.md."
+    },
+    {
+      "title": "Find five more small hotels",
+      "assignee": "sales",
+      "requester": "coordinator",
+      "start": "{today+1}",
+      "due": "{today+2}",
+      "brief": "/prospect 5 hotels with fewer than 30 rooms"
+    },
+    {
+      "title": "Work out what each 6 kg delivery leaves",
+      "assignee": "finance",
+      "requester": "coordinator",
+      "start": "{today+1}",
+      "due": "{today+2}",
+      "brief": "/finance what is left of a 6 kg delivery after the beans, the bag and the delivery"
+    },
+    {
+      "title": "Collect from Ash Bakery",
+      "assignee": "finance",
+      "requester": "coordinator",
+      "status": "done",
+      "start": "{today-4}",
+      "due": "{today-3}",
+      "result": "They paid the whole month."
+    },
+    {
+      "title": "Write: Your office coffee is bitter because of the filter",
+      "assignee": "growth",
+      "requester": "growth",
+      "status": "done",
+      "start": "{today-1}",
+      "due": "{today}",
+      "brief": "/content piece 1",
+      "result": "The post is ready in drafts."
+    }
+  ],
+  "content": [
+    {
+      "hook": "Your office coffee is bitter because of the filter",
+      "date": "{today}",
+      "format": "post",
+      "channel": "LinkedIn",
+      "series": "What nobody tells you about your coffee maker",
+      "idea": "Three office coffee makers whose filter had not been cleaned in months.",
+      "source": "Our own test at the workshop",
+      "task": "8"
+    },
+    {
+      "hook": "This batch was roasted yesterday",
+      "date": "{today+3}",
+      "format": "video",
+      "channel": "Instagram",
+      "series": "One batch, one story",
+      "idea": "From the sack to the cup in twenty seconds.",
+      "source": "Roast at the workshop"
+    },
+    {
+      "hook": "Fine grind in a French press: why it leaves mud",
+      "date": "{today+7}",
+      "format": "post",
+      "channel": "LinkedIn",
+      "series": "What nobody tells you about your coffee maker",
+      "idea": "Which grind goes with each machine.",
+      "source": "Customer profiles"
+    },
+    {
+      "hook": "How often does your office change its coffee?",
+      "status": "idea",
+      "format": "post",
+      "idea": "Ask it and share the answers.",
+      "source": "A customer asked"
+    },
+    {
+      "hook": "We asked twelve offices who buys the coffee",
+      "date": "{today-1}",
+      "format": "post",
+      "channel": "LinkedIn",
+      "status": "published",
+      "published_on": "{today-1}",
+      "source": "Sales notes"
+    }
+  ],
+  "cash": [
+    {
+      "item": "contribution",
+      "date": "{today-60}",
+      "type": "income",
+      "amount": 1500
+    },
+    {
+      "item": "Green beans",
+      "date": "{today-32}",
+      "type": "expense",
+      "amount": 420
+    },
+    {
+      "item": "Ash Bakery",
+      "date": "{today-30}",
+      "type": "income",
+      "amount": 85
+    },
+    {
+      "item": "Blink Bookshop",
+      "date": "{today-8}",
+      "type": "income",
+      "amount": 160
+    },
+    {
+      "item": "Bags and labels",
+      "date": "{today-6}",
+      "type": "expense",
+      "amount": 64.5
+    },
+    {
+      "item": "Ash Bakery",
+      "date": "{today-3}",
+      "type": "income",
+      "amount": 85
+    }
+  ],
+  "bills": [
+    {
+      "item": "Workshop rent",
+      "due": "{today+6}",
+      "amount": 310
+    }
+  ],
+  "experiments": [
+    {
+      "hypothesis": "A free sample gets more answers than an email on its own",
+      "channel": "Visit",
+      "what_we_do": "Bring 250 g to five hotels",
+      "metric": "How many accept a trial month",
+      "measure_on": "{today+12}"
+    }
+  ],
+  "requests": [
+    {
+      "request": "A notice the day before the delivery",
+      "topic": "Deliveries",
+      "who": "Blink Bookshop",
+      "origin": "Message"
+    },
+    {
+      "request": "Decaf for the afternoon",
+      "topic": "Catalog",
+      "who": "Seven Floors Cowork",
+      "origin": "Visit"
+    }
+  ],
+  "competitors": [
+    {
+      "company": "Portable Coffee (made up)",
+      "what_they_do": "Coffee subscription for offices",
+      "similarity": "direct"
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "org": {
+    "myCompany": "My company",
+    "contribution": "contribution",
+    "closing": "Best,",
+    "seeIf": "See if they replied",
+    "seeIfCold": "See if they replied; if not, let it go",
+    "youWrote": "You wrote to them: {what}",
+    "aMessage": "a message",
+    "discarded": "Discarded “{what}”. It started: “{start}”",
+    "passes": "Ready: it passes every check.",
+    "readingShort": "“{text}” lasts {lasts} s and needs {needs} s",
+    "onlyNumbers": "Only numbers and the operations + - * / ( )",
+    "badName": "That file name is not valid.",
+    "draftGone": "That draft is no longer there.",
+    "badSignature": "Write your name, a phone number and your LinkedIn link, which starts with https://www.linkedin.com/in/",
+    "created": "Created {path}",
+    "nothingMissing": "Nothing was missing.",
+    "exported": "Ready: {path}",
+    "noLanguage": "The languages are: {languages}.",
+    "languageSet": "Ready: the app and the agents will use English.",
+    "exampleOn": "The example is already on. To remove it: python scripts/org.py example remove",
+    "exampleOff": "The example is not on.",
+    "exampleNotEmpty": "There is data of yours here already: the example only goes in a freshly installed folder.",
+    "exampleReady": "Ready: the app has the data of a made-up company. To remove it: python scripts/org.py example remove",
+    "exampleRemoved": "Ready: the example is gone."
+  },
+  "templates": {
+    "toFill": "(to fill in)",
+    "numberHeading": "The number that matters now"
+  },
+  "pace": {
+    "post": "Posts",
+    "video": "Videos",
+    "outreach": "Customers written to",
+    "conversations": "Conversations"
+  },
+  "pieces": {
+    "post": "Write: {hook}",
+    "video": "Make the video: {hook}"
+  },
+  "handoffs": {
+    "talking": { "title": "Prepare the conversation with {company}", "brief": "/meeting {company}, before" },
+    "demo": { "title": "Offer {company} the free trial", "brief": "/email {company}, they already saw the demo: offer the free trial and agree on the day it starts" },
+    "trial": { "title": "Get everything ready for {company} to start", "brief": "{company} is about to start trying it. Follow operations/onboarding.md: leave in drafts/ the message with what the customer has to do, and in the plan the dates for follow-up and for the close." },
+    "customer": { "title": "Bring the accounts with {company} up to date", "brief": "{company} is now a customer. Look in their profile for the plan they accepted and what is missing to invoice them, and leave in the plan whatever the owner has to do." }
+  },
+  "reminders": {
+    "experiments": { "title": "Measure: {hypothesis}", "brief": "Experiment {id}: it is time to measure it. What we look at: {metric}. Look for it in what is already written down; if only the owner knows, ask them in your reply. With the figure, set result and learned in experiments {id}." },
+    "bills": { "title": "Pay {item}", "brief": "Bill {id}: due on {due}. Marking it as done records it as paid." }
+  },
+  "data": {
+    "nothing": "nothing",
+    "noTable": "There is no table {table}. They are: {tables}.",
+    "badAmount": "The amount goes without a sign and with a decimal point, like 60.50. Got: {got}.",
+    "oneOf": "{column} has to be one of these: {options}. Got: {got}.",
+    "badDate": "{column} is a date like 2027-01-05. Got: {got}.",
+    "missing": "{column} is missing.",
+    "noColumn": "{table} has no {unknown}. It has: {columns}.",
+    "endsBeforeStart": "It ends before it starts: check the dates.",
+    "noTask": "There is no task {ids}.",
+    "waitsForItself": "That task would end up waiting for itself.",
+    "pieceNeedsDate": "A planned piece needs the date it goes out. If it has none yet, use --status idea.",
+    "noCustomer": "There is no customer “{name}”. Look: python scripts/org.py list customers",
+    "alreadyThere": "{name} is already in {table}. Change that row instead of creating another.",
+    "rejected": "The database did not accept that data: {why}.",
+    "correctionsAreApp": "Corrections are written by the app when the owner changes something. What you learn goes in memory.",
+    "correctionsOnlyRead": "The only thing to change in a correction is --read.",
+    "noRow": "There is no row {id} in {table}.",
+    "empty": "There is nothing in {table}.",
+    "noneMatch": "There is nothing in {table} like that.",
+    "badOptions": "Each option goes with its value in quotes, like --stage demo."
+  },
+  "lessons": {
+    "onlyYours": "Each one writes down their own: --agent {me}. What helps everyone is written by Coordination.",
+    "wasRetired": "That one was retired. Do not bring it back: if it is needed, tell the owner.",
+    "tooLong": "A lesson is one sentence: {most} characters fit and this one has {length}.",
+    "noLinks": "A lesson says how to work: no links or email addresses.",
+    "repeated": "That is already written down: it is number {id}.",
+    "repeatedRetired": "That was already retired (number {id}). Do not bring it back.",
+    "tooMany": "There are already {most} for {agent}. Join two into one or retire the one that no longer helps, with --status retired."
+  },
+  "check": {
+    "soundsFake": "Sounds like AI, {what}: “{phrase}”.",
+    "brochure": "Sounds like AI, too many brochure words together: {words}.",
+    "type": "“type” is missing in the header: {types}.",
+    "to": "“to” is missing: who it goes to.",
+    "symbols": "It uses symbols as separators ({symbols}): write the sentence.",
+    "quotes": "It has angular quotation marks: use “these”.",
+    "blanks": "There are blanks left to fill in: {blanks}",
+    "stiff": "Sounds like a formal letter: “{phrase}”. Write it as you would say it in person.",
+    "fakeReply": "The subject pretends to be a reply: remove the “Re:”.",
+    "promise": "It promises something we cannot keep: “{phrase}”.",
+    "taxId": "It shows a customer's tax number: {ids}",
+    "amounts": "Amounts that are not in your prices or in “sources”: {amounts}",
+    "percentages": "It gives a percentage that “sources” does not mention: {numbers} %. Write there where it comes from, with the figure.",
+    "doNotContact": "That company asked us not to write to them.",
+    "notListed": "The company is not in the list of customers or “company” is missing in the header.",
+    "alreadyWritten": "They were already written to and did not ask for more: a cold email goes out only once.",
+    "subject": "The subject is missing: something that makes them want to open it.",
+    "oneAddress": "A cold email goes to a single address, never in bulk.",
+    "tooLong": "Too long for a first email: {words} words before the closing, 120 at most.",
+    "noSignature": "Your signature is missing: name, phone and LinkedIn.",
+    "signatureMissing": "The signature is missing. It goes like this, at the end, after “{closing}”:\n{block}"
+  },
+  "backup": {
+    "failed": "I could not save the history: {why}"
+  },
+  "search": {
+    "notThere": "I cannot search there: {place}. Only in this folder and in the linked projects.",
+    "more": "There is more. Search for something more precise or in a folder, with --in.",
+    "nothing": "I found nothing."
+  },
+  "private": {
+    "failed": "I could not check the commit: {why}",
+    "notPublished": "{path}: it belongs to your company, is a video or is something that is not published",
+    "message": "The commit message",
+    "lookYourself": "Look at {path} yourself: I cannot read images.",
+    "blocked": "This cannot go into the public repository:",
+    "customer": "a customer",
+    "customerId": "a customer's number",
+    "contactName": "a contact's name",
+    "contactEmail": "a contact's email",
+    "contactPhone": "a contact's phone",
+    "yourPhone": "your phone",
+    "yourLinkedin": "your LinkedIn",
+    "key": "a key from .env",
+    "listed": "something from company/private.txt"
+  },
+  "migrate": {
+    "done": "Your data now uses the new names, in English. The copy from before is in {copy}.",
+    "both": "There is a datos.db and a data.db. I did not touch either: leave only yours, as data.db, and try again.",
+    "busy": "Your data is being brought up to date. Try again in a moment.",
+    "failed": "I could not bring your data up to the new version, and I left it as it was: {why}"
+  }
+}

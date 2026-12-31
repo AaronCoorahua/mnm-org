@@ -1,0 +1,2 @@
+- Los movimientos están en la tabla `cash` y lo que vence en `bills`: `python scripts/org.py list cash`. El monto va sin signo y con punto decimal. Lo que pone un socio es un ingreso con concepto `aporte`.
+- La moneda, los precios y el impuesto están en `company/company.json`. No los copies aquí.

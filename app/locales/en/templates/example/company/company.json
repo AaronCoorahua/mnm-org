@@ -1,0 +1,7 @@
+{
+  "name": "Low Cloud Coffee",
+  "currency": "$",
+  "prices": [48, 85, 160],
+  "tax": 0,
+  "words": "roast, grind, beans, kilos, subscription, coffee maker, barista, cup, origin, batch"
+}

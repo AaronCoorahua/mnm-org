@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<!-- Starting point: copy it to videos/<topic>/index.html. It brings the brand and the mechanism; you decide the design of each scene. Set lang to the language of the video. -->
+<head>
+<meta charset="utf-8">
+<title>Topic</title>
+<style>
+@font-face{font-family:Jakarta;src:url(../base/fonts/jakarta.woff2);font-weight:200 800}
+@font-face{font-family:Fraunces;src:url(../base/fonts/fraunces-italic.woff2);font-weight:100 900;font-style:italic}
+:root{--width:1080px;--height:1920px;
+  --red:#D92D20;--red2:#F04438;--ink:#17161A;--ink2:#222128;--cream:#F4F1EA;--purple:#6941C6;--blue:#175CD3;--orange:#C4320A;--green:#079455;--gray:#6B6760}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body,#canvas{width:var(--width);height:var(--height);overflow:hidden}
+body{font-family:Jakarta,sans-serif;font-weight:800;letter-spacing:-.035em;color:var(--ink);-webkit-font-smoothing:antialiased}
+#canvas{position:relative;background:var(--cream);perspective:1800px}
+.scene{position:absolute;inset:0;visibility:hidden;overflow:hidden}
+.camera{position:absolute;inset:0}
+.serif{font-family:Fraunces,serif;font-style:italic;font-weight:500}
+.cover{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .05em .16em;margin:0 -.05em -.16em}
+.cover>span{display:inline-block}
+.strip{position:absolute;top:-10%;left:-30%;width:160%;height:120%}
+#overlay{position:absolute;inset:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="canvas">
+  <section class="scene" id="e1"><div class="camera"><h1 data-words style="position:absolute;left:80px;top:620px;width:920px;font-size:120px;line-height:1.05">The first idea goes here</h1></div></section>
+  <section class="scene" id="e2" style="background:var(--ink);color:var(--cream)"><div class="camera"><h1 data-words style="position:absolute;left:80px;top:620px;width:920px;font-size:120px;line-height:1.05">And here the one that <em class="serif">answers it</em></h1></div></section>
+  <div id="overlay"></div>
+</div>
+<script src="../base/gsap.min.js"></script>
+<script>
+const LENGTH = 6;
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+let tl;
+
+/** Splits everything with data-words into covered words, respecting <em> and <b>. */
+function split(el){
+  [...el.childNodes].forEach((n) => {
+    if (n.nodeType === 1) return split(n);
+    if (n.nodeType !== 3) return;
+    const f = document.createDocumentFragment();
+    n.textContent.split(/(\s+)/).forEach((p) => {
+      if (!p.trim()) return f.append(p);
+      const t = document.createElement('span'), s = document.createElement('span');
+      t.className = 'cover'; s.textContent = p; t.append(s); f.append(t);
+    });
+    n.replaceWith(f);
+  });
+}
+/** The scene is seen from a to b. */
+const scene = (s, a, b) => { tl.set(s, {visibility: 'visible'}, a); if (b != null) tl.set(s, {visibility: 'hidden'}, b); };
+/** The words rise from their cover. They are still after 0.55 s plus 0.05 per word. */
+const words = (s, t) => tl.fromTo($$(`${s} .cover>span`), {yPercent: 115}, {yPercent: 0, duration: .55, ease: 'power4.out', stagger: .05}, t);
+/** Appears with a bounce. */
+const pop = (s, t, from = {}) => tl.fromTo(s, {scale: 0, autoAlpha: 0, ...from}, {scale: 1, autoAlpha: 1, rotation: 0, duration: .5, ease: 'back.out(2)'}, t);
+/** A stamp that falls and hits. */
+const stamp = (s, t) => tl.fromTo(s, {scale: 3.4, rotation: 5, autoAlpha: 0}, {scale: 1, rotation: -8, autoAlpha: 1, duration: .2, ease: 'power4.in'}, t);
+/** A number that runs up to its value. */
+const count = (s, start, end, t, duration = .8) => { const o = {v: start}, el = $(s); tl.to(o, {v: end, duration, ease: 'power3.out', onUpdate: () => { el.textContent = Math.round(o.v).toLocaleString(document.documentElement.lang); }}, t); };
+/** Strips of color that cover the change of scene: at t the screen is covered. */
+const strips = (t, colors = ['var(--red)', 'var(--ink)']) => colors.forEach((c, i) => {
+  const b = document.createElement('div'); b.className = 'strip'; b.style.background = c; $('#overlay').append(b);
+  const n = colors.length;
+  gsap.set(b, {xPercent: 110, skewX: -12});
+  tl.to(b, {xPercent: 0, duration: .32, ease: 'power3.in'}, t - .32 - (n - 1 - i) * .06);
+  tl.to(b, {xPercent: -110, duration: .42, ease: 'power3.out'}, t + .04 + (n - 1 - i) * .05);
+});
+
+function build(){
+  $$('[data-words]').forEach(split);
+  tl = gsap.timeline({paused: true});
+  scene('#e1', 0, 3); words('#e1', 0);
+  tl.fromTo('#e1 .camera', {scale: 1.06}, {scale: 1, duration: 3, ease: 'power2.out'}, 0);
+  strips(3);
+  scene('#e2', 3); words('#e2', 3.2);
+  tl.set({}, {}, LENGTH);
+}
+window.seek = (t) => { tl.totalTime(t, false); };
+window.ready = (async () => {
+  await Promise.all([document.fonts.load('800 40px Jakarta'), document.fonts.load('italic 500 40px Fraunces')]);
+  await Promise.all([...document.images].map((i) => i.decode()));
+  build(); window.seek(0);
+  return tl.duration();
+})();
+</script>
+</body>
+</html>

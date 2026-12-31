@@ -1,43 +1,59 @@
-# Claves
+# Keys
 .env
 .env.*
 !.env.example
 
-# Lo que se genera
+# Generated
 app/node_modules/
 app/.next/
-app/.datos/
+app/.data/
 app/*.tsbuildinfo
 app/next-env.d.ts
 __pycache__/
-exportado/
+exported/
 
-# Lo que solo vale en tu equipo
+# Only for your computer
 /CLAUDE.local.md
 /.claude/settings.local.json
 
-# Tu empresa. Nunca entra al repositorio del código: tiene su propio historial en .historial
+# Your company. It never enters the code's repository: it has its own history in .history
+/.history/
+/.example
+/.before-*
+/data.db*
+/backup/
+/company/
+/sales/
+/growth/
+/finance/
+/operations/
+/product/
+/drafts/
+/weeks/
+/videos/*
+# Of videos/ only the template and its fonts are shared
+!/videos/base/
+/videos/base/*
+!/videos/base/template.html
+!/videos/base/fonts/
+# A video or an audio file does not go in, whatever folder it is in
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+
+# The same with the names from before 0.3.0: they stay ignored for whoever has not opened the new version yet
+app/.datos/
+exportado/
 /.historial/
 /.ejemplo
 /datos.db*
 /copia/
 /empresa/
 /ventas/
-/growth/
 /finanzas/
 /operaciones/
 /producto/
 /bandeja/
 /semanas/
-/videos/*
-# De videos/ solo se comparte la plantilla y sus letras
-!/videos/base/
-/videos/base/*
-!/videos/base/plantilla.html
-!/videos/base/letras/
-# Un video o un audio no entra, esté en la carpeta que esté
-*.mp4
-*.mov
-*.webm
-*.wav
-*.mp3

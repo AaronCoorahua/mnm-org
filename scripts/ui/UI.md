@@ -1,283 +1,283 @@
-# UI.md: pantallas que no parecen hechas por IA
+# UI.md: screens that do not look made by AI
 
-40 reglas sacadas cuadro por cuadro de cuatro videos de @gkurttech, “How to unslop your UI”, partes 1, 2, 4 y 5. La parte 3 no se ha visto.
+40 rules taken frame by frame from four videos by @gkurttech, “How to unslop your UI”, parts 1, 2, 4 and 5. Part 3 has not been watched.
 
-En cada regla, **Mal** y **Bien** es lo que muestra el video. **Hazlo**, **Revisa** y **Cuidado** son la forma de aplicarlo en código y sus límites: eso no sale del video.
+In each rule, **Bad** and **Good** are what the video shows. **Do it**, **Check** and **Careful** are how to apply it in code and its limits: that does not come from the video.
 
-## La idea detrás de todas
+## The idea behind all of them
 
-1. **Quitar gana a agregar.** Casi todos los arreglos de los videos borran algo. Si una pantalla se ve floja, primero mira qué sobra.
-2. **Lo que se ve tiene que ser cierto y servir.** Cifras, puntos en vivo, números de paso, etiquetas y avisos se ganan su lugar con un dato real.
-3. **Lo genérico se nota.** Si le cambias el nombre a la marca y la pantalla sirve igual para un dentista y para una mudanza, todavía no está diseñada.
+1. **Removing beats adding.** Almost every fix in the videos deletes something. If a screen looks weak, first look at what is not needed.
+2. **What is shown has to be true and useful.** Figures, live dots, step numbers, labels and notices earn their place with a real fact.
+3. **Generic shows.** If you change the brand's name and the screen works just as well for a dentist and for a moving company, it is not designed yet.
 
-## Quién manda si algo choca
+## Who wins when something clashes
 
-1. Lo que pide la persona en ese momento.
-2. Las reglas del proyecto (su CLAUDE.md, su sistema de diseño, su marca).
-3. Este archivo.
+1. What the person asks for at that moment.
+2. The project's rules (its CLAUDE.md, its design system, its brand).
+3. This file.
 
-Lo legal, lo de seguridad y lo de accesibilidad nunca es “texto que sobra”.
-
----
-
-## A. Lo que se dice
-
-### 1. Borra el texto que sobra (parte 1, #2)
-- **Mal:** “Export transactions” con un subtítulo, una ayuda bajo cada campo (cuenta, fechas, formato) y una nota bajo el botón.
-- **Bien:** título, etiquetas, campos y botón. La tarjeta se encoge a la mitad.
-- **Hazlo:** tapa cada frase con el dedo. Si la pantalla se entiende igual, bórrala.
-- **Cuidado:** se queda la ayuda que evita un error real: un formato que nadie adivina, algo que no se puede deshacer, un costo.
-
-### 2. Sin saludo: el título dice qué hay (parte 5, #7)
-- **Mal:** “Good morning, Dave! 👋 Here's what's happening today.” ocupa media pantalla y empuja la lista.
-- **Bien:** “5 repairs today”. Entran las cinco filas sin bajar.
-- **Hazlo:** pon en el título el dato por el que la persona entró: “3 pedidos por revisar”.
-- **Revisa:** sin nada pendiente también debe decir algo cierto: “Nada por revisar hoy”.
-
-### 3. Escribe llano (parte 1, #4)
-- **Mal:** “Your files, finally free”, “Let's go!”, “Room to breathe”, “Sleep well tonight”, “Better together, not apart”, “Goodbye, clutter!”.
-- **Bien:** “Files”, “Upload files”, “Storage”, “Backups”, “Shared folders”, “Deleted files”.
-- **Hazlo:** cada título es el nombre de lo que hay debajo. Sin lemas, sin exclamaciones, sin “no es X, es Y”.
-
-### 4. Usa las palabras del cliente (parte 4, #6)
-- **Mal:** “Unit-01”, “Umbilical cable: DISCONNECTED”, “Internal battery 04:57”, “A.T. Field: DETECTED”, “Initiate retrieval”.
-- **Bien:** “Living room vacuum”, “Charger: Unplugged”, “Battery: 5 minutes left”, “Blocked by: A chair”, “Send home”.
-- **Hazlo:** ningún nombre de variable, código interno ni estado en mayúsculas llega a la pantalla. Traduce el dato a lo que la persona haría con él.
-- **Cuidado:** el término de oficio que el usuario sí usa a diario (DAM, partida, flete) se queda.
-
-### 5. El botón dice lo que hace (parte 2, #6)
-- **Mal:** “Submit”, “OK”, “Confirm”.
-- **Bien:** “Send invite”, “Create term”, “Archive class”.
-- **Hazlo:** verbo y cosa. En un diálogo para borrar: “Borrar pedido” y “Cancelar”, nunca “Sí” y “No”.
-- **Revisa:** lee solo el botón, sin el resto. ¿Se sabe qué va a pasar?
-
-### 6. Di qué falló y cómo seguir (parte 4, #3)
-- **Mal:** “Oops! Something went wrong. Please try again later.” con el botón “Try again”.
-- **Bien:** “Your card expired in November. Pay with another card.” El dato malo se marca en rojo en su sitio y el botón cambia a “Change card”.
-- **Hazlo:** tres cosas: qué pasó, dónde está y un botón que lo arregla. Si reintentar no sirve, no lo ofrezcas.
-- **Cuidado:** si de verdad no se sabe la causa, dilo sin inventar: “No pudimos leer el PDF. Tus otros archivos están guardados.”
-
-### 7. No inventes cifras (parte 2, #9)
-- **Mal:** “10,000+ happy customers”, “99.9% uptime”, “10x faster”, con contador animado.
-- **Bien:** el producto de verdad: “Oat milk, 6 left. Rye bread, 2 left. Eggs, order today.”
-- **Hazlo:** si no hay dato real, enseña una pantalla real del producto. Tampoco testimonios ni logos de clientes que no existen.
-
-### 8. Sin caracteres raros (parte 2, #8)
-- **Mal:** ¶, § 1, rayas largas entre frases, puntos suspensivos de adorno.
-- **Bien:** comas y puntos: “On your card in 3 days, often sooner.”
-- **Hazlo:** si una frase necesita una raya larga, casi siempre son dos frases.
-- **Cuidado:** el video también quita las comillas curvas. Aquí van siempre arriba (“así”) y nunca las angulares. Una cita se copia tal cual.
-
-### 9. Separa con espacio, no con símbolos (parte 5, #4)
-- **Mal:** “2 beds • 64 m² • Floor 3 | $1,450 per month • Free from Feb 1”, que además se parte en dos líneas.
-- **Bien:** los mismos datos en columnas que caen en el mismo lugar en todas las filas, con el precio a la derecha.
-- **Hazlo:** `grid` con las mismas columnas en cada fila. Si son dos datos sueltos, dos líneas o un `gap-4`.
-- **Revisa:** al comparar dos filas, el ojo baja recto.
-
-### 10. Numera solo pasos de verdad (parte 4, #9)
-- **Mal:** “01 Careful packing, 02 Free storage, 03 Weekend moves”: son ventajas, no tienen orden.
-- **Bien:** las ventajas sin número. “1 Pick a date, 2 Pack your boxes, 3 We carry them” sí lo lleva.
-- **Revisa:** ¿se puede cambiar el orden sin que pase nada? Entonces no lleva número.
+What is there for legal, security or accessibility reasons is never “text that is not needed”.
 
 ---
 
-## B. Lo que manda en la pantalla
+## A. What is said
 
-### 11. Critícala y borra más (parte 1, #5)
-- **Mal:** Bookings con saludo, tres cifras (128, 94%, 4.8), cuatro filtros y un tercer dato por fila (“Booked 3 days ago on the website”).
-- **Bien:** título, botón, y en cada fila nombre, cabaña y fechas. El video lo hace en dos pasadas: la primera no bastó.
-- **Hazlo:** termina, critica, borra, y vuelve a hacerlo. Es la regla que más cuesta y la que más se nota.
-- **Revisa:** de cada bloque, ¿qué decisión toma alguien con esto? Sin respuesta, fuera.
+### 1. Delete the text that is not needed (part 1, #2)
+- **Bad:** “Export transactions” with a subtitle, a help line under each field (account, dates, format) and a note under the button.
+- **Good:** title, labels, fields and button. The card shrinks to half.
+- **Do it:** cover each sentence with your finger. If the screen is just as clear, delete it.
+- **Careful:** help that prevents a real mistake stays: a format nobody would guess, something that cannot be undone, a cost.
 
-### 12. Etiquetas solo para la excepción (parte 1, #6)
-- **Mal:** “Delivered”, “On time” y “Delayed” en colores en todas las filas.
-- **Bien:** solo “Delayed”. Lo demás ya lo dice la fecha.
-- **Hazlo:** lo normal se ve normal. Si más de una de cada tres filas lleva etiqueta, dejó de avisar.
+### 2. No greeting: the title says what is there (part 5, #7)
+- **Bad:** “Good morning, Dave! 👋 Here's what's happening today.” takes half the screen and pushes the list down.
+- **Good:** “5 repairs today”. All five rows fit without scrolling.
+- **Do it:** put in the title the fact the person came for: “3 orders to review”.
+- **Check:** with nothing pending it must also say something true: “Nothing to review today”.
 
-### 13. Una sola cosa fuerte (parte 5, #1)
-- **Mal:** “Full moon night”: una página de párrafos parejos donde nada llama.
-- **Bien:** la luna enorme arriba, y debajo título, fecha, botón y cuatro datos. Los párrafos quedan más abajo.
-- **Hazlo:** elige una: una foto del tema, un número, el documento, el gráfico. Lo demás baja la voz.
-- **Cuidado:** el ancla es del tema. En una herramienta de trabajo suele ser la lista o el documento, no una ilustración.
-- **Revisa:** entrecierra los ojos. ¿Queda una sola cosa?
+### 3. Write plainly (part 1, #4)
+- **Bad:** “Your files, finally free”, “Let's go!”, “Room to breathe”, “Sleep well tonight”, “Better together, not apart”, “Goodbye, clutter!”.
+- **Good:** “Files”, “Upload files”, “Storage”, “Backups”, “Shared folders”, “Deleted files”.
+- **Do it:** each title is the name of what is below it. No slogans, no exclamation marks, no “it's not X, it's Y”.
 
-### 14. Menos tamaños de letra (parte 2, #7)
-- **Mal:** siete tamaños en una tarjeta (65, 47, 26, 41, 22, 34, 61).
-- **Bien:** tres (56 el título, 36 lo importante, 30 lo secundario). El resto lo hacen el peso y el color.
-- **Hazlo:** tres por pantalla, cuatro como mucho. En una app suele bastar 24, 15 y 13 (los del video son de un lienzo más grande).
+### 4. Use the customer's words (part 4, #6)
+- **Bad:** “Unit-01”, “Umbilical cable: DISCONNECTED”, “Internal battery 04:57”, “A.T. Field: DETECTED”, “Initiate retrieval”.
+- **Good:** “Living room vacuum”, “Charger: Unplugged”, “Battery: 5 minutes left”, “Blocked by: A chair”, “Send home”.
+- **Do it:** no variable name, internal code or status in capitals reaches the screen. Translate the fact into what the person would do with it.
+- **Careful:** a term of the trade the user does say every day (waybill, line item, freight) stays.
 
-### 15. Junta lo que va junto (parte 5, #8)
-- **Mal:** formulario con el mismo espacio en todo (32): la etiqueta queda tan lejos de su campo como del anterior.
-- **Bien:** 8 entre etiqueta y campo, 24 entre campos, 80 entre grupos.
-- **Hazlo:** lo que importa es la proporción, 1 a 3 a 10. En Tailwind, por ejemplo, `gap-1.5`, `gap-5` y `gap-12`.
-- **Revisa:** los grupos se distinguen sin líneas ni cajas.
+### 5. The button says what it does (part 2, #6)
+- **Bad:** “Submit”, “OK”, “Confirm”.
+- **Good:** “Send invite”, “Create term”, “Archive class”.
+- **Do it:** verb and thing. In a dialog to delete: “Delete order” and “Cancel”, never “Yes” and “No”.
+- **Check:** read only the button, without the rest. Do you know what will happen?
 
-### 16. No aprietes el texto (parte 5, #5)
-- **Mal:** ajustes con tres botones largos a la derecha; la explicación queda en una columna de cinco líneas y solo entran tres filas.
-- **Bien:** el control pasa a una lista desplegable corta, el texto va en una línea y entran siete.
-- **Hazlo:** el texto lleva `flex-1 min-w-0` y el control `shrink-0`. Si el control no cabe, cambia de control, no de texto.
-- **Revisa:** con el texto más largo que exista y a 390 px de ancho.
+### 6. Say what failed and how to go on (part 4, #3)
+- **Bad:** “Oops! Something went wrong. Please try again later.” with the button “Try again”.
+- **Good:** “Your card expired in November. Pay with another card.” The wrong field is marked in red where it is and the button becomes “Change card”.
+- **Do it:** three things: what happened, where it is and a button that fixes it. If trying again is no use, do not offer it.
+- **Careful:** if the cause really is not known, say so without making one up: “We could not read the PDF. Your other files are saved.”
 
-### 17. Alinea los números (parte 4, #4)
-- **Mal:** montos pegados a la izquierda, con cifras de distinto ancho.
-- **Bien:** a la derecha y con cifras del mismo ancho: los decimales caen uno sobre otro.
-- **Hazlo:** `text-right tabular-nums`, los mismos decimales en toda la columna, y el encabezado también a la derecha.
-- **Cuidado:** Documentos, teléfonos y códigos no se suman: van a la izquierda.
+### 7. Do not make up figures (part 2, #9)
+- **Bad:** “10,000+ happy customers”, “99.9% uptime”, “10x faster”, with an animated counter.
+- **Good:** the real product: “Oat milk, 6 left. Rye bread, 2 left. Eggs, order today.”
+- **Do it:** if there is no real figure, show a real screen of the product. No testimonials or logos of customers that do not exist either.
 
-### 18. Muestra el logo, no el nombre (parte 5, #10)
-- **Mal:** nueve filas con “GitHub, Figma, Notion” y nueve botones “Connect”.
-- **Bien:** una cuadrícula de nueve logos del mismo tamaño y color. Se toca el logo.
-- **Hazlo:** cada uno con su `aria-label` (“Conectar GitHub”) y su ayuda al pasar el cursor.
-- **Cuidado:** solo con marcas que todos reconocen. Una marca local necesita su nombre.
+### 8. No odd characters (part 2, #8)
+- **Bad:** ¶, § 1, long dashes between sentences, ellipses as decoration.
+- **Good:** commas and periods: “On your card in 3 days, often sooner.”
+- **Do it:** if a sentence needs a long dash, it is almost always two sentences.
+- **Careful:** the video also removes curly quotes. Here they are always “like this” and never angular. A quotation is copied as it is.
 
----
+### 9. Separate with space, not with symbols (part 5, #4)
+- **Bad:** “2 beds • 64 m² • Floor 3 | $1,450 per month • Free from Feb 1”, which also breaks into two lines.
+- **Good:** the same facts in columns that land in the same place in every row, with the price on the right.
+- **Do it:** `grid` with the same columns in each row. For two loose facts, two lines or a `gap-4`.
+- **Check:** when comparing two rows, the eye goes straight down.
 
-## C. Adornos que delatan
-
-### 19. Sin raya de color a la izquierda (parte 1, #1)
-- **Mal:** cada pedido con su borde azul, naranja, verde, morado o rojo.
-- **Bien:** filas con fondo gris suave, sin raya, y el texto se corre a la izquierda.
-- **Hazlo:** lo elegido se marca con el fondo (`bg-muted`). También cuenta la raya hecha con `box-shadow: inset`.
-
-### 20. Sin resplandores ni degradados (parte 2, #1)
-- **Mal:** título con degradado, tarjeta morada y rosa que brilla, botón con degradado.
-- **Bien:** título negro, tarjeta gris plana, botón negro sólido.
-- **Hazlo:** un color sólido de la marca. Fuera `bg-clip-text`, sombras de color, `blur-3xl` y vidrio esmerilado.
-- **Cuidado:** desvanecer el borde de una lista que sigue es una función, no un adorno.
-
-### 21. Sin fondo de cuadrícula (parte 4, #7)
-- **Mal:** “Your taxes, done by Friday” sobre un papel cuadriculado que se desvanece.
-- **Bien:** el mismo texto sobre blanco. Tampoco puntitos, ruido ni manchas de color.
-
-### 22. Un emoji no es un ícono (parte 2, #2)
-- **Mal:** 💰🚀🔥📈🎉⚙️ en el menú.
-- **Bien:** íconos de línea de un solo juego, mismo grosor y color.
-- **Hazlo:** todos de la misma librería y con el mismo tamaño y trazo.
-
-### 23. Sin etiquetita sobre el titular (parte 2, #4)
-- **Mal:** una pastilla “• POTTERY, REIMAGINED” en mayúsculas espaciadas arriba del título.
-- **Bien:** titular, una línea con datos concretos y dos botones.
-- **Hazlo:** si la pastilla decía algo útil, va en la línea de abajo. Fuera también las secciones con `uppercase tracking-wider`.
-
-### 24. Sin flechas en los botones (parte 4, #5)
-- **Mal:** “Book now →”, “Get a quote →”, “Visit our shop →”.
-- **Bien:** “Book now” y “Get a quote” sin flecha. Lo que sale a otro sitio no es botón: es un enlace subrayado con ↗.
-- **Cuidado:** la flechita al final de una fila que abre algo se queda (regla 28).
-
-### 25. Sin puntos en vivo falsos (parte 2, #3)
-- **Mal:** punto verde que late en “Live” y en todas las llamadas, incluso las de mañana.
-- **Bien:** solo en la que está en curso, con el dato: “Started 4 minutes ago” y “Join”.
-- **Hazlo:** late solo si hay un proceso real detrás, y se detiene cuando termina.
-
-### 26. El beige es el nuevo “hecho con IA” (parte 5, #2)
-- **Mal:** fondo crema, titular con serifa, botón redondo color ladrillo, segundo botón beige, línea fina y dos cifras. El video pone nueve negocios distintos y se ven iguales.
-- **Bien:** cada uno con su color, su letra y un pedazo de lo suyo: la nómina con su lista de sueldos, el tren con sus horarios, la tienda de teclados con teclas, el ajedrez con su tablero.
-- **Hazlo:** saca el color y la letra de la marca y del tema. No cambies una plantilla por otra: ayer era el morado, hoy es el crema.
-- **Revisa:** quita el logo. ¿Se sabe de qué negocio es?
-
-### 27. Cambia la letra y los íconos por defecto (parte 5, #9)
-- **Mal:** Inter con los íconos de Lucide a su grosor de fábrica.
-- **Bien:** prueba varias hasta que una suene al producto. La escuela de natación para niños termina con una letra redonda y con íconos más grandes y gruesos que le hacen juego.
-- **Hazlo:** prueba tres letras en la pantalla real, no en una muestra. Ajusta el trazo del ícono al peso de la letra.
-- **Cuidado:** si el proyecto ya tiene letra de marca, se usa esa. No agregues otra.
+### 10. Number only real steps (part 4, #9)
+- **Bad:** “01 Careful packing, 02 Free storage, 03 Weekend moves”: they are benefits, they have no order.
+- **Good:** the benefits without a number. “1 Pick a date, 2 Pack your boxes, 3 We carry them” does have one.
+- **Check:** can the order change without anything happening? Then it has no number.
 
 ---
 
-## D. Cómo se comporta
+## B. What leads on the screen
 
-### 28. Toda la fila se toca (parte 1, #8)
-- **Mal:** solo “View”, chiquito, al final.
-- **Bien:** la fila entera, con una flechita y un fondo suave al pasar.
-- **Hazlo:** la fila es un enlace de verdad, para que funcione el teclado y “abrir en otra pestaña”. Si dentro hay otro botón, el enlace se estira con `after:absolute after:inset-0` y el botón va encima; no se mete un botón dentro de un enlace.
-- **Cuidado:** si la fila no abre nada y solo tiene una acción (“Cobrar”), no la hagas tocable entera: basta el botón, a buen tamaño.
-- **Revisa:** se llega con Tab, se ve el foco y mide 44 px de alto o más.
+### 11. Criticize it and delete more (part 1, #5)
+- **Bad:** Bookings with a greeting, three figures (128, 94%, 4.8), four filters and a third fact per row (“Booked 3 days ago on the website”).
+- **Good:** title, button, and in each row name, cabin and dates. The video does it in two passes: the first was not enough.
+- **Do it:** finish, criticize, delete, and do it again. It is the hardest rule and the one that shows most.
+- **Check:** for each block, what decision does someone make with this? No answer, out.
 
-### 29. El control va junto a lo que cambia (parte 5, #6)
-- **Mal:** caja “Quick actions” arriba con “Change plan”, “Replace card”, “Edit address”, “Add member”, y los datos abajo.
-- **Bien:** “Change” al lado del plan, “Replace” al lado de la tarjeta, “Edit”, “Add”. La caja desaparece y los botones se acortan, porque el lugar ya dice de qué son.
-- **Hazlo:** ese botón corto lleva `aria-label` completo (“Cambiar plan”).
+### 12. Labels only for the exception (part 1, #6)
+- **Bad:** “Delivered”, “On time” and “Delayed” in colors on every row.
+- **Good:** only “Delayed”. The date already says the rest.
+- **Do it:** normal looks normal. If more than one in three rows has a label, it stopped warning.
 
-### 30. Nunca una ventana sobre otra (parte 1, #3)
-- **Mal:** New event, encima Add guests, encima Create group, encima “Discard this group?”.
-- **Bien:** una sola. Los invitados se eligen en el mismo campo: escribes “Le” y salen Lena Ortiz y Leo Tan como fichas.
-- **Hazlo:** lo que pedía otra ventana va en el mismo campo, se abre en su lugar, reemplaza el contenido de la ventana o se vuelve página. Un panel lateral también cuenta como ventana.
-- **Cuidado:** en vez de preguntar “¿seguro?”, haz y ofrece “Deshacer”. Se pregunta solo lo que no tiene vuelta atrás.
+### 13. One strong thing (part 5, #1)
+- **Bad:** “Full moon night”: a page of even paragraphs where nothing calls you.
+- **Good:** the huge moon on top, and below it title, date, button and four facts. The paragraphs are further down.
+- **Do it:** choose one: a photo of the subject, a number, the document, the chart. The rest lowers its voice.
+- **Careful:** the anchor belongs to the subject. In a work tool it is usually the list or the document, not an illustration.
+- **Check:** squint. Is there a single thing left?
 
-### 31. Sin aviso por lo obvio (parte 4, #2)
-- **Mal:** cada interruptor lanza “Success! Setting updated successfully.” Se apilan tres y tapan los otros interruptores.
-- **Bien:** el interruptor cambia y ya.
-- **Hazlo:** avisa solo si el resultado no se ve en pantalla, si se puede deshacer o si falló. Si falló, el interruptor vuelve a su lugar y se dice por qué (regla 6).
+### 14. Fewer font sizes (part 2, #7)
+- **Bad:** seven sizes in a card (65, 47, 26, 41, 22, 34, 61).
+- **Good:** three (56 the title, 36 what matters, 30 the rest). Weight and color do the rest.
+- **Do it:** three per screen, four at most. In an app 24, 15 and 13 are usually enough (the video's are for a larger canvas).
 
-### 32. Los filtros van en la dirección (parte 5, #3)
-- **Mal:** eliges “Dogs allowed” y “Up to 10 km”, recargas y se pierde.
-- **Bien:** la dirección pasa a `/hikes?dogs=yes&max=10km`. Recargar, volver atrás y compartir funcionan.
-- **Hazlo:** búsqueda, filtros, orden, pestaña y página en `searchParams`, no en `useState`. Al escribir, `replace`, para no llenar el botón de atrás.
-- **Cuidado:** nada privado en la dirección.
+### 15. Keep together what goes together (part 5, #8)
+- **Bad:** a form with the same space everywhere (32): the label is as far from its field as from the previous one.
+- **Good:** 8 between label and field, 24 between fields, 80 between groups.
+- **Do it:** what matters is the proportion, 1 to 3 to 10. In Tailwind, for example, `gap-1.5`, `gap-5` and `gap-12`.
+- **Check:** the groups can be told apart without lines or boxes.
 
-### 33. Un solo esqueleto (parte 1, #10)
-- **Mal:** tres cargas seguidas que no se parecen entre sí ni a lo que llega.
-- **Bien:** uno solo, con la forma exacta de las filas: círculo, dos líneas, hora.
-- **Hazlo:** el esqueleto sale del mismo componente de la fila, con el mismo alto. Una sola espera para toda la zona.
-- **Cuidado:** si carga en menos de unos 300 ms, no muestres nada.
+### 16. Do not squeeze the text (part 5, #5)
+- **Bad:** settings with three long buttons on the right; the explanation ends up in a column of five lines and only three rows fit.
+- **Good:** the control becomes a short drop-down, the text goes on one line and seven fit.
+- **Do it:** the text has `flex-1 min-w-0` and the control `shrink-0`. If the control does not fit, change the control, not the text.
+- **Check:** with the longest text there is and at 390 px wide.
 
-### 34. Nada se mueve solo (parte 1, #7)
-- **Mal:** llega la imagen y empuja “Book room” justo cuando ibas a tocarlo.
-- **Bien:** su lugar está guardado en gris desde el principio.
-- **Hazlo:** `width` y `height` o `aspect-ratio` en cada imagen; alto fijo para lo que llega tarde (avisos, errores, cifras).
-- **Revisa:** recarga con la red lenta mirando el botón principal.
+### 17. Line up the numbers (part 4, #4)
+- **Bad:** amounts stuck to the left, with digits of different widths.
+- **Good:** to the right and with digits of the same width: the decimals fall one over the other.
+- **Do it:** `text-right tabular-nums`, the same decimals in the whole column, and the header to the right too.
+- **Careful:** documents, phones and codes are not added up: they go to the left.
 
-### 35. No hagas aparecer todo con fundido (parte 4, #8)
-- **Mal:** bajas y ves una pantalla vacía; las filas van llegando una por una.
-- **Bien:** ya están ahí.
-- **Hazlo:** fuera `whileInView` y compañía. Se anima lo que responde a la persona: abrir, mover, borrar. Corto (unos 150 a 250 ms) y apagado con `prefers-reduced-motion`.
-
-### 36. Arregla la barra de desplazamiento (parte 2, #5)
-- **Mal:** la barra gruesa del sistema aparece, tapa los precios y empuja el contenido.
-- **Bien:** delgada, redonda, sin flechas ni canal, sobre el margen, sin mover nada.
-- **Hazlo:** `scrollbar-gutter: stable` y un estilo global, una sola vez.
-- **Cuidado:** no la escondas si es la única señal de que hay más. En claro y en oscuro se tiene que ver.
+### 18. Show the logo, not the name (part 5, #10)
+- **Bad:** nine rows with “GitHub, Figma, Notion” and nine “Connect” buttons.
+- **Good:** a grid of nine logos of the same size and color. You tap the logo.
+- **Do it:** each one with its `aria-label` (“Connect GitHub”) and its hint on hover.
+- **Careful:** only with brands everyone recognizes. A local brand needs its name.
 
 ---
 
-## E. Que sea una sola cosa
+## C. Decorations that give it away
 
-### 37. Que se sienta como una app (parte 4, #1)
-- **Mal:** tres pantallas con el título a distinta altura y tamaño (uno centrado), “18:00” en una y “6:00 PM” en otra, “My Profile” junto a “Bookings”, “Book Class” junto a “Add booking”, y botones con distinto radio, alto y margen.
-- **Bien:** mismas líneas en las tres: título, filas y botón caen a la misma altura; un formato de hora; una forma de escribir (“Book class”, “Add booking”, “Edit profile”).
-- **Hazlo:** abre la pantalla nueva al lado de dos que ya existen y compara título, márgenes, alto de fila, fechas, mayúsculas y botón.
+### 19. No colored stripe on the left (part 1, #1)
+- **Bad:** each order with its blue, orange, green, purple or red border.
+- **Good:** rows with a soft gray background, no stripe, and the text moves to the left.
+- **Do it:** what is selected is marked with the background (`bg-muted`). A stripe made with `box-shadow: inset` counts too.
 
-### 38. Usa el mismo componente (parte 2, #10)
-- **Mal:** cuatro avisos que se prenden con un interruptor, una casilla, una lista “Yes” y un botón “On/Off”.
-- **Bien:** el mismo interruptor en las cuatro filas.
-- **Hazlo:** antes de crear, busca en el proyecto. Una misma pregunta siempre se contesta con el mismo control.
+### 20. No glows or gradients (part 2, #1)
+- **Bad:** a gradient title, a purple and pink card that glows, a gradient button.
+- **Good:** black title, flat gray card, solid black button.
+- **Do it:** one solid color from the brand. Out with `bg-clip-text`, colored shadows, `blur-3xl` and frosted glass.
+- **Careful:** fading the edge of a list that goes on is a function, not a decoration.
 
-### 39. Que las esquinas encajen (parte 4, #10)
-- **Mal:** tarjeta muy redonda con una foto de esquinas rectas, un botón casi recto y otro casi ovalado.
-- **Bien:** foto y botones siguen la curva de la tarjeta, y los dos botones son iguales.
-- **Hazlo:** radio de adentro = radio de afuera menos el margen. Con 24 y 12 de margen, adentro va 12: `rounded-[calc(var(--radio)-var(--margen))]`.
-- **Cuidado:** si el margen es mayor que el radio, usa el radio normal del proyecto.
+### 21. No grid background (part 4, #7)
+- **Bad:** “Your taxes, done by Friday” over graph paper that fades out.
+- **Good:** the same text on white. No dots, noise or color blobs either.
 
-### 40. Mira apps reales antes de decidir (parte 1, #9)
-- **Mal:** Checkout con el total perdido arriba.
-- **Bien:** tres apps reales lo ponen junto al botón, así que “Total $64.00” queda encima de “Place order”.
-- **Hazlo:** ante una duda de lugar o de orden, busca cómo lo resuelven dos o tres productos que la gente ya usa. Copia el porqué, no el aspecto.
+### 22. An emoji is not an icon (part 2, #2)
+- **Bad:** 💰🚀🔥📈🎉⚙️ in the menu.
+- **Good:** line icons from a single set, same thickness and color.
+- **Do it:** all from the same library and with the same size and stroke.
+
+### 23. No little label over the headline (part 2, #4)
+- **Bad:** a pill “• POTTERY, REIMAGINED” in spaced capitals above the title.
+- **Good:** headline, one line with concrete facts and two buttons.
+- **Do it:** if the pill said something useful, it goes in the line below. Out with sections in `uppercase tracking-wider` too.
+
+### 24. No arrows in buttons (part 4, #5)
+- **Bad:** “Book now →”, “Get a quote →”, “Visit our shop →”.
+- **Good:** “Book now” and “Get a quote” without an arrow. What goes to another site is not a button: it is an underlined link with ↗.
+- **Careful:** the small arrow at the end of a row that opens something stays (rule 28).
+
+### 25. No fake live dots (part 2, #3)
+- **Bad:** a green dot pulsing on “Live” and on every call, even tomorrow's.
+- **Good:** only on the one in progress, with the fact: “Started 4 minutes ago” and “Join”.
+- **Do it:** it pulses only if there is a real process behind it, and stops when that ends.
+
+### 26. Beige is the new “made with AI” (part 5, #2)
+- **Bad:** cream background, serif headline, round brick-colored button, second beige button, thin line and two figures. The video shows nine different businesses and they look the same.
+- **Good:** each with its color, its font and a piece of its own: payroll with its list of salaries, the train with its timetable, the keyboard shop with keys, chess with its board.
+- **Do it:** take the color and the font from the brand and the subject. Do not swap one template for another: yesterday it was purple, today it is cream.
+- **Check:** remove the logo. Can you tell which business it is?
+
+### 27. Change the default font and icons (part 5, #9)
+- **Bad:** Inter with Lucide's icons at their factory thickness.
+- **Good:** try several until one sounds like the product. The swimming school for children ends up with a round font and larger, thicker icons to match.
+- **Do it:** try three fonts on the real screen, not on a sample. Adjust the icon's stroke to the weight of the font.
+- **Careful:** if the project already has a brand font, that one is used. Do not add another.
 
 ---
 
-## Lo que enseñan las portadas
+## D. How it behaves
 
-- **Un solo borde izquierdo.** Todo lo que se lee empieza en la misma línea (parte 1).
-- **Centrado de verdad.** El texto va al medio de su caja; se mide, no se calcula a ojo (parte 2).
-- **El color se gana.** La palabra morada pasa a negro como el resto (parte 4).
-- **Mismo nivel, mismo tamaño.** Lo que pesa igual se escribe igual de grande (parte 5).
+### 28. The whole row is tappable (part 1, #8)
+- **Bad:** only “View”, tiny, at the end.
+- **Good:** the whole row, with a small arrow and a soft background on hover.
+- **Do it:** the row is a real link, so the keyboard and “open in another tab” work. If there is another button inside, the link stretches with `after:absolute after:inset-0` and the button goes on top; a button does not go inside a link.
+- **Careful:** if the row opens nothing and only has one action (“Charge”), do not make all of it tappable: the button is enough, at a good size.
+- **Check:** you can reach it with Tab, the focus can be seen and it is 44 px tall or more.
 
-## Reglas que parecen chocar
+### 29. The control goes next to what it changes (part 5, #6)
+- **Bad:** a “Quick actions” box on top with “Change plan”, “Replace card”, “Edit address”, “Add member”, and the data below.
+- **Good:** “Change” next to the plan, “Replace” next to the card, “Edit”, “Add”. The box disappears and the buttons get shorter, because the place already says what they are about.
+- **Do it:** that short button has a complete `aria-label` (“Change plan”).
 
-| Duda | Respuesta |
+### 30. Never one window over another (part 1, #3)
+- **Bad:** New event, over it Add guests, over it Create group, over it “Discard this group?”.
+- **Good:** a single one. Guests are chosen in the same field: you type “Le” and Lena Ortiz and Leo Tan come up as chips.
+- **Do it:** what asked for another window goes in the same field, opens in place, replaces the content of the window or becomes a page. A side panel also counts as a window.
+- **Careful:** instead of asking “are you sure?”, do it and offer “Undo”. Ask only about what cannot be undone.
+
+### 31. No notice for the obvious (part 4, #2)
+- **Bad:** each switch throws “Success! Setting updated successfully.” Three pile up and cover the other switches.
+- **Good:** the switch changes and that is it.
+- **Do it:** give notice only if the result cannot be seen on screen, if it can be undone or if it failed. If it failed, the switch goes back and you say why (rule 6).
+
+### 32. Filters go in the address (part 5, #3)
+- **Bad:** you choose “Dogs allowed” and “Up to 10 km”, reload and it is lost.
+- **Good:** the address becomes `/hikes?dogs=yes&max=10km`. Reloading, going back and sharing work.
+- **Do it:** search, filters, order, tab and page in `searchParams`, not in `useState`. While typing, `replace`, so the back button does not fill up.
+- **Careful:** nothing private in the address.
+
+### 33. A single skeleton (part 1, #10)
+- **Bad:** three loaders in a row that look neither like each other nor like what arrives.
+- **Good:** just one, with the exact shape of the rows: circle, two lines, time.
+- **Do it:** the skeleton comes from the same component as the row, with the same height. A single wait for the whole area.
+- **Careful:** if it loads in less than about 300 ms, show nothing.
+
+### 34. Nothing moves on its own (part 1, #7)
+- **Bad:** the image arrives and pushes “Book room” just as you were about to tap it.
+- **Good:** its place is kept in gray from the start.
+- **Do it:** `width` and `height` or `aspect-ratio` on each image; a fixed height for what arrives late (notices, errors, figures).
+- **Check:** reload with a slow network watching the main button.
+
+### 35. Do not fade everything in (part 4, #8)
+- **Bad:** you scroll down and see an empty screen; the rows arrive one by one.
+- **Good:** they are already there.
+- **Do it:** out with `whileInView` and company. What responds to the person is animated: opening, moving, deleting. Short (about 150 to 250 ms) and off with `prefers-reduced-motion`.
+
+### 36. Fix the scrollbar (part 2, #5)
+- **Bad:** the system's thick bar appears, covers the prices and pushes the content.
+- **Good:** thin, round, without arrows or track, over the margin, moving nothing.
+- **Do it:** `scrollbar-gutter: stable` and a global style, only once.
+- **Careful:** do not hide it if it is the only sign that there is more. It has to be visible in light and in dark.
+
+---
+
+## E. Make it one thing
+
+### 37. Make it feel like one app (part 4, #1)
+- **Bad:** three screens with the title at different heights and sizes (one centered), “18:00” in one and “6:00 PM” in another, “My Profile” next to “Bookings”, “Book Class” next to “Add booking”, and buttons with different radius, height and margin.
+- **Good:** the same lines in all three: title, rows and button land at the same height; one time format; one way of writing (“Book class”, “Add booking”, “Edit profile”).
+- **Do it:** open the new screen next to two that already exist and compare title, margins, row height, dates, capitals and button.
+
+### 38. Use the same component (part 2, #10)
+- **Bad:** four notifications that are turned on with a switch, a checkbox, a “Yes” list and an “On/Off” button.
+- **Good:** the same switch in all four rows.
+- **Do it:** before creating, look in the project. The same question is always answered with the same control.
+
+### 39. Make the corners fit (part 4, #10)
+- **Bad:** a very round card with a square-cornered photo, one almost straight button and another almost oval.
+- **Good:** photo and buttons follow the curve of the card, and both buttons are the same.
+- **Do it:** inner radius = outer radius minus the margin. With 24 and a margin of 12, inside goes 12: `rounded-[calc(var(--radius)-var(--margin))]`.
+- **Careful:** if the margin is larger than the radius, use the project's normal radius.
+
+### 40. Look at real apps before deciding (part 1, #9)
+- **Bad:** Checkout with the total lost at the top.
+- **Good:** three real apps put it next to the button, so “Total $64.00” ends up above “Place order”.
+- **Do it:** when in doubt about place or order, see how two or three products people already use solve it. Copy the why, not the look.
+
+---
+
+## What the covers teach
+
+- **A single left edge.** Everything that is read starts on the same line (part 1).
+- **Truly centered.** The text goes in the middle of its box; it is measured, not judged by eye (part 2).
+- **Color is earned.** The purple word turns black like the rest (part 4).
+- **Same level, same size.** What weighs the same is written at the same size (part 5).
+
+## Rules that seem to clash
+
+| Question | Answer |
 |---|---|
-| ¿Sin flechas (24) o con flechita (28)? | En el botón no. Al final de una fila que abre algo, sí. |
-| ¿Quito los filtros (11) o los pongo en la dirección (32)? | Primero pregunta si se usan. Los que quedan, a la dirección. |
-| ¿Borro texto (1) o explico el error (6)? | Lo normal se calla. Lo que falló se explica. |
-| ¿Menos adorno (20, 21) o un ancla fuerte (13)? | El ancla es contenido real. Un degradado no es un ancla. |
-| ¿Mismo componente (38) o letra propia (27)? | Propio frente a otras marcas; igual dentro de la app. |
-| ¿Sin etiquetas (12) y sin color? | La excepción sí lleva color, y siempre con palabra. |
+| No arrows (24) or a small arrow (28)? | Not in the button. At the end of a row that opens something, yes. |
+| Remove the filters (11) or put them in the address (32)? | First ask whether they are used. The ones that stay go to the address. |
+| Delete text (1) or explain the error (6)? | Normal is silent. What failed is explained. |
+| Less decoration (20, 21) or a strong anchor (13)? | The anchor is real content. A gradient is not an anchor. |
+| Same component (38) or our own font (27)? | Our own compared with other brands; the same inside the app. |
+| No labels (12) and no color? | The exception does have color, and always with a word. |

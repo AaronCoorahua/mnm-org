@@ -1,20 +1,20 @@
 ---
 name: plan
-description: Convierte un objetivo de Dirección en tareas con responsable, fechas y orden, dentro del plan de la empresa.
-argument-hint: "[qué quieres lograr y para cuándo]"
+description: Turns a goal of the owner's into tasks with someone in charge, dates and an order, inside the company's plan.
+argument-hint: "[what you want to achieve and by when]"
 disable-model-invocation: true
 ---
-!`python scripts/org.py estado`
+!`python scripts/org.py status`
 
-Tareas que ya existen:
-!`python scripts/org.py lista tareas`
+Tasks that already exist:
+!`python scripts/org.py list tasks`
 
-Objetivo de Dirección: $ARGUMENTS
+The owner's goal: $ARGUMENTS
 
-1. Lee `empresa/metas.md` y `empresa/negocio.md`. Si el objetivo no ayuda a la etapa actual, dilo primero, en una línea, y sigue igual.
-2. Trabaja hacia atrás desde el resultado: qué tiene que ser verdad el último día, y qué falta para eso. Entre tres y diez tareas. Cada una termina en algo que se puede mirar (un archivo, un correo en la bandeja, una respuesta), no en “avanzar” o “coordinar”.
-3. Por cada tarea decide quién la hace, cuándo empieza y termina, y cuál va antes. Lo que solo puede hacer una persona (hablar con alguien, enviar, pagar, firmar) es de `direccion`. A Dirección, algo cada día hábil: hasta cuatro cosas cortas, que juntas no pasen de hora y media. Lo que tome más de dos días se parte. Sin domingos ni feriados del país. Si algo termina antes, lo que sigue se adelanta a ese día: ponle `--fija si` a lo que tenga que esperar su fecha, como medir un resultado o dar tiempo a una respuesta.
-4. Créalas con `python scripts/org.py nueva tareas …`, en orden, con `--pide manu`. En `--pedido` escribe lo que el agente necesita para hacerla sin preguntarte; si existe un comando para eso, empieza con él (`/correo`, `/contenido`, `/video`, `/prospectar`, `/competencia`, `/producto`, `/finanzas`, `/radar`, `/seguimiento`, `/llego`). Lo que se publica va en el calendario (`python scripts/org.py nueva contenido …`), que crea sola su tarea. `/soporte` es solo para contestar un mensaje que mandó un cliente. A quien no respondió un correo en frío no se le vuelve a escribir (`empresa/contacto.md`). En las de `direccion`, `--pedido` dice qué hacer, paso por paso y en corto.
-5. No lances ningún agente: cada tarea empieza sola el día que le toca, cuando termina la anterior. Las de Dirección frenan a las que dependen de ellas; dile cuáles son.
+1. Read `company/goals.md` and `company/business.md`. If the goal does not help the current stage, say so first, in one line, and go on all the same.
+2. Work backwards from the result: what has to be true on the last day, and what is missing for that. Between three and ten tasks. Each one ends in something that can be looked at (a file, an email in drafts, an answer), not in “moving forward” or “coordinating”.
+3. For each task decide who does it, when it starts and ends, and which goes before. What only a person can do (talking to someone, sending, paying, signing) belongs to `owner`. For the owner, something every working day: up to four short things that together take no more than an hour and a half. Whatever takes more than two days is split. No Sundays or public holidays. If something finishes early, what follows moves to that day: put `--fixed yes` on whatever has to wait for its date, like measuring a result or giving someone time to answer.
+4. Create them with `python scripts/org.py add tasks …`, in order, with `--requester coordinator`. In `--brief` write what the agent needs to do it without asking you; if there is a command for it, start with that (`/email`, `/content`, `/video`, `/prospect`, `/competitors`, `/product`, `/finance`, `/radar`, `/follow-up`, `/incoming`). What will be published goes in the calendar (`python scripts/org.py add content …`), which creates its task on its own. `/support` is only for answering a message a customer sent. Whoever did not answer a cold email is not written to again (`company/outreach.md`). In the owner's tasks, `--brief` says what to do, step by step and briefly.
+5. Do not launch any agent: each task starts on its own on its day, when the previous one ends. The owner's hold back the ones that depend on them; tell them which ones.
 
-Responde en menos de 150 palabras: cuál es el camino en dos o tres frases, qué día estaría listo, qué es lo primero que le toca a Dirección y qué lo podría atrasar. Las tareas ya las ve en el tablero: no las repitas.
+Answer in under 150 words: the path in two or three sentences, which day it would be ready, the first thing for the owner to do and what could delay it. They already see the tasks on the board: do not repeat them.

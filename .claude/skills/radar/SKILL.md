@@ -1,21 +1,21 @@
 ---
 name: radar
-description: Busca novedades que le importen a un posible cliente y propone, como máximo, tres cosas que valgan la pena. Corre sola cada mañana.
-argument-hint: "[un tema, o nada]"
+description: Looks for news that matters to a possible customer and proposes, at most, three things worth doing. Runs on its own every morning.
+argument-hint: "[a topic, or nothing]"
 disable-model-invocation: true
 context: fork
 agent: growth
 ---
-Busca lo nuevo y propón. Pedido: $ARGUMENTS
+Look for what is new and propose. Request: $ARGUMENTS
 
-1. Lee lo último de `growth/radar/` y corre `python scripts/org.py lista tareas`: no repitas algo ya propuesto ni una publicación que ya está en el plan o en `bandeja/`.
-2. Busca lo de los últimos siete días, con hasta ocho búsquedas: lo que cambió en el oficio de nuestros clientes (normas, precios, herramientas, avisos de sus gremios), las preguntas que se repiten entre ellos, y lo que publicaron las empresas de `python scripts/org.py lista competencia`.
-3. Quédate con lo que cambia algo en el trabajo de un cliente. Abre la fuente y comprueba la fecha. Una noticia sin fecha o sin fuente no entra.
-4. Guarda todo lo que miraste, también lo descartado, en `growth/radar/AAAA-MM-DD.md`, con enlaces.
+1. Read the latest in `growth/radar/` and run `python scripts/org.py list tasks`: do not repeat something already proposed or a post that is already in the plan or in `drafts/`.
+2. Look for the last seven days, with up to eight searches: what changed in our customers' trade (regulations, prices, tools, notices from their associations), the questions that keep coming up among them, and what the companies in `python scripts/org.py list competitors` published.
+3. Keep what changes something in a customer's work. Open the source and check the date. News without a date or a source does not go in.
+4. Save everything you looked at, also what you ruled out, in `growth/radar/YYYY-MM-DD.md`, with links.
 
-No redactes la publicación ni crees tareas: Dirección elige.
+Do not write the post or create tasks: the owner chooses.
 
-Responde en menos de 150 palabras. **Si no hay nada que valga la pena, una sola línea: “Hoy no hay nada nuevo que te sirva”.** Es una buena respuesta; rellenar no lo es. Si lo hay, hasta tres, la mejor primero:
-- **Qué pasó**, en una frase, con su enlace y fecha.
-- Por qué le importa a un cliente, en una frase.
-- El comando entre comillas invertidas, para que lo pida con un toque: `/contenido` con el tema concreto, `/correo` con a quién y para qué, o `/producto` con la idea.
+Answer in under 150 words. **If nothing is worth it, a single line: “Nothing new for you today”.** That is a good answer; padding is not. If there is, up to three, the best first:
+- **What happened**, in one sentence, with its link and date.
+- Why it matters to a customer, in one sentence.
+- The command in backticks, so they can ask for it with one tap: `/content` with the specific topic, `/email` with who and what for, or `/product` with the idea.

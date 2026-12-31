@@ -19,6 +19,7 @@ import type { AgenteId, Pase, Persona } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 import { Automatico } from "./automatico";
 import { LUGAR, Mapa } from "./mapa";
+import { Proyecto } from "./proyecto";
 import { Gasto } from "./uso";
 
 const cuando = (t: number) => (dia(t) === "Hoy" ? hora(t) : diaCorto(t));
@@ -120,12 +121,12 @@ export const EquipoCargando = () => <div className="px-4 pt-6 lg:px-8 lg:pt-9"><
 export function Equipo() {
   const router = useRouter();
   const pedida = useSearchParams().get("ver");
-  const ver = pedida === "historial" || pedida === "automatico" || pedida === "uso" ? pedida : "mapa";
+  const ver = pedida === "historial" || pedida === "automatico" || pedida === "proyecto" || pedida === "uso" ? pedida : "mapa";
   return (
     <div className={cn("px-4 pt-6 lg:px-8 lg:pt-9", ver === "mapa" && "lg:-mb-10 lg:flex lg:h-dvh lg:flex-col")}>
       <h1 className="sr-only">Equipo</h1>
-      <Pestanas id="equipo" valor={ver} alCambiar={(v) => router.replace(v === "mapa" ? "/equipo" : `/equipo?ver=${v}`, { scroll: false })} opciones={[{ id: "mapa", texto: "Quién hace qué" }, { id: "automatico", texto: "Automático" }, { id: "historial", texto: "Historial" }, { id: "uso", texto: "Uso" }]} className="sin-barra overflow-x-auto overflow-y-hidden border-b" />
-      {ver === "historial" ? <div className="mx-auto max-w-[660px] pt-4"><Muro /></div> : ver === "automatico" ? <Automatico /> : ver === "uso" ? <Gasto /> : <Mapeado />}
+      <Pestanas id="equipo" valor={ver} alCambiar={(v) => router.replace(v === "mapa" ? "/equipo" : `/equipo?ver=${v}`, { scroll: false })} opciones={[{ id: "mapa", texto: "Quién hace qué" }, { id: "automatico", texto: "Automático" }, { id: "proyecto", texto: "Proyecto" }, { id: "historial", texto: "Historial" }, { id: "uso", texto: "Uso" }]} className="sin-barra overflow-x-auto overflow-y-hidden border-b" />
+      {ver === "historial" ? <div className="mx-auto max-w-[660px] pt-4"><Muro /></div> : ver === "automatico" ? <Automatico /> : ver === "proyecto" ? <Proyecto /> : ver === "uso" ? <Gasto /> : <Mapeado />}
     </div>
   );
 }

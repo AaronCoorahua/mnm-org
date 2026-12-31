@@ -20,10 +20,8 @@ export const despierta = (id: string, todas: Tarea[], hoy: string) => {
   const luego = todas.map((t) => (t.id === id ? { ...t, estado: "hecho" as const } : t));
   return luego.filter((t) => t.estado === "por_hacer" && !t.trabajo && t.despues_de.split(",").includes(id) && (t.fija !== "si" || t.inicio <= hoy) && !leFalta(t, luego).length);
 };
-/** Lo que otro agente le pide al Editor no empieza hasta que lo apruebes: ellos leen páginas y correos de afuera, y el Editor cambia esta app. Quién la pide lo comprueba scripts/datos.py. */
-export const porAprobar = (t: Tarea) => t.para === "editor" && t.pide !== "direccion" && t.estado === "por_hacer" && !t.trabajo;
 /** Las de los agentes que ya tocan y no esperan a nadie. */
-export const listas = (todas: Tarea[], hoy: string, trabajos: Avance[] = []) => todas.filter((t) => t.para !== "direccion" && !porAprobar(t) && columna(t, trabajos) === "por_hacer" && !t.trabajo && t.inicio <= hoy && !leFalta(t, todas).length);
+export const listas = (todas: Tarea[], hoy: string, trabajos: Avance[] = []) => todas.filter((t) => t.para !== "direccion" && columna(t, trabajos) === "por_hacer" && !t.trabajo && t.inicio <= hoy && !leFalta(t, todas).length);
 
 // ── días ──────────────────────────────────────────────────────────────
 // Las fechas son “2027-01-05”, sin hora: se cuentan en UTC para que ningún cambio de horario mueva un día.

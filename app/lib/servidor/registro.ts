@@ -6,7 +6,7 @@ import { nombreArchivo } from "../frases.ts";
 import type { AgenteId, Paso, Turno } from "../tipos";
 
 type Bloque = { type: string; id?: string; tool_use_id?: string; name?: string; input?: Record<string, unknown>; text?: string; thinking?: string; content?: unknown; is_error?: boolean };
-type Linea = { type: string; subtype?: string; operation?: string; content?: string; timestamp?: string; uuid?: string; isMeta?: boolean; isSidechain?: boolean; message?: { role: string; stop_reason?: string | null; content: string | Bloque[] } };
+type Linea = { type: string; subtype?: string; /** La carpeta donde se abrió Claude. */ cwd?: string; operation?: string; content?: string; timestamp?: string; uuid?: string; isMeta?: boolean; isSidechain?: boolean; message?: { role: string; stop_reason?: string | null; content: string | Bloque[] } };
 
 const RUIDO = /<(ide_\w+|system-reminder|local-command-caveat|command-message|task-notification)\b[^>]*>[\s\S]*?<\/\1>/g;
 

@@ -13,7 +13,7 @@ import { SheetTitle } from "@/components/ui/sheet";
 import { PERSONAS, persona, separar } from "@/lib/agentes";
 import { escribirTarea, useTrabajos } from "@/lib/api";
 import { dia, LEERA, quienSigue } from "@/lib/frases";
-import { columna, leFalta, porAprobar } from "@/lib/plan";
+import { columna, leFalta } from "@/lib/plan";
 import type { AgenteId, Tarea } from "@/lib/tipos";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
@@ -56,7 +56,7 @@ export function FichaTarea({ tarea: t, todas, hoy, alSalir }: { tarea?: Tarea; t
 
       {t && (
         <div className="flex flex-wrap gap-2">
-          {col === "por_hacer" && !mio && <BotonAgente quien={d.para as AgenteId} onClick={() => void hacer((cambio ? guardar() : Promise.resolve()).then(() => empezar([t.id])), alSalir)}>{porAprobar(t) ? "Aprobar y empezar" : falta.length ? "Empezar igual" : t.trabajo ? "Reintentar" : "Empezar"}</BotonAgente>}
+          {col === "por_hacer" && !mio && <BotonAgente quien={d.para as AgenteId} onClick={() => void hacer((cambio ? guardar() : Promise.resolve()).then(() => empezar([t.id])), alSalir)}>{falta.length ? "Empezar igual" : t.trabajo ? "Reintentar" : "Empezar"}</BotonAgente>}
           {col !== "hecho" && (col !== "por_hacer" || mio) && col !== "en_marcha" && <Button type="button" size="lg" disabled={oyendo} className="rounded-full px-5" onClick={() => void estado("hecho")}><Check />{col === "por_revisar" ? "Está bien" : "Ya lo hice"}</Button>}
           {col === "en_marcha" && !t.trabajo && <Button type="button" size="lg" disabled={oyendo} className="rounded-full px-5" onClick={() => void estado("hecho")}><Check />Ya lo hice</Button>}
           {t.trabajo && <Button size="lg" variant="outline" className="rounded-full px-5" nativeButton={false} render={<Link href={`/t/${t.trabajo}`} />}>{col === "en_marcha" ? "Ver cómo va" : "Ver lo que hizo"}</Button>}
@@ -64,7 +64,6 @@ export function FichaTarea({ tarea: t, todas, hoy, alSalir }: { tarea?: Tarea; t
           {mio && col === "por_hacer" && ayuda?.comando && <BotonAgente quien={ayuda.comando.agente} onClick={() => pedir({ comando: ayuda.comando!.id, texto: ayuda.resto })}>Hacerlo con ayuda</BotonAgente>}
         </div>
       )}
-      {t && porAprobar(t) && <p className="rounded-2xl bg-muted px-4 py-3">{persona(t.pide).nombre} quiere cambiar esta app. No empieza hasta que lo apruebes: lee abajo lo que se le va a decir al Editor.</p>}
       {falta.length > 0 && col === "por_hacer" && <p className="rounded-2xl bg-muted px-4 py-3">Primero hay que terminar: {falta.map((x) => x.tarea).join("; ")}.</p>}
 
       <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3">

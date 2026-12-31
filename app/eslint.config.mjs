@@ -12,7 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // La copia donde trabaja el Editor.
+    // Los trabajos y sus registros.
     ".datos/**",
   ]),
 ]);

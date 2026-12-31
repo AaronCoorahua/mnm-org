@@ -12,6 +12,10 @@ app/next-env.d.ts
 __pycache__/
 exportado/
 
+# Lo que solo vale en tu equipo
+/CLAUDE.local.md
+/.claude/settings.local.json
+
 # Tu empresa. Nunca entra al repositorio del código: tiene su propio historial en .historial
 /.historial/
 /.ejemplo

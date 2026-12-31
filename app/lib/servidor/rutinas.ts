@@ -3,7 +3,6 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import path from "node:path";
 import { miDia, solas } from "../hoy";
 import { MAX_MINUTOS, RUTINAS, proxima, toca, type Ajustes, type Automatico, type Horario, type Rutina, type Ultima } from "../rutinas";
-import { paso as pasoEditor } from "./editor";
 import { alDia, empezar } from "./plan";
 import { Aviso, guardarHistorial } from "./py";
 import { alDespertar, dejarRecados, recados } from "./reloj";
@@ -68,7 +67,7 @@ export function encender() {
   const g = globalThis as unknown as { relojOrg?: NodeJS.Timeout };
   if (g.relojOrg) return;
   let ocupado = false;
-  const dar = async () => { if (ocupado) return; ocupado = true; try { if (!pasoEditor()) await latido(); } catch (e) { if (!(e instanceof Aviso)) console.error("rutinas:", e); } finally { ocupado = false; } };
+  const dar = async () => { if (ocupado) return; ocupado = true; try { await latido(); } catch (e) { if (!(e instanceof Aviso)) console.error("rutinas:", e); } finally { ocupado = false; } };
   alDespertar(() => void dar());
   g.relojOrg = setInterval(() => void dar(), 60_000);
   setTimeout(() => void dar(), 5_000);

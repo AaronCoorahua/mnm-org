@@ -6,7 +6,7 @@ import type { Pase, Persona } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 /** Coordinación al centro, tú arriba y los demás alrededor. En tanto por ciento del cuadro. */
-export const LUGAR: Record<Persona, [number, number]> = { direccion: [50, 11], manu: [50, 50], ventas: [83, 24], growth: [92, 58], video: [75, 87], producto: [25, 87], editor: [50, 90], operaciones: [8, 58], finanzas: [17, 24] };
+export const LUGAR: Record<Persona, [number, number]> = { direccion: [50, 11], manu: [50, 50], ventas: [83, 24], growth: [92, 58], video: [75, 87], producto: [25, 87], operaciones: [8, 58], finanzas: [17, 24] };
 const W = 1000, H = 760;
 
 /** Una curva de uno a otro, separada de la que vuelve, que se corta antes de tapar las caras. */

@@ -39,8 +39,6 @@ import datos as base
 RAIZ = Path(__file__).resolve().parent.parent
 CERRADAS = {"perdido", "no_contactar"}
 PROMESAS = r"garantiza\w*|cero errores|sin errores|100 ?%|nunca más"
-# Un correo en frío dice cómo pedir que no le escriban más: casi todas las leyes de correo comercial lo piden.
-SALIDA = r"\bno (?:quier|dese|recib|te|le|les)\w*\b[^.\n]*(?:escrib|correo|mensaj)|\bprefier\w* que no|\bdar(?:te|se) de baja"
 
 
 # Señales de texto hecho por IA, de empresa/voz.md. Las fuertes se avisan siempre; las sueltas, solo si se juntan.
@@ -232,8 +230,6 @@ def revisar(ruta: Path, raiz: Path = RAIZ) -> list[str]:
             e.append("En frío va a una sola dirección, nunca en lote.")
         if (n := len(re.split(r"\n\s*(?:Saludos|Un abrazo|Gracias)[^\n]{0,12}\n", cuerpo)[0].split())) > 120:
             e.append(f"Muy largo para un primer correo: {n} palabras antes del cierre, máximo 120.")
-        if not re.search(SALIDA, cuerpo, re.I):
-            e.append("Falta decir cómo pedir que no le escriban más, como “Si prefiere que no le escriba, me avisa”. La ley de muchos países lo exige.")
         firma = remitente(raiz)
         faltan = [k for k in FIRMA if not firma.get(k)]
         if faltan:
@@ -473,7 +469,7 @@ def probar() -> None:
         assert "Vieja, llamar (atrasado 7 días)" in t and "Basta," not in t and "Saldo S/ 850.00" in t and "Alcanza para 8.5 meses" in t, t
         firma = {"nombre": "Ana Paz", "telefono": "+51 555 010 203", "linkedin": "https://www.linkedin.com/in/ana/"}
         b = r / "bandeja/a.md"
-        bueno = "---\ntipo: correo_frio\nempresa: Nueva\npara: a@b.pe\nasunto: ¿Cómo revisan las facturas?\n---\nHola. El plan cuesta S/ 290. Si prefiere que no le escriba, me avisa.\n\nSaludos,\n\n" + bloque_firma(firma, "La Prueba") + "\n"
+        bueno = "---\ntipo: correo_frio\nempresa: Nueva\npara: a@b.pe\nasunto: ¿Cómo revisan las facturas?\n---\nHola. El plan cuesta S/ 290.\n\nSaludos,\n\n" + bloque_firma(firma, "La Prueba") + "\n"
         b.write_text(bueno, encoding="utf-8")
         assert any("Falta tu firma" in x for x in revisar(b, r))
         b.write_text(bueno.split("Saludos")[0] + "Saludos,\nAna\n", encoding="utf-8")
@@ -481,7 +477,7 @@ def probar() -> None:
         assert revisar(b, r) == [] and b.read_text(encoding="utf-8") == bueno, revisar(b, r)
         b.write_text(bueno, encoding="utf-8")
         assert revisar(b, r) == [], revisar(b, r)
-        for cambio, dice in [(("asunto: ¿Cómo revisan las facturas?", "asunto:"), "Falta el asunto"), (("asunto: ¿", "asunto: Re: ¿"), "finge"), (("Hola.", "Estimado señor:"), "carta formal"), (("Nueva", "Vieja"), "Ya se le escribió"), (("Nueva", "Basta"), "no le escribamos"), (("a@b.pe", "a@b.pe, c@d.pe"), "una sola"), (("S/ 290", "S/ 99"), "Montos"), (("Hola.", "Garantizamos 40 %."), "Promete"), (("Hola.", "Hola [nombre]."), "sin llenar"), (("Hola.", "Hola, \u00abJuan\u00bb."), "angulares"), (("Hola.", "Ahorra 40 %."), "porcentaje"), (("Hola.", "Lee la factura, garantizando la calidad."), "gerundio"), (("Hola.", "No es solo un revisor, es un aliado."), "no es solo"), (("Hola.", "Una solución integral y robusta."), "folleto"), (("Hola.", "palabra " * 130), "Muy largo"), (("Si prefiere que no le escriba, me avisa.", "Gracias."), "no le escriban más"), (("Hola.", "Hola, 20512345671."), "identificación fiscal"), (("/in/ana/", "/in/otro/"), "Falta la firma")]:
+        for cambio, dice in [(("asunto: ¿Cómo revisan las facturas?", "asunto:"), "Falta el asunto"), (("asunto: ¿", "asunto: Re: ¿"), "finge"), (("Hola.", "Estimado señor:"), "carta formal"), (("Nueva", "Vieja"), "Ya se le escribió"), (("Nueva", "Basta"), "no le escribamos"), (("a@b.pe", "a@b.pe, c@d.pe"), "una sola"), (("S/ 290", "S/ 99"), "Montos"), (("Hola.", "Garantizamos 40 %."), "Promete"), (("Hola.", "Hola [nombre]."), "sin llenar"), (("Hola.", "Hola, \u00abJuan\u00bb."), "angulares"), (("Hola.", "Ahorra 40 %."), "porcentaje"), (("Hola.", "Lee la factura, garantizando la calidad."), "gerundio"), (("Hola.", "No es solo un revisor, es un aliado."), "no es solo"), (("Hola.", "Una solución integral y robusta."), "folleto"), (("Hola.", "palabra " * 130), "Muy largo"), (("Hola.", "Hola, 20512345671."), "identificación fiscal"), (("/in/ana/", "/in/otro/"), "Falta la firma")]:
             b.write_text(bueno.replace(*cambio), encoding="utf-8")
             assert any(dice in x for x in revisar(b, r)), (cambio, revisar(b, r))
         b.write_text("---\ntipo: correo\npara: x\n---\nEl plan sale S/ 1 890 o S/ 2,230.20 con impuesto.", encoding="utf-8")

@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 
 N, ESCALA = 48, 8
-COLORES = {"manu": "#C6C9CF", "ventas": "#F5203A", "growth": "#FB7414", "video": "#8B3DF5", "finanzas": "#1FC24E", "operaciones": "#1F7BF2", "producto": "#F531A4", "editor": "#F4B90B"}
+COLORES = {"manu": "#C6C9CF", "ventas": "#F5203A", "growth": "#FB7414", "video": "#8B3DF5", "finanzas": "#1FC24E", "operaciones": "#1F7BF2", "producto": "#F531A4"}
 NEGRO, OJO, PANTALLA = "#0A0C12", "#00D2FF", "#0C141F"
 Y, X = np.mgrid[0:N, 0:N]
 LADO = np.abs(X - 23.5)  # a cuánto está del centro: así los dos lados salen iguales

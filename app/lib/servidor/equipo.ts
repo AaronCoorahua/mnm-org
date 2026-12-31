@@ -11,7 +11,7 @@ const PIDIO = /^Le pidió ayuda a (\w+)$/;
 export async function pases(): Promise<Pase[]> {
   const ps: Pase[] = [];
   for (const { id } of listar()) for (const turno of detalle(id)?.turnos ?? []) for (const p of turno.pasos) {
-    if (p.fallo || p.agente === "editor") continue; // Lee y cambia código, no lo que hacen los demás.
+    if (p.fallo) continue;
     const base = { t: p.t, trabajo: id };
     const a = PIDIO.exec(p.texto)?.[1];
     if (p.tipo === "pidio" && a && a in { ventas: 1, growth: 1, video: 1, finanzas: 1, operaciones: 1, producto: 1 }) ps.push({ ...base, de: p.agente, a: a as Persona, que: "Un encargo" });

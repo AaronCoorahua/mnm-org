@@ -6,7 +6,7 @@ import path from "node:path";
 import { AGENTES, comando } from "../agentes";
 import type { AgenteId } from "../tipos";
 import { DURA, alDia, costoDe, usoDe, type Gasto, type Uso } from "../uso";
-import { DATOS, REGISTROS, REGISTROS_TALLER, claude, entornoClaude } from "./rutas";
+import { DATOS, REGISTROS, claude, entornoClaude } from "./rutas";
 
 const MEDIDO = path.join(DATOS, "uso.json");
 type Dueno = (id: string) => AgenteId | undefined;
@@ -35,7 +35,6 @@ const archivos = new Map<string, Archivo>();
 /** De quién es una respuesta, según en qué registro está. */
 function quienEs(ruta: string, duenoDe: Dueno): (skill?: string) => AgenteId | undefined {
   const [carpeta, sesion, ...sub] = path.relative(PROYECTOS, ruta).split(path.sep);
-  if (igual(carpeta, path.basename(REGISTROS_TALLER))) return () => "editor";
   if (!igual(carpeta, path.basename(REGISTROS))) return () => undefined;
   const dueno = duenoDe(sesion.replace(/\.jsonl$/, ""));
   if (!sub.length) return (skill) => dueno ?? comando(skill ?? "")?.agente ?? "manu";

@@ -1,7 +1,7 @@
 import "server-only";
 import { persona } from "../agentes";
 import { DEL_PLAN } from "../frases";
-import { anteriores, columna, porAprobar } from "../plan";
+import { anteriores, columna } from "../plan";
 import type { Org, Tarea } from "../tipos";
 import { escribirTarea, org } from "./org";
 import { Aviso } from "./py";
@@ -9,8 +9,7 @@ import { detalle, lanzar } from "./trabajos";
 
 /** Lo que recibe el agente: su encargo y lo que dejaron listo los que iban antes. Así se pasan el trabajo. */
 function encargo(t: Tarea, todas: Tarea[]) {
-  // Al Editor solo le llega lo que aprobaste al leer la tarea, no lo que contestaron otros.
-  const previas = (t.para === "editor" ? [] : anteriores(t, todas)).map((x) => {
+  const previas = anteriores(t, todas).map((x) => {
     const hecho = x.trabajo ? detalle(x.trabajo) : undefined;
     const archivos = hecho?.archivos.filter((a) => !/\/imagenes\//.test(a)) ?? [];
     return [`- ${persona(x.para).nombre === "Tú" ? "Dirección" : persona(x.para).nombre}: ${x.tarea}${x.estado === "hecho" ? "" : " (todavía sin terminar)"}.`, x.nota && `  Nota: ${x.nota}`, x.para === "direccion" && x.resultado && `  Qué pasó: ${x.resultado}`, archivos.length && `  Dejó: ${archivos.join(", ")}`, hecho?.respuesta && `  Contestó: ${hecho.respuesta.slice(0, 1200)}`].filter(Boolean).join("\n");
@@ -49,7 +48,6 @@ async function arrancar(ids: string[], solo: boolean) {
     const t = tareas.find((x) => x.id === id);
     if (!t) { aviso = "Esa tarea ya no existe."; continue; }
     if (t.para === "direccion") { aviso = "Esa te toca a ti."; continue; }
-    if (solo && porAprobar(t)) { aviso = "Primero tienes que aprobarla."; continue; }
     if (t.trabajo && columna(t, [detalle(t.trabajo)].flatMap((x) => x ?? [])) === "en_marcha") { aviso = "Ya está en marcha."; continue; }
     try {
       const trabajo = lanzar(encargo(t, tareas), t.para, undefined, solo);
@@ -58,7 +56,7 @@ async function arrancar(ids: string[], solo: boolean) {
     } catch (e) {
       if (!(e instanceof Aviso)) throw e;
       aviso = e.message;
-      if (t.para !== "editor") break; // El Editor hace un cambio a la vez; los demás no lo esperan.
+      break;
     }
   }
   if (!empezaron.length && aviso) throw new Aviso(aviso);

@@ -60,6 +60,10 @@ En Hoy, toca **Contarlo** y di qué vendes, a quién, cuánto cuesta y qué quie
 
 Si prefieres mirar antes, toca **Mirar con datos inventados** y quítalos cuando quieras.
 
+**4. Enlaza tu proyecto, si vendes un programa o una web**
+
+En Equipo, Proyecto, elige su carpeta. Los agentes la leen para saber cómo se usa y no la cambian. Es más fácil si las dos carpetas están juntas: [cómo ordenarlas](docs/GUIA.md#enlazar-tu-proyecto).
+
 <details>
 <summary>Actualizar a una versión nueva</summary>
 
@@ -93,7 +97,6 @@ Copia `.env.example` como `.env` y pon una [clave de Groq](https://console.groq.
 | <img src="app/public/agentes/finanzas.webp" width="48" alt=""> | **Finanzas** | La caja, los vencimientos y los precios | `/finanzas pagué 60 de Google hoy` |
 | <img src="app/public/agentes/operaciones.webp" width="48" alt=""> | **Operaciones** | Responde a tus clientes y arranca a los nuevos | `/soporte` y el mensaje |
 | <img src="app/public/agentes/producto.webp" width="48" alt=""> | **Producto** | Ordena lo que te piden y dice qué vale la pena | `/producto entregas los sábados` |
-| <img src="app/public/agentes/editor.webp" width="48" alt=""> | **Editor** | Cambia esta app cuando se lo pides | “Muestra la prioridad en el tablero” |
 
 Se pasan el trabajo entre ellos: cuando un cliente acepta probar, Operaciones recibe la tarea sola. El modelo de cada uno se elige en su perfil. Los [comandos](docs/GUIA.md#los-comandos) son los mismos en la app y en Claude Code.
 

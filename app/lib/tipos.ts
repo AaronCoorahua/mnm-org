@@ -1,4 +1,4 @@
-export type AgenteId = "manu" | "ventas" | "growth" | "video" | "finanzas" | "operaciones" | "producto" | "editor";
+export type AgenteId = "manu" | "ventas" | "growth" | "video" | "finanzas" | "operaciones" | "producto";
 export type Estado = "marcha" | "listo" | "fallo" | "detenido";
 export type TipoPaso = "leyo" | "busco" | "internet" | "abrio" | "escribio" | "anoto" | "reviso" | "penso" | "dijo" | "pidio" | "otro";
 
@@ -42,4 +42,6 @@ export type Ritmo = { que: string; van: number; meta: number; listas: number };
 export type Pase = { de: Persona; a: Persona; que: string; t: number; ruta?: string; trabajo?: string; tarea?: string };
 export type Org = { /** El nombre de tu empresa. */ empresa: string; /** Ya contaste qué hace. */ presentada: boolean; /** Tiene puestos los datos inventados. */ ejemplo: boolean; modelos: Record<AgenteId, string>; tareas: Tarea[]; contenido: Pieza[]; ritmo: Ritmo[]; meta: string; hoy: string; bandeja: Borrador[]; enviados: Borrador[]; /** Todo lo que hoy se puede abrir. */ archivos: string[]; embudo: Cliente[]; /** Lo último primero. */ actividad: Actividad[]; etapas: string[] };
 export type ArchivoInfo = { ruta: string; fecha: number };
-export type AgenteDetalle = { instrucciones: string; archivos: ArchivoInfo[] };
+export type AgenteDetalle = { /** Las instrucciones que trae. */ base: string; /** Las que le sumó la empresa. */ propias: string; archivos: ArchivoInfo[] };
+/** Las carpetas de lo que vende la empresa, y las que se podrían enlazar. */
+export type Proyectos = { enlazados: { ruta: string; nombre: string; /** Por qué hoy no se puede leer. */ motivo?: string }[]; cerca: { ruta: string; nombre: string }[] };

@@ -1,4 +1,4 @@
-import { anteriores, columna, leFalta, listas, porAprobar, sumar } from "./plan.ts";
+import { anteriores, columna, leFalta, listas, sumar } from "./plan.ts";
 import type { Borrador, Org, Tarea, Trabajo } from "./tipos";
 
 /** Preguntar por dónde empezar y cerrar el día se contestan en la misma pantalla de Hoy: no son algo por revisar. */
@@ -22,7 +22,6 @@ export function miDia(o: Org, trabajos: Trabajo[] = []) {
   ];
   return {
     revisar,
-    aprobar: o.tareas.filter((t) => porAprobar(t) && !leFalta(t, o.tareas).length),
     ahora: mias.filter((t) => t.inicio <= o.hoy),
     pronto: mias.filter((t) => t.inicio > o.hoy && t.inicio <= sumar(o.hoy, 3)),
     marcha: trabajos.filter((t) => t.estado === "marcha" && !rutina(t)),
@@ -41,5 +40,5 @@ export function suele(trabajos: Trabajo[], parecido: (t: Trabajo) => boolean): n
 /** Las tareas que pueden empezar sin que nadie toque nada: ya les toca, y lo que va antes está hecho o lo terminó otro agente sin dejar un texto por aprobar. */
 export function solas(o: Org, trabajos: Trabajo[] = []): Tarea[] {
   const termino = (t: Tarea) => t.estado === "hecho" || (t.para !== "direccion" && columna(t, trabajos) === "por_revisar" && !o.bandeja.some((b) => trabajos.find((x) => x.id === t.trabajo)?.archivos.includes(`bandeja/${b.archivo}`)));
-  return o.tareas.filter((t) => t.para !== "direccion" && !porAprobar(t) && t.estado === "por_hacer" && !t.trabajo && t.inicio <= o.hoy && anteriores(t, o.tareas).every(termino));
+  return o.tareas.filter((t) => t.para !== "direccion" && t.estado === "por_hacer" && !t.trabajo && t.inicio <= o.hoy && anteriores(t, o.tareas).every(termino));
 }

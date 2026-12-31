@@ -16,7 +16,6 @@ import { dia, duracion, hora, pedidoHumano } from "@/lib/frases";
 import type { TrabajoDetalle, Turno } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 import { Pasos } from "./pasos";
-import { CambioEditor } from "./cambio";
 import { Ahora } from "./publicacion";
 import { Redactor } from "./redactor";
 
@@ -72,7 +71,7 @@ export function Conversacion({ id }: { id: string }) {
         {t && <span className="ml-auto text-sm text-muted-foreground">{dia(t.inicio) === "Hoy" ? hora(t.inicio) : `${dia(t.inicio)}, ${hora(t.inicio)}`}</span>}
       </header>
       {!t && (error ? <p role="alert" className="py-20 text-center text-muted-foreground">{error.message}</p> : <><Cargando className="-mt-14 flex h-10 items-center gap-3 pl-11"><span className="size-[38px] rounded-full bg-muted" /><Barra className="w-28" /></Cargando><Cargando className="pt-10"><span className="ml-auto block h-11 w-2/3 rounded-3xl bg-muted" /></Cargando><TextoCargando className="mt-8" /></>)}
-      <div className="flex-1 space-y-10 py-6">{t?.turnos.map((u, i) => <Intercambio key={`${u.t}-${i}`} turno={u} trabajo={t} ultimo={i === t.turnos.length - 1} />)}{t?.agente === "editor" && t.estado !== "marcha" && <CambioEditor de={id} />}</div>
+      <div className="flex-1 space-y-10 py-6">{t?.turnos.map((u, i) => <Intercambio key={`${u.t}-${i}`} turno={u} trabajo={t} ultimo={i === t.turnos.length - 1} />)}</div>
       {t && t.estado !== "marcha" && <div className="sticky bottom-[3.6rem] z-20 bg-background pt-2 pb-4 md:bottom-0"><Redactor alMandar={(n) => { if (n !== id) router.replace(`/t/${n}`); }} seguir={t.id} agente={t.agente} pista={`Respóndele a ${a!.nombre}`} /></div>}
       <div ref={pie} />
     </div>

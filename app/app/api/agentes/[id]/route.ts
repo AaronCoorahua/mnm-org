@@ -12,6 +12,6 @@ const conocido = async ({ params }: C) => {
 };
 export const GET = (_: Request, c: C) => responder(async () => detalleAgente(await conocido(c)));
 export const PUT = (req: Request, c: C) => responder(async () => {
-  const { instrucciones, modelo } = await req.json(), id = await conocido(c);
-  return modelo === undefined ? guardarInstrucciones(id, String(instrucciones ?? "")) : guardarModelo(id, String(modelo));
+  const { propias, modelo } = await req.json(), id = await conocido(c);
+  return modelo === undefined ? guardarInstrucciones(id, String(propias ?? "")) : guardarModelo(id, String(modelo));
 });

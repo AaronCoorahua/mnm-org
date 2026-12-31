@@ -21,7 +21,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-QUIENES = ["direccion", "manu", "ventas", "growth", "video", "finanzas", "operaciones", "producto", "editor"]
+QUIENES = ["direccion", "manu", "ventas", "growth", "video", "finanzas", "operaciones", "producto"]
 ESTADOS = ["por_hacer", "en_marcha", "por_revisar", "hecho"]
 TERMINADAS = ("por_revisar", "hecho")
 ETAPAS = ["por_investigar", "por_escribir", "contactado", "conversacion", "demo", "piloto", "cliente", "perdido", "no_contactar"]
@@ -82,7 +82,9 @@ def _rehacer(tabla: str, c: sqlite3.Connection) -> None:
             nombres = ", ".join(["id", *cols])
             ultimo = c.execute("SELECT seq FROM sqlite_sequence WHERE name = ?", [tabla]).fetchone()
             c.execute(f"CREATE TABLE _nueva (id INTEGER PRIMARY KEY AUTOINCREMENT, {', '.join(_columna(*x) for x in cols.items())}) STRICT")
-            c.execute(f"INSERT INTO _nueva ({nombres}) SELECT {nombres} FROM {tabla}")
+            # Lo que era de un agente que ya no existe pasa a Dirección.
+            valores = ", ".join(["id", *(f"CASE WHEN {k} IN ({', '.join(map(repr, QUIENES))}) THEN {k} ELSE 'direccion' END" if t is QUIENES else k for k, t in cols.items())])
+            c.execute(f"INSERT INTO _nueva ({nombres}) SELECT {valores} FROM {tabla}")
             c.execute(f"DROP TABLE {tabla}")
             c.execute(f"ALTER TABLE _nueva RENAME TO {tabla}")
             if ultimo:  # un número ya usado no se repite, aunque su fila se haya borrado
@@ -257,12 +259,6 @@ def quien() -> str:
     return q if (q := os.environ.get("ORG_QUIEN", "")) in QUIENES else "direccion"
 
 
-def _para_editor(fila: dict, antes: dict | None = None) -> None:
-    """El Editor cambia esta app y solo le hace caso a Dirección. Lo que le pide un agente lleva el nombre del agente, diga lo que diga: así no empieza hasta que Dirección lo apruebe."""
-    if quien() != "direccion" and "editor" in (fila["para"], (antes or fila)["para"]):
-        fila["pide"] = quien()
-
-
 def _guardar(c: sqlite3.Connection, tabla: str, fila: dict) -> str:
     cols = list(TABLAS[tabla])
     try:
@@ -289,7 +285,6 @@ def nueva(tabla: str, datos: dict, raiz: Path = RAIZ, hoy: date | None = None, c
             _valor(k, t, "")
     if tabla == "tareas":
         fila = _tarea({**fila, "creada": datetime.now().isoformat(timespec="seconds")}, leer(tabla, raiz, c), dia)
-        _para_editor(fila)
     if tabla == "actividad":
         fila = _actividad({**fila, "quien": puestos.get("quien") or quien()}, c, raiz)
     ide = _guardar(c, tabla, fila)
@@ -309,11 +304,10 @@ def cambia(tabla: str, ide: str, datos: dict, raiz: Path = RAIZ, hoy: date | Non
     puestos = _limpiar(tabla, datos)
     if tabla == "clientes" and puestos.get("etapa") in ("perdido", "no_contactar"):  # ya no hay nada que hacer con ella
         puestos = {"proximo_paso": "", "fecha_proximo": "", **puestos}
-    antes, estaba, dia, era = fila.get("etapa"), fila.get("estado"), (hoy or date.today()).isoformat(), dict(fila)
+    antes, estaba, dia = fila.get("etapa"), fila.get("estado"), (hoy or date.today()).isoformat()
     fila.update(puestos)
     if tabla == "tareas":
         _tarea(fila, todas, dia)
-        _para_editor(fila, era)
     if tabla == "actividad":
         fila = _actividad(fila, c, raiz)
     _guardar(c, tabla, fila)
@@ -435,35 +429,17 @@ def probar(raiz: Path) -> None:
     assert inicios() == ["2027-01-05", "2027-01-04", "2026-12-27"], inicios()
     for i in (sigue, fija, espera, x, y):
         quita("tareas", i, raiz)
-    # Un agente no puede pedirle algo al Editor en nombre de Dirección, ni cambiar lo que Dirección le pidió sin que se note.
-    pide = lambda i: next(t["pide"] for t in leer("tareas", raiz) if t["id"] == i)  # noqa: E731
-    mia, otra = (nueva("tareas", {"tarea": n, "para": q}, raiz, hoy) for n, q in (("Aviso más corto", "editor"), ("Nada", "ventas")))
-    assert pide(mia) == "direccion"
-    os.environ["ORG_QUIEN"] = "ventas"
-    try:
-        x = nueva("tareas", {"tarea": "Quitar el control", "para": "editor", "pide": "direccion"}, raiz, hoy)
-        assert pide(x) == "ventas"
-        cambia("tareas", mia, {"pedido": "Otra cosa"}, raiz, hoy)
-        cambia("tareas", otra, {"para": "editor", "pide": "direccion"}, raiz, hoy)
-        assert [pide(mia), pide(otra)] == ["ventas", "ventas"]
-    finally:
-        del os.environ["ORG_QUIEN"]
-    cambia("tareas", x, {"estado": "hecho"}, raiz, hoy)
-    assert pide(x) == "ventas", "que la app la mueva no la aprueba"
-    for i in (x, mia, otra):
-        quita("tareas", i, raiz)
-    # Una base de antes, que no conocía al Editor, se pone al día sin perder filas ni repetir números.
-    vieja = [q for q in QUIENES if q != "editor"]
+    # Una base de antes, con un agente que ya no existe, se pone al día sin perder filas ni repetir números: lo suyo pasa a Dirección.
     una = nueva("tareas", {"tarea": "De antes", "para": "ventas"}, raiz, hoy)
     quita("tareas", nueva("tareas", {"tarea": "Borrada"}, raiz, hoy), raiz)
     con = sqlite3.connect(raiz / "datos.db", isolation_level=None)
-    sql = con.execute("SELECT sql FROM sqlite_master WHERE name = 'tareas'").fetchone()[0].replace(", 'editor'", "")
-    assert repr(vieja[-1]) + ")" in sql
-    con.executescript(f"ALTER TABLE tareas RENAME TO t; {sql}; INSERT INTO tareas SELECT * FROM t; UPDATE sqlite_sequence SET seq = (SELECT seq FROM sqlite_sequence WHERE name = 't') WHERE name = 'tareas'; DROP TABLE t;")
+    sql = con.execute("SELECT sql FROM sqlite_master WHERE name = 'tareas'").fetchone()[0].replace(f"{QUIENES[-1]!r})", f"{QUIENES[-1]!r}, 'editor')")
+    assert "'editor')" in sql
+    con.executescript(f"ALTER TABLE tareas RENAME TO t; {sql}; INSERT INTO tareas SELECT * FROM t; UPDATE sqlite_sequence SET seq = (SELECT seq FROM sqlite_sequence WHERE name = 't') WHERE name = 'tareas'; DROP TABLE t; UPDATE tareas SET para = 'editor' WHERE id = {una};")
     con.close()
     filas = leer("tareas", raiz)
-    assert [x["tarea"] for x in filas] == ["Publicar", "De antes"], filas
-    sigue = nueva("tareas", {"tarea": "Para el Editor", "para": "editor"}, raiz, hoy)
+    assert [(x["tarea"], x["para"]) for x in filas][1:] == [("De antes", "direccion")], filas
+    sigue = nueva("tareas", {"tarea": "Otra"}, raiz, hoy)
     assert int(sigue) == int(una) + 2, (una, sigue)
     for i in (una, sigue):
         quita("tareas", i, raiz)

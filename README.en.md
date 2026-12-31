@@ -29,11 +29,11 @@ cd mnm-org
 ./abrir.sh        # on Windows, double-click abrir.cmd
 ```
 
-The first run takes a couple of minutes. Then it opens at `http://127.0.0.1:4100`. Choose “Contarlo” to describe your company, or “Mirar con datos inventados” to look around with sample data.
+The first run takes a couple of minutes. Then it opens at `http://127.0.0.1:4100`. Choose “Contarlo” to describe your company, or “Mirar con datos inventados” to look around with sample data. If you sell software, link its folder in “Equipo, Proyecto”: the agents read it to learn how it works and cannot change it.
 
 ## The team
 
-Coordination splits a goal into dated tasks. Sales finds customers and prepares messages. Growth writes posts and watches competitors. Video makes short clips. Finance keeps the books. Operations answers customers. Product sorts requests. The Editor changes the app itself when you ask.
+Coordination splits a goal into dated tasks. Sales finds customers and prepares messages. Growth writes posts and watches competitors. Video makes short clips. Finance keeps the books. Operations answers customers. Product sorts requests.
 
 ## What to expect
 

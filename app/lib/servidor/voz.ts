@@ -7,7 +7,7 @@ import { ORG } from "./rutas";
 
 const MAXIMO = 9_000_000; // El proxy de Next guarda hasta 10 MB; en opus son más de 30 minutos.
 // Guía la ortografía de lo que se nombra seguido. Groq admite 224 tokens.
-const EQUIPO = "Manu, ventas, growth, video, finanzas, operaciones, producto y el editor. Habla de clientes, pilotos, demos, borradores, LinkedIn e Instagram.";
+const EQUIPO = "Manu, ventas, growth, video, finanzas, operaciones y producto. Habla de clientes, pilotos, demos, borradores, LinkedIn e Instagram.";
 /** El nombre de la empresa y las palabras de su oficio salen de empresa/empresa.json. */
 function palabras(): string {
   let e: { nombre?: string; palabras?: string } = {};

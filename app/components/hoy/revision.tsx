@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { Cara } from "@/components/comun/cara";
 import { FichasArchivo } from "@/components/comun/fichas-archivo";
 import { Texto } from "@/components/comun/texto";
-import { CambioEditor } from "@/components/trabajo/cambio";
 import { avisarQueEmpezo } from "@/components/trabajo/pedir";
 import { Redactor } from "@/components/trabajo/redactor";
 import { Button } from "@/components/ui/button";
@@ -39,7 +38,6 @@ export function Revision({ trabajo: t, tarea, alSalir }: { trabajo: Trabajo; tar
       <div className="flex-1 space-y-5">
         {t.estado === "fallo" ? <p className="text-brand-text">{t.error}</p> : t.respuesta && <Texto>{t.respuesta}</Texto>}
         <FichasArchivo rutas={t.archivos} max={12} />
-        {a.id === "editor" && <CambioEditor de={t.id} />}
         <Link href={`/t/${t.id}`} className="toque relative block w-fit text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:underline">Ver cómo lo hizo</Link>
       </div>
       <div className="sticky -bottom-6 space-y-3 border-t bg-popover py-4 sm:-bottom-8">

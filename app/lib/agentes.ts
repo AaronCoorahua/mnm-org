@@ -11,7 +11,6 @@ export const AGENTES: Agente[] = [
   { id: "finanzas", nombre: "Finanzas", frase: "Lleva la caja y saca las cuentas contigo.", color: "#12B76A", carpetas: ["finanzas"] },
   { id: "operaciones", nombre: "Operaciones", frase: "Responde a los clientes y pone en marcha a los nuevos.", color: "#2E90FA", carpetas: ["operaciones"] },
   { id: "producto", nombre: "Producto", frase: "Decide qué vale la pena construir.", color: "#EE46BC", carpetas: ["producto"] },
-  { id: "editor", nombre: "Editor", frase: "Cambia esta app cuando se lo pides tú.", color: "#EAAA08", carpetas: [] },
 ];
 
 /** Lo que cada uno le pasa a otro. Está escrito igual en CLAUDE.md, que es lo que leen los agentes. */
@@ -31,8 +30,6 @@ export const ACUERDOS: { de: Persona; a: Persona; que: string }[] = [
   { de: "ventas", a: "direccion", que: "Correos por aprobar" },
   { de: "growth", a: "direccion", que: "Publicaciones por aprobar" },
   { de: "video", a: "direccion", que: "Videos por aprobar" },
-  { de: "direccion", a: "editor", que: "Qué cambiar de esta app" },
-  { de: "editor", a: "direccion", que: "El cambio ya probado" },
 ];
 
 export const COMANDOS: Comando[] = [

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 
@@ -6,14 +6,11 @@ import path from "node:path";
 export const PYTHON = process.env.ORG_PYTHON ?? (process.platform === "win32" ? "python" : "python3");
 export const ORG = path.resolve(/*turbopackIgnore: true*/ process.cwd(), "..");
 export const DATOS = path.join(ORG, "app", ".datos");
+/** Qué versión de la app está preparada. */
+export function version(): string { try { return readFileSync(path.join(ORG, "app", ".next", "BUILD_ID"), "utf8"); } catch { return ""; } }
 /** Donde Claude guarda el registro de cada sesión abierta en esta carpeta. */
 const registrosDe = (carpeta: string) => path.join(homedir(), ".claude", "projects", carpeta.replace(/[^a-zA-Z0-9]/g, "-"));
 export const REGISTROS = registrosDe(ORG);
-
-/** Donde trabaja el Editor: una copia de la app, nunca la que se está usando. */
-export const TALLER = path.join(DATOS, "editor");
-export const TALLER_COPIA = path.join(TALLER, "copia");
-export const REGISTROS_TALLER = registrosDe(TALLER_COPIA);
 
 /** Claude borra sus registros a los 30 días: aquí queda una copia de todos. */
 export const COPIA = path.join(DATOS, "registros");

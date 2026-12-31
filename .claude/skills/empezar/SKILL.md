@@ -16,4 +16,4 @@ Déjalo escrito donde lo va a leer todo el equipo. No lances agentes, no busques
 
 Comprueba con `python scripts/org.py estado` que no marque errores.
 
-Responde en menos de 80 palabras, sin nombres de archivos: qué entendiste, en dos frases que pueda corregir; hasta tres preguntas, las que más frenan al equipo; y por dónde empezaría, con un comando entre comillas invertidas (`/prospectar 5`, `/plan` con su meta o `/calendario`).
+Responde en menos de 80 palabras, sin nombres de archivos: qué entendiste, en dos frases que pueda corregir; hasta tres preguntas, las que más frenan al equipo; y por dónde empezaría, con un comando entre comillas invertidas (`/prospectar 5`, `/plan` con su meta o `/calendario`). Si vende un programa o una web y no existe `empresa/proyectos.json`, dile que enlace su carpeta en Equipo, Proyecto, para que el equipo sepa cómo se usa.

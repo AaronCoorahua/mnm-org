@@ -12,7 +12,6 @@ import { Barra, Cargando, FilasCargando } from "@/components/comun/esqueleto";
 import { Panel } from "@/components/comun/panel";
 import { FichaTarea } from "@/components/plan/ficha";
 import { empezar } from "@/components/plan/plan";
-import { CambioEditor } from "@/components/trabajo/cambio";
 import { Historias, PanelAgente } from "@/components/trabajo/historias";
 import { avisarQueEmpezo, usePedir } from "@/components/trabajo/pedir";
 import { Ahora } from "@/components/trabajo/publicacion";
@@ -20,9 +19,8 @@ import { Redactor } from "@/components/trabajo/redactor";
 import { Ritmo, RitmoCargando } from "@/components/plan/ritmo";
 import { SheetTitle } from "@/components/ui/sheet";
 import { AGENTES, persona, separar } from "@/lib/agentes";
-import { escribirTarea, useAutomatico, useEditor, useOrg, useTrabajos } from "@/lib/api";
+import { escribirTarea, useAutomatico, useOrg, useTrabajos } from "@/lib/api";
 import { nombreDe, salePieza } from "@/lib/contenido";
-import { pendiente } from "@/lib/editor";
 import { dia, diaCorto, fechaLarga, pedidoHumano, quienSigue } from "@/lib/frases";
 import { miDia, type PorRevisar } from "@/lib/hoy";
 import type { AgenteId, Borrador as Tipo, Org, Persona, Tarea, Trabajo } from "@/lib/tipos";
@@ -121,15 +119,11 @@ function Dia({ o, trabajos }: { o: Org; trabajos: Trabajo[] }) {
   const router = useRouter();
   const p = useSearchParams();
   const consejo = useRutina("hoy");
-  const cambio = useEditor().data?.cambio;
 
   const d = miDia(o, trabajos);
-  // Mientras el cambio del Editor no esté puesto, lo que hay que decidir está en su tarjeta.
-  const enTarjeta = pendiente(cambio) ? cambio.trabajo : undefined;
-  if (enTarjeta) d.revisar = d.revisar.filter((r) => r.trabajo?.id !== enTarjeta);
   const salir = () => router.replace("/", { scroll: false });
   const agentes = d.listas.map((t) => t.para as AgenteId);
-  const alDia = !enTarjeta && ![d.aprobar, d.revisar, d.ahora, d.listas, d.fallidas, d.marcha].some((l) => l.length);
+  const alDia = ![d.revisar, d.ahora, d.listas, d.fallidas, d.marcha].some((l) => l.length);
 
   // Lo que está abierto en el panel lateral.
   const archivo = p.get("b"), enviado = o.enviados.find((b) => b.archivo === archivo), borrador = o.bandeja.find((b) => b.archivo === archivo) ?? enviado;
@@ -150,13 +144,10 @@ function Dia({ o, trabajos }: { o: Org; trabajos: Trabajo[] }) {
         {consejo && <Contestacion trabajo={consejo} />}
         {alDia && o.presentada && <p className="text-lg text-muted-foreground">Estás al día. Nada te espera hoy.</p>}
 
-        <CambioEditor />
-
-        {(d.revisar.length > 0 || d.aprobar.length > 0 || o.enviados.length > 0) && (
-          <Seccion titulo="Por revisar" cuenta={d.revisar.length + d.aprobar.length} boton={o.enviados.length > 0 && <Link href="/?ver=enviados" replace scroll={false} className="toque relative text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:underline">Ver lo enviado</Link>}>
-            {!d.revisar.length && !d.aprobar.length && <p className="py-2 text-muted-foreground">Nada por ahora.</p>}
+        {(d.revisar.length > 0 || o.enviados.length > 0) && (
+          <Seccion titulo="Por revisar" cuenta={d.revisar.length} boton={o.enviados.length > 0 && <Link href="/?ver=enviados" replace scroll={false} className="toque relative text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:underline">Ver lo enviado</Link>}>
+            {!d.revisar.length && <p className="py-2 text-muted-foreground">Nada por ahora.</p>}
             <AnimatePresence initial={false} mode="popLayout">
-              {d.aprobar.map((t) => <Fila key={`aprobar-${t.id}`} cara="editor" titulo={t.tarea} abajo={`${persona(t.pide).nombre} pide cambiar esta app. Léelo antes`} a={`tarea=${t.id}`} />)}
               {d.revisar.map((r) => (r.borrador
                 ? <Fila key={clave(r)} cara={deQuien(r.borrador)} titulo={nombreDe(r.borrador, o.contenido) || r.tarea?.tarea || "Sin título"} abajo={<>{Boolean(r.borrador.avisos?.length) && <span className="font-medium text-aviso">Le falta algo. </span>}{que(r.borrador)}{!r.borrador.avisos?.length && salePieza(r.borrador, o.contenido, o.hoy) && `. ${salePieza(r.borrador, o.contenido, o.hoy)}`}</>} a={clave(r)} />
                 : <Fila key={clave(r)} cara={r.tarea?.para ?? r.trabajo!.agente} titulo={r.tarea?.tarea ?? pedidoHumano(r.trabajo!.pedido)} abajo={r.trabajo?.estado === "fallo" ? <span className="text-brand-text">No pudo terminar</span> : r.trabajo?.respuesta?.split("\n").filter((l) => !/^\s*(#|\*\*[^*]+\*\*:?\s*$|$)/.test(l))[0]?.replace(/[*#`>|]|^\s*[-\d.]+ /g, "").trim() || "Terminó. Mira qué contestó"} a={clave(r)} />))}

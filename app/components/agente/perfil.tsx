@@ -15,17 +15,27 @@ import { pedir, refrescar, useAgente, useTrabajos } from "@/lib/api";
 import { useDireccion } from "@/lib/direccion";
 import { dia, nombreArchivo } from "@/lib/frases";
 import type { AgenteDetalle, AgenteId } from "@/lib/tipos";
+import { cn } from "@/lib/utils";
 import { Modelo } from "./modelo";
 
-function Instrucciones({ id, texto }: { id: AgenteId; texto: string }) {
+/** Las que trae se actualizan con la app y no se tocan; las tuyas se suman. */
+function Instrucciones({ id, base, propias }: { id: AgenteId; base: string; propias: string }) {
   const [editando, setEditando] = useState(false);
-  const [nuevo, setNuevo] = useState(texto);
-  const guardar = () => pedir(`/api/agentes/${id}`, "PUT", { instrucciones: nuevo }).then(() => refrescar("/api/agentes")).then(() => { setEditando(false); }, (e: Error) => toast.error(e.message));
-  if (!editando) return <div className="py-6"><Texto>{texto}</Texto><Button size="lg" variant="outline" className="mt-6 rounded-full px-5" onClick={() => { setNuevo(texto); setEditando(true); }}>Cambiar instrucciones</Button></div>;
+  const [nuevo, setNuevo] = useState(propias);
+  const guardar = () => pedir(`/api/agentes/${id}`, "PUT", { propias: nuevo }).then(() => refrescar("/api/agentes")).then(() => { setEditando(false); }, (e: Error) => toast.error(e.message));
+  if (!editando) return (
+    <div className="space-y-10 py-6">
+      <section>
+        {propias && <><h2 className="mb-3 text-lg font-semibold tracking-tight">Las que agregaste</h2><Texto>{propias}</Texto></>}
+        <Button size="lg" variant="outline" className={cn("rounded-full px-5", propias && "mt-5")} onClick={() => { setNuevo(propias); setEditando(true); }}>{propias ? "Cambiar las tuyas" : "Agregar instrucciones"}</Button>
+      </section>
+      <section><h2 className="mb-3 text-lg font-semibold tracking-tight">Las que trae</h2><Texto>{base}</Texto></section>
+    </div>
+  );
   return (
     <div className="space-y-4 py-6">
-      <textarea autoFocus value={nuevo} onChange={(e) => setNuevo(e.target.value)} aria-label="Instrucciones" className="field-sizing-content min-h-96 w-full resize-none rounded-2xl border bg-transparent p-4 outline-none focus:border-foreground/30" />
-      <div className="sticky bottom-14 flex gap-2 bg-background py-3 md:bottom-0"><Button size="lg" disabled={nuevo === texto} className="rounded-full px-5" onClick={() => void guardar()}>Guardar</Button><Button size="lg" variant="ghost" className="rounded-full" onClick={() => setEditando(false)}>Cancelar</Button></div>
+      <textarea autoFocus value={nuevo} onChange={(e) => setNuevo(e.target.value)} aria-label="Tus instrucciones" placeholder="Por ejemplo: a los clientes grandes les escribo yo." className="field-sizing-content min-h-48 w-full resize-none rounded-2xl border bg-transparent p-4 outline-none focus:border-foreground/30" />
+      <div className="sticky bottom-14 flex gap-2 bg-background py-3 md:bottom-0"><Button size="lg" disabled={nuevo.trim() === propias} className="rounded-full px-5" onClick={() => void guardar()}>Guardar</Button><Button size="lg" variant="ghost" className="rounded-full" onClick={() => setEditando(false)}>Cancelar</Button></div>
     </div>
   );
 }
@@ -67,7 +77,7 @@ export function Perfil({ id }: { id: AgenteId }) {
       <Pestanas id="perfil" valor={ver} alCambiar={(v) => poner({ ver: v === "trabajo" ? undefined : v })} opciones={[{ id: "trabajo", texto: "Lo que ha hecho" }, { id: "instrucciones", texto: "Instrucciones" }, { id: "archivos", texto: "Archivos" }]} className="mt-8 border-b" />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={ver} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}>
-          {ver === "trabajo" ? <Muro de={id} /> : !data ? (error ? <p role="alert" className="py-14 text-center text-muted-foreground">{error.message}</p> : <TextoCargando className="py-8" />) : ver === "instrucciones" ? <Instrucciones id={id} texto={data.instrucciones} /> : <Archivos archivos={data.archivos} />}
+          {ver === "trabajo" ? <Muro de={id} /> : !data ? (error ? <p role="alert" className="py-14 text-center text-muted-foreground">{error.message}</p> : <TextoCargando className="py-8" />) : ver === "instrucciones" ? <Instrucciones id={id} base={data.base} propias={data.propias} /> : <Archivos archivos={data.archivos} />}
         </motion.div>
       </AnimatePresence>
     </div>

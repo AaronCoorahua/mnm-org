@@ -1,13 +1,12 @@
 import "server-only";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { AGENTES, agente } from "../agentes";
+import { agente } from "../agentes";
 import { LISTAS } from "../listas";
-import { MODELOS } from "../modelos";
-import type { Actividad, Cliente, AgenteDetalle, AgenteId, ArchivoInfo, Org, Pieza, Tarea } from "../tipos";
+import type { Actividad, Cliente, AgenteDetalle, ArchivoInfo, Org, Pieza, Tarea } from "../tipos";
 import { CARPETAS, ORG, archivoVisible } from "./rutas";
 import { Aviso, guardarHistorial, py } from "./py";
-import { guardarModeloManu, modeloManu } from "./modelo";
+import { guardarModelo as ponerModelo, guardarPropias, instrucciones, modelos } from "./ajustes";
 
 const enlaceFicha = (empresa: string) => {
   const limpio = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -51,9 +50,6 @@ export function guardarBorrador(archivo: string, cuerpo: string, asunto?: string
   guardarHistorial(`Editaste ${archivo}`);
 }
 
-const modelos = () => Object.fromEntries(AGENTES.map((a) => [a.id, a.id === "manu" ? modeloManu() : /^model: *(\S+)/m.exec(readFileSync(rutaAgente(a.id), "utf8"))?.[1] ?? modeloManu()])) as Record<AgenteId, string>;
-const rutaAgente = (id: string) => (id === "manu" ? path.join(ORG, "CLAUDE.md") : path.join(ORG, ".claude", "agents", `${id}.md`));
-
 /** Lo que se puede abrir de una carpeta y las de adentro. */
 function enCarpeta(dir: string): ArchivoInfo[] {
   if (!existsSync(path.join(ORG, dir))) return [];
@@ -66,26 +62,15 @@ function enCarpeta(dir: string): ArchivoInfo[] {
 export function detalleAgente(id: string): AgenteDetalle {
   const listas = Object.entries(LISTAS).filter(([, l]) => l.de === id).map(([ruta]) => ({ ruta, fecha: 0 }));
   const archivos = agente(id).carpetas.flatMap(enCarpeta);
-  const t = readFileSync(rutaAgente(id), "utf8");
-  return { instrucciones: t.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "").trim(), archivos: [...listas, ...archivos.sort((a, b) => b.fecha - a.fecha)] };
+  return { ...instrucciones(id), archivos: [...listas, ...archivos.sort((a, b) => b.fecha - a.fecha)] };
 }
 
-/** El modelo de cada agente está en la cabecera de su ficha, que es lo que lee Claude. Coordinación no tiene ficha: el suyo va aparte. */
 export function guardarModelo(id: string, modelo: string) {
-  if (!MODELOS.some((m) => m.id === modelo)) throw new Aviso("No conozco ese modelo.");
-  if (id === "manu") guardarModeloManu(modelo);
-  else {
-    const t = readFileSync(rutaAgente(id), "utf8");
-    if (!/^model: *\S+/m.test(t)) throw new Aviso("La ficha de ese agente no dice qué modelo usa.");
-    writeFileSync(rutaAgente(id), t.replace(/^model: *\S+/m, `model: ${modelo}`));
-  }
+  ponerModelo(id, modelo);
   guardarHistorial(`Modelo de ${id}: ${modelo}`);
 }
 
 export function guardarInstrucciones(id: string, texto: string) {
-  if (texto.trim().length < 40) throw new Aviso("Son muy pocas instrucciones. Cuéntale al menos qué hace y qué no.");
-  const ruta = rutaAgente(id);
-  const cabecera = /^---\r?\n[\s\S]*?\r?\n---\r?\n/.exec(readFileSync(ruta, "utf8"))?.[0] ?? "";
-  writeFileSync(ruta, `${cabecera}${texto.trim()}\n`);
+  guardarPropias(id, texto);
   guardarHistorial(`Instrucciones de ${id}`);
 }

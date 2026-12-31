@@ -4,6 +4,21 @@ Aquí se anota lo que cambia en cada versión. El formato es el de [Keep a Chang
 
 ## [Sin publicar]
 
+### Agregado
+- Equipo, Proyecto: enlaza la carpeta de lo que vendes y los agentes la leen para saber qué hace y cómo se usa. No pueden cambiarla.
+- Instrucciones propias para cada agente, que se suman a las que trae.
+
+### Cambiado
+- El modelo y las instrucciones de cada agente se guardan en `empresa/` y ya no en los archivos del programa: `git pull` no choca con ellos. Si en la 0.1.0 le cambiaste el modelo a Coordinación, elígelo otra vez.
+
+### Quitado
+- El Editor, el agente que cambiaba la app. Así tu copia queda igual al repositorio y `git pull` trae lo nuevo sin conflictos. Si tenía tareas, pasan a ser tuyas.
+- El control que exigía, en un correo en frío, una frase para pedir que no le escriban más.
+
+### Corregido
+- `comprobar.mjs --todo` ya no puede empezar rutinas ni tareas si la carpeta tiene una empresa con el trabajo automático encendido.
+- Si mueves o renombras la carpeta, las conversaciones anteriores siguen mostrando bien sus archivos.
+
 ## [0.1.0] - 2026-12-30
 
 Primera versión.

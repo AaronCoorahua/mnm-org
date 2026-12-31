@@ -1,8 +1,7 @@
 import useSWR, { mutate } from "swr";
-import type { Editor } from "./editor";
 import type { Automatico } from "./rutinas";
 import type { Uso } from "./uso";
-import type { Actividad, Cliente, AgenteDetalle, Org, Pase, Pieza, Tarea, Trabajo, TrabajoDetalle } from "./tipos";
+import type { Actividad, Cliente, AgenteDetalle, Org, Pase, Pieza, Proyectos, Tarea, Trabajo, TrabajoDetalle } from "./tipos";
 
 /** La app no contesta: está cerrada o se está reiniciando. */
 export class Apagada extends Error { constructor() { super("La app está apagada. Ábrela otra vez con abrir.cmd o abrir.sh."); } }
@@ -51,24 +50,26 @@ export const useUso = () => useSWR<{ uso: Uso | null }>("/api/uso", leer);
 
 export const useAutomatico = () => useSWR<Automatico>("/api/rutinas", leer, { refreshInterval: 15_000 });
 
+export const useProyectos = () => useSWR<Proyectos>("/api/proyectos", leer);
+export async function cambiarProyectos(accion: "enlazar" | "quitar", ruta: string) {
+  await pedir("/api/proyectos", "POST", { accion, ruta });
+  await refrescar("/api/proyectos");
+}
+
 /** Pone o quita la empresa inventada. */
 export async function cambiarEjemplo(poner: boolean) {
   await pedir("/api/org", "POST", { ejemplo: poner });
   await refrescar("/api/org");
 }
 
-/** El cambio que el Editor tiene entre manos y la versión de la app que está encendida. */
-export const useEditor = () => useSWR<Editor>("/api/editor", leer, { refreshInterval: (d) => (!d?.cambio || d.cambio.fase === "aplicado" ? 20_000 : 2500) });
-export async function decidirCambio(accion: "aplicar" | "descartar" | "deshacer") {
-  await pedir("/api/editor", "POST", { accion });
-  await refrescar("/api/editor");
-}
+/** La versión de la app que está encendida. Cambia cuando se vuelve a preparar. */
+export const useVersion = () => useSWR<{ version: string }>("/api/version", leer, { refreshInterval: 20_000 }).data?.version;
 
 export const refrescar = (...claves: string[]) => Promise.all(claves.map((c) => mutate((k) => typeof k === "string" && k.startsWith(c))));
 
 export async function lanzar(p: { texto: string; agente?: string; seguir?: string }) {
   const { id } = await pedir<{ id: string }>("/api/trabajos", "POST", p);
-  await refrescar("/api/trabajos", "/api/editor", ...(p.seguir ? ["/api/org"] : []));
+  await refrescar("/api/trabajos", ...(p.seguir ? ["/api/org"] : []));
   return id;
 }
 export async function cambiarTrabajo(id: string, accion: "detener" | "ocultar" | "mostrar" | "visto") {

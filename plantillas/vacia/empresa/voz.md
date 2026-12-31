@@ -12,7 +12,6 @@ Como le hablarías a alguien del oficio con quien quieres trabajar: cercano, ama
 - De 40 a 90 palabras en un primer correo.
 - Asunto de tres a ocho palabras, como se lo pondría un conocido. Nada de “Re:” si no es una respuesta ni urgencias falsas.
 - No le cuentes su propia empresa. Si algo suyo es la razón de escribirle, dilo en media frase.
-- En un primer correo a quien no te conoce, una frase para que pueda decir que no: “Si prefieres que no te escriba, me avisas”.
 
 ## Publicaciones
 - Primero, tener un hecho: algo que cambió, un caso que alguien contó, una prueba que hicimos, una pregunta que de verdad tenemos. Si no hay ninguno, no se publica.

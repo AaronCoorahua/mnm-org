@@ -12,7 +12,7 @@ En Windows, doble clic en **`abrir.cmd`**. En macOS y Linux, `./abrir.sh`. Se ab
   4. **¿Qué pasó hoy?** Cuéntalo con tus palabras y Coordinación actualiza los clientes, el plan y la caja.
 - **Plan:** todo lo que viene, como tablero o como calendario. Arrastra una tarea a “En marcha” y su agente empieza con lo que dejaron listo los anteriores.
 - **Clientes:** cada uno con su etapa, próximo paso, fecha, último contacto y prioridad, en tabla o en tablero. Al abrirlo cambias cualquier dato y ves su historial: lo que envías y lo que hacen los agentes se anota solo; lo que hablas por fuera lo anotas tú. “Descuidados” son los que no tienen próximo paso, se les pasó la fecha o llevan más de 14 días en silencio.
-- **Equipo:** qué se pasan entre ellos, qué hacen solos (Automático) y el historial completo. En el perfil de cada uno están sus archivos, sus listas (caja, pedidos, experimentos) y sus instrucciones, que puedes cambiar.
+- **Equipo:** qué se pasan entre ellos, qué hacen solos (Automático), dónde está lo que vendes (Proyecto) y el historial completo. En el perfil de cada uno están sus archivos, sus listas (caja, pedidos, experimentos) y sus instrucciones. A las que trae le sumas las tuyas, y si chocan ganan las tuyas.
 
 Dentro de un trabajo, “Trabajó 2 min” abre sus pasos y pensamientos (Claude los resume en inglés). Lo que lances desde VS Code también aparece aquí. Si cambias el código de la app desde VS Code, cierra su ventana y vuelve a abrirla: se prepara sola.
 
@@ -26,14 +26,29 @@ Se enciende en Equipo, Automático. Con la app abierta pasan tres cosas:
 
 Topes: dos a la vez, 12 al día y 25 minutos cada uno. Nada se envía ni se publica solo. Con la computadora apagada no corre nada; “Abrir al prender la computadora” ayuda con eso (solo en Windows).
 
-## Cambiar la app: el Editor
-Pídele al Editor lo que quieras distinto en MNM Org: un aviso, un texto, un color, una regla, una columna. Trabaja en una copia, así que mientras tanto la app sigue igual.
-1. Cuando termina, la app prueba el cambio sola: tipos, pruebas, y que abra de verdad.
-2. Si es algo que solo se ve, se pone cuando nadie esté trabajando. Si toca datos, reglas o cómo trabaja la app por dentro, te lo muestra antes y espera tu “Poner el cambio”.
-3. La app se apaga y vuelve en un minuto. Si la versión nueva no abre, regresa sola a la anterior.
-4. Si no te gusta, “Deshacer” en esa conversación.
+## Enlazar tu proyecto
+Si vendes un programa o una web, enlaza su carpeta en **Equipo, Proyecto**. Los agentes la leen cuando les hace falta: Operaciones contesta cómo se usa algo, Producto mira si una idea ya está hecha, Growth y Video comprueban que exista lo que van a contar.
 
-Hace un cambio a la vez y no ve la pantalla: míralo tú. Otro agente le puede dejar un pedido, pero no empieza hasta que lo apruebes en Hoy. No puede tocar permisos, los paquetes instalados, lo que lo controla ni los datos de tu empresa. Pantallas nuevas y cambios grandes van en Visual Studio.
+Lo más cómodo es tener las dos carpetas una al lado de la otra:
+
+```
+Proyectos/
+  mi-app/      tu proyecto, con su repositorio
+  mnm-org/     tu empresa
+```
+
+Así aparece sola en la lista, o escribes `../mi-app`. También sirve una ruta completa. Si tu proyecto está solo en GitHub, clónalo ahí: los agentes leen lo que está en tu equipo, así que acuérdate de hacerle `git pull`.
+
+Es mejor que poner una carpeta dentro de la otra, porque cada una se actualiza con su propio `git pull`. Si aun así clonas MNM Org dentro de tu proyecto, agrégala al `.gitignore` de tu proyecto y enlaza `..`.
+
+Los agentes no pueden cambiar tu proyecto ni leer sus archivos de claves más comunes, como `.env`. Puedes enlazar varias carpetas. Quedan en `empresa/proyectos.json`.
+
+Mientras mejor explique su `README` y su `docs/` cómo se usa, mejor contestan y menos gastan.
+
+## Actualizar y cambiar la app
+Para tener lo último, `git pull`, y vuelve a abrirla: se prepara sola y tus datos no se tocan. El modelo y las instrucciones que elijas para cada agente quedan en `empresa/`, así que no chocan con lo nuevo. Mientras menos cambies `app/`, `scripts/` y `.claude/`, más fácil es actualizar.
+
+Si quieres cambiar el programa, se hace con Claude Code: [CONTRIBUTING.md](../CONTRIBUTING.md) dice cómo. Lo que le sirva a cualquiera, mándalo como pull request y así te llega con la próxima versión.
 
 ## Dónde se guarda todo
 - **`datos.db`** (SQLite): tareas, clientes, caja, pagos, experimentos, pedidos, consultas y competidores. Se lee con `python scripts/org.py lista clientes`. Para abrirlo en Excel: `python scripts/org.py exportar`.
@@ -71,7 +86,7 @@ No hace falta, pero sirve: los mismos agentes trabajan en Claude Code. Abre **es
 | `/soporte` y el mensaje del cliente | La respuesta, comprobada en lo que ya está escrito |
 | `/producto` y la idea | Una ficha con el encargo listo para quien lo vaya a hacer |
 
-La mayoría corre en segundo plano: puedes lanzar varios seguidos. El modelo de cada uno se elige en la app y queda en su ficha, en `.claude/agents/` (el de Coordinación, en `empresa/coordinacion.json`).
+La mayoría corre en segundo plano: puedes lanzar varios seguidos. El modelo de cada uno se elige en la app y vale para lo que lances desde ahí; en VS Code trabajan con el que traen.
 
 ## Lo que haces tú
 1. Leer `bandeja/`, enviar lo que te guste y marcarlo en la app o decirlo en el chat (“envié el correo a Hotel Mirlo”). El cliente queda al día y el archivo pasa a `bandeja/enviado/`.
@@ -83,4 +98,4 @@ La mayoría corre en segundo plano: puedes lanzar varios seguidos. El modelo de 
 - Pon tu firma: la app te la pide en el primer correo en frío (queda en `empresa/remitente.json`). Lleva tu nombre enlazado a LinkedIn y tu teléfono.
 - Lee `empresa/contacto.md` y averigua qué pide la ley de tu país para escribirle a quien no te conoce.
 - Si tienes textos tuyos de antes de la IA, ponlos en `empresa/ejemplos/`: se nota mucho en cómo escriben.
-- Lo que explica cómo funciona lo que vendes va en `operaciones/`, en archivos de texto. Con eso contestan a tus clientes.
+- Lo que explica cómo funciona lo que vendes va en `operaciones/`, en archivos de texto, o en el proyecto que enlaces. Con eso contestan a tus clientes.

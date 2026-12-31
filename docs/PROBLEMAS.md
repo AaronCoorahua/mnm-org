@@ -15,15 +15,6 @@ Abre `claude` una vez dentro de esta carpeta y acepta que confías en ella.
 ### “Falta Python”, pero está instalado
 En Windows, vuelve a correr su instalador y marca “Add to PATH”. Si tienes varios, dile cuál: `ORG_PYTHON=/ruta/a/python3`.
 
-### El Editor puso un cambio y la app no quedó bien
-Toca “Deshacer” en esa conversación. Si la app no abre, vuelve al código de la versión que bajaste:
-
-```sh
-git stash        # guarda aparte lo que cambió; se recupera con “git stash pop”
-```
-
-Lo de tu empresa no se toca: no está en ese historial.
-
 ### Perdí o dañé algo de la empresa
 Cada trabajo y cada cambio tuyo dejaron una versión:
 
@@ -34,8 +25,11 @@ git --git-dir=.historial --work-tree=. checkout VERSION -- ventas  # trae esa ca
 
 La base está en `copia/datos.sql`: trae ese archivo y corre `python scripts/org.py reponer`. La que tenías queda al lado, con la fecha.
 
+### Un agente no encuentra mi proyecto
+Mira Equipo, Proyecto: si la carpeta cambió de lugar, ahí lo dice. Quítala y enlázala otra vez.
+
 ### Actualicé con `git pull` y dice que hay conflictos
-Cambiar un modelo, unas instrucciones o usar el Editor modifica archivos del programa. Guárdalos, actualiza y tráelos de vuelta:
+Cambiaste archivos del programa (`app/`, `scripts/`, `.claude/` o `CLAUDE.md`). Guárdalos, actualiza y tráelos de vuelta:
 
 ```sh
 git stash && git pull && git stash pop

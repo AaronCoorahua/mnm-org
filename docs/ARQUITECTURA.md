@@ -29,7 +29,7 @@ flowchart LR
 | `scripts/datos.py` | Las tablas y qué acepta cada una (SQLite) |
 | `scripts/copia.py` | El historial de la empresa, un git aparte |
 | `scripts/video.mjs` | De HTML a imágenes y MP4 |
-| `.claude/agents/` | Quién es cada agente, con qué modelo y qué herramientas |
+| `.claude/agents/` | Quién es cada agente, con qué modelo y qué herramientas viene. Lo que tu empresa le cambia va en `empresa/modelos.json` y `empresa/agentes/`, y la app lo junta al lanzarlo |
 | `.claude/skills/` | Los comandos (`/correo`, `/plan`...) y la técnica que consultan |
 | `CLAUDE.md` | Las reglas que leen todos |
 | `plantillas/` | Con qué empieza una empresa nueva, y la de ejemplo |
@@ -37,7 +37,7 @@ flowchart LR
 
 ## Qué pasa cuando pides algo
 
-1. La app guarda una versión de tu empresa y lanza `claude -p` con el agente que toca, sin las conexiones de tu cuenta y con permiso solo sobre las carpetas de la empresa.
+1. La app guarda una versión de tu empresa y lanza `claude -p` con el agente que toca, sin las conexiones de tu cuenta y con permiso solo sobre las carpetas de la empresa. Los proyectos de `empresa/proyectos.json` los puede leer, sin cambiarlos.
 2. Va leyendo lo que Claude escribe en su registro, y eso es lo que ves en vivo.
 3. El agente deja un archivo o cambia datos con el script. Si es un borrador, pasa `revisar` antes de que lo veas.
 4. Al terminar, la app guarda otra versión, mide cuánto usó de tu plan y adelanta las tareas que dependían de esa.
@@ -47,10 +47,6 @@ Usa tu sesión de Claude Code. Si hay una clave de la API en tu equipo, la quita
 ## El trabajo automático
 
 Un reloj dentro de la app (`lib/servidor/reloj.ts`) revisa qué rutina o tarea ya toca. Está apagado al instalar. Topes: dos trabajos a la vez, 12 al día y 25 minutos cada uno.
-
-## El Editor
-
-Trabaja en una copia, en `app/.datos/editor`. Al terminar se corre `comprobar.mjs`. Si solo cambia lo que se ve, `cambio.mjs` lo pone cuando nadie está trabajando. Si toca datos o reglas, espera tu visto bueno. Si la versión nueva no abre, vuelve la anterior.
 
 ## Ajustes
 

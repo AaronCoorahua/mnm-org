@@ -1,4 +1,4 @@
-/** Al encender: crea los archivos de la empresa que falten y, si no es para programar, empieza a contar el reloj de las rutinas. */
+/** On start: creates the company files that are missing and, unless it is for development, starts the routines' clock. */
 export async function register() {
-  if (process.env.NEXT_RUNTIME === "nodejs") await (await import("./lib/servidor/encender")).encender();
+  if (process.env.NEXT_RUNTIME === "nodejs") await (await import("./lib/server/boot")).boot();
 }

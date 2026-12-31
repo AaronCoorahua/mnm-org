@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
+import { tr } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 import { Button } from "@/components/ui/button"
@@ -46,7 +47,7 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
-  // El foco entra al panel, no a su primer botón: se abre para leer.
+  // Focus goes to the panel, not to its first button: it opens to be read.
   const panel = React.useRef<HTMLDivElement>(null)
   return (
     <SheetPortal>
@@ -77,7 +78,7 @@ function SheetContent({
           >
             <XIcon
             />
-            <span className="sr-only">Cerrar</span>
+            <span className="sr-only">{tr("common.close")}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

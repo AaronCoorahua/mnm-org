@@ -1,55 +1,55 @@
-import type { EstadoTarea, Pase, Persona, Tarea, Trabajo } from "./tipos";
+import { tr } from "./i18n.ts";
+import type { TaskStatus, Handover, Person, Task, Job } from "./types";
 
-export const COLUMNAS: { id: EstadoTarea; texto: string }[] = [
-  { id: "por_hacer", texto: "Por hacer" }, { id: "en_marcha", texto: "En marcha" }, { id: "por_revisar", texto: "Para que lo revises" }, { id: "hecho", texto: "Hecho" },
-];
+export const COLUMNS: { id: TaskStatus; readonly text: string }[] = (["todo", "doing", "review", "done"] as const).map((id) => ({ id, get text() { return tr(`statuses.${id}`); } }));
 
-type Avance = Pick<Trabajo, "id" | "estado">;
-/** Dónde va una tarea. Si la tiene un agente, lo dice su trabajo y no hace falta moverla a mano. */
-export function columna(t: Tarea, trabajos: Avance[] = []): EstadoTarea {
-  if (t.estado !== "en_marcha" || !t.trabajo) return t.estado;
-  const e = trabajos.find((x) => x.id === t.trabajo)?.estado;
-  return e === "listo" ? "por_revisar" : e === "fallo" || e === "detenido" ? "por_hacer" : "en_marcha";
+type Progress = Pick<Job, "id" | "status">;
+/** Where a task goes. If an agent has it, its job says so and nobody has to move it by hand. */
+export function column(t: Task, jobs: Progress[] = []): TaskStatus {
+  if (t.status !== "doing" || !t.job) return t.status;
+  const e = jobs.find((x) => x.id === t.job)?.status;
+  return e === "done" ? "review" : e === "failed" || e === "stopped" ? "todo" : "doing";
 }
 
-export const anteriores = (t: Tarea, todas: Tarea[]) => t.despues_de.split(",").flatMap((id) => todas.find((x) => x.id === id) ?? []);
-/** Lo que falta terminar antes de poder empezarla. */
-export const leFalta = (t: Tarea, todas: Tarea[]) => anteriores(t, todas).filter((x) => x.estado !== "hecho");
-/** Lo que puede seguir cuando esa termina. */
-export const despierta = (id: string, todas: Tarea[], hoy: string) => {
-  const luego = todas.map((t) => (t.id === id ? { ...t, estado: "hecho" as const } : t));
-  return luego.filter((t) => t.estado === "por_hacer" && !t.trabajo && t.despues_de.split(",").includes(id) && (t.fija !== "si" || t.inicio <= hoy) && !leFalta(t, luego).length);
+export const previousTasks = (t: Task, all: Task[]) => t.depends_on.split(",").flatMap((id) => all.find((x) => x.id === id) ?? []);
+/** What has to finish before it can start. */
+export const lacks = (t: Task, all: Task[]) => previousTasks(t, all).filter((x) => x.status !== "done");
+/** What can go on when that one finishes. */
+export const wakes = (id: string, all: Task[], today: string) => {
+  const later = all.map((t) => (t.id === id ? { ...t, status: "done" as const } : t));
+  return later.filter((t) => t.status === "todo" && !t.job && t.depends_on.split(",").includes(id) && (t.fixed !== "yes" || t.start <= today) && !lacks(t, later).length);
 };
-/** Las de los agentes que ya tocan y no esperan a nadie. */
-export const listas = (todas: Tarea[], hoy: string, trabajos: Avance[] = []) => todas.filter((t) => t.para !== "direccion" && columna(t, trabajos) === "por_hacer" && !t.trabajo && t.inicio <= hoy && !leFalta(t, todas).length);
+/** The agents' tasks that are due and wait for nobody. */
+export const lists = (all: Task[], today: string, jobs: Progress[] = []) => all.filter((t) => t.assignee !== "owner" && column(t, jobs) === "todo" && !t.job && t.start <= today && !lacks(t, all).length);
 
-// ── días ──────────────────────────────────────────────────────────────
-// Las fechas son “2027-01-05”, sin hora: se cuentan en UTC para que ningún cambio de horario mueva un día.
-const DIA = 86_400_000;
-const n = (f: string) => Date.parse(`${f}T00:00:00Z`) / DIA;
-export const sumar = (f: string, dias: number) => new Date((n(f) + dias) * DIA).toISOString().slice(0, 10);
-export const entre = (a: string, b: string) => n(b) - n(a);
-/** 0 es lunes. */
-export const diaSemana = (f: string) => (new Date(n(f) * DIA).getUTCDay() + 6) % 7;
-/** De un lunes a un domingo, con lugar para todas las tareas y al menos cuatro semanas. */
-export function rango(ts: Tarea[], hoy: string) {
-  const desde = [hoy, ...ts.map((t) => t.inicio)].sort()[0], hasta = [sumar(hoy, 27), ...ts.map((t) => t.fin)].sort().at(-1)!;
-  const lunes = sumar(desde, -diaSemana(desde)), domingo = sumar(hasta, 6 - diaSemana(hasta));
-  return Array.from({ length: entre(lunes, domingo) + 1 }, (_, i) => sumar(lunes, i));
+// ── days ──────────────────────────────────────────────────────────────
+// Dates are “2027-01-05”, with no time: they are counted in UTC so no clock change moves a day.
+const DAY = 86_400_000;
+const n = (f: string) => Date.parse(`${f}T00:00:00Z`) / DAY;
+export const addDays = (f: string, days: number) => new Date((n(f) + days) * DAY).toISOString().slice(0, 10);
+export const between = (a: string, b: string) => n(b) - n(a);
+/** 0 is Monday. */
+export const weekdayOf = (f: string) => (new Date(n(f) * DAY).getUTCDay() + 6) % 7;
+/** From a Monday to a Sunday, with room for every task and at least four weeks. */
+export function range(ts: Task[], today: string) {
+  const since = [today, ...ts.map((t) => t.start)].sort()[0], until = [addDays(today, 27), ...ts.map((t) => t.due)].sort().at(-1)!;
+  const monday = addDays(since, -weekdayOf(since)), sunday = addDays(until, 6 - weekdayOf(until));
+  return Array.from({ length: between(monday, sunday) + 1 }, (_, i) => addDays(monday, i));
 }
 
-// ── quién le pasa qué a quién ─────────────────────────────────────────
-const CARPETA: Record<string, Persona> = { ventas: "ventas", growth: "growth", videos: "video", finanzas: "finanzas", operaciones: "operaciones", producto: "producto" };
-const BORRADOR: [RegExp, Persona][] = [[/-(correo|mensaje|propuesta)/, "ventas"], [/-publicacion/, "growth"], [/-soporte/, "operaciones"]];
-/** De quién es un archivo de la organización, o undefined si es de todos. */
-export function duenio(ruta: string): Persona | undefined {
-  const [c, ...resto] = ruta.split("/");
-  if (c === "bandeja") return BORRADOR.find(([r]) => r.test(ruta))?.[1];
-  if (c === "semanas") return CARPETA[resto.at(-1)?.replace(/\.md$/, "") ?? ""] ?? "manu";
-  return CARPETA[c];
+// ── who hands what to whom ───────────────────────────────────────────
+const FOLDER: Record<string, Person> = { sales: "sales", growth: "growth", videos: "video", finance: "finance", operations: "operations", product: "product" };
+/** By the type in its name. The Spanish ones are from before 0.3.0. */
+const DRAFT: [RegExp, Person][] = [[/-(email|message|proposal|correo|mensaje|propuesta)/, "sales"], [/-(post|publicacion)/, "growth"], [/-(support|soporte)/, "operations"]];
+/** Who owns a company file, or undefined if it is everyone's. */
+export function owner(filePath: string): Person | undefined {
+  const [c, ...rest] = filePath.split("/");
+  if (c === "drafts") return DRAFT.find(([r]) => r.test(filePath))?.[1];
+  if (c === "weeks") return FOLDER[rest.at(-1)?.replace(/\.md$/, "") ?? ""] ?? "coordinator";
+  return FOLDER[c];
 }
-/** Un mismo archivo pasado diez veces en un día es un solo pase: queda el último. */
-export function sinRepetir(ps: Pase[]): Pase[] {
-  const vistos = new Set<string>();
-  return [...ps].sort((a, b) => b.t - a.t).filter((p) => { const k = `${p.de}|${p.a}|${p.que}|${new Date(p.t).toDateString()}`; return !vistos.has(k) && vistos.add(k); });
+/** The same file handed over ten times in a day is one handover: the last one stays. */
+export function withoutRepeats(ps: Handover[]): Handover[] {
+  const seen = new Set<string>();
+  return [...ps].sort((a, b) => b.t - a.t).filter((p) => { const k = `${p.from}|${p.to}|${p.what}|${new Date(p.t).toDateString()}`; return !seen.has(k) && seen.add(k); });
 }

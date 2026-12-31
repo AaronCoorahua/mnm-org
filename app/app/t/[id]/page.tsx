@@ -1,5 +1,5 @@
-import { Conversacion } from "@/components/trabajo/conversacion";
+import { Conversation } from "@/components/job/conversation";
 
-export default async function Pagina({ params }: { params: Promise<{ id: string }> }) {
-  return <Conversacion id={(await params).id} />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  return <Conversation id={(await params).id} />;
 }

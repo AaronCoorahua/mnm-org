@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Plan, PlanCargando } from "@/components/plan/plan";
+import { Plan, PlanLoading } from "@/components/plan/plan";
+import { tr } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Plan" };
-export default function Pagina() {
-  return <Suspense fallback={<PlanCargando />}><Plan /></Suspense>;
+export const generateMetadata = (): Metadata => ({ title: tr("nav.plan") });
+export default function Page() {
+  return <Suspense fallback={<PlanLoading />}><Plan /></Suspense>;
 }

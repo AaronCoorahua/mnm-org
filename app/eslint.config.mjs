@@ -12,8 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Los trabajos y sus registros.
-    ".datos/**",
+    // Jobs and their logs.
+    ".data/**",
   ]),
 ]);
 

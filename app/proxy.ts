@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { permitida } from "@/lib/puerta";
+import { isAllowed } from "@/lib/gate";
+import { tr } from "@/lib/i18n";
 
-/** Esta app lanza agentes en tu equipo: solo le responde a sí misma, nunca a otra página abierta en el navegador. */
+/** This app launches agents on your computer: it only answers to itself, never to another page open in the browser. */
 export function proxy(req: NextRequest) {
   const h = (n: string) => req.headers.get(n);
-  return permitida(req.method, h("host"), h("origin"), h("sec-fetch-site")) ? NextResponse.next() : new NextResponse("No permitido", { status: 403 });
+  return isAllowed(req.method, h("host"), h("origin"), h("sec-fetch-site")) ? NextResponse.next() : new NextResponse(tr("errors.notAllowed"), { status: 403 });
 }

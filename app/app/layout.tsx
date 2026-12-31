@@ -1,21 +1,26 @@
 import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
-import { Proveedores } from "@/components/marco/proveedores";
-import { Riel } from "@/components/marco/riel";
+import { connection } from "next/server";
+import { Providers } from "@/components/shell/providers";
+import { Rail } from "@/components/shell/rail";
+import { loadLanguage } from "@/lib/server/language";
 import "./globals.css";
+import { tr } from "@/lib/i18n";
 
-const letra = Figtree({ variable: "--letra", subsets: ["latin"], display: "swap" });
+const font = Figtree({ variable: "--font-app", subsets: ["latin"], display: "swap" });
 
-export const metadata: Metadata = { title: { default: "MNM Org", template: "%s | MNM Org" }, description: "Tu empresa y tu equipo de agentes" };
+export const generateMetadata = async (): Promise<Metadata> => { await connection(); loadLanguage(); return { title: { default: "MNM Org", template: "%s | MNM Org" }, description: tr("app.tagline") }; };
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+/** Every page is made when it is asked for: the language is chosen in the app, not when it is built. */
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  await connection();
   return (
-    <html lang="es" suppressHydrationWarning className={`${letra.variable} font-sans`}>
+    <html lang={loadLanguage()} suppressHydrationWarning className={`${font.variable} font-sans`}>
       <body>
-        <Proveedores>
-          <Riel />
+        <Providers>
+          <Rail />
           <main className="min-h-dvh pb-24 md:pb-10 md:pl-[76px] xl:pl-[236px]">{children}</main>
-        </Proveedores>
+        </Providers>
       </body>
     </html>
   );

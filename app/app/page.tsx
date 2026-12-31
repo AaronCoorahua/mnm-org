@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Hoy, HoyCargando } from "@/components/hoy/hoy";
+import { Today, TodayLoading } from "@/components/today/today";
+import { tr } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Hoy" };
-export default function Pagina() {
-  return <Suspense fallback={<HoyCargando />}><Hoy /></Suspense>;
+export const generateMetadata = (): Metadata => ({ title: tr("nav.today") });
+export default function Page() {
+  return <Suspense fallback={<TodayLoading />}><Today /></Suspense>;
 }

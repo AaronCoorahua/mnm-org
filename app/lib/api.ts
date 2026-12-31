@@ -1,120 +1,124 @@
 import useSWR, { mutate } from "swr";
-import type { Automatico } from "./rutinas";
-import type { Uso } from "./uso";
-import type { Actividad, Cliente, AgenteDetalle, Leccion, MotorVista, Org, Pase, Pieza, Proyectos, Tarea, Trabajo, TrabajoDetalle } from "./tipos";
+import type { Automatic } from "./routines";
+import type { Usage } from "./usage";
+import type { Activity, Customer, AgentDetail, Lesson, EngineView, Org, Handover, Piece, Projects, Task, Job, JobDetail } from "./types";
+import { tr, type Locale } from "./i18n";
 
-/** La app no contesta: está cerrada o se está reiniciando. */
-export class Apagada extends Error { constructor() { super("La app está apagada. Ábrela otra vez con abrir.cmd o abrir.sh."); } }
-const llamar = (url: string, o?: RequestInit) => fetch(url, o).catch(() => { throw new Apagada(); });
+/** The app does not answer: it is closed or restarting. */
+export class AppOff extends Error { constructor() { super(tr("errors.appOff")); } }
+const callApi = (url: string, o?: RequestInit) => fetch(url, o).catch(() => { throw new AppOff(); });
 
-/** El contenido de un archivo de la organización. */
-export async function leerArchivo(url: string) {
-  const r = await llamar(url);
-  if (!r.ok) throw new Error("Ese archivo ya no está.");
+/** The contents of a company file. */
+export async function readFile(url: string) {
+  const r = await callApi(url);
+  if (!r.ok) throw new Error(tr("errors.fileGone"));
   return r.text();
 }
 
-/** Pide algo a la app y devuelve los datos; si falla, lanza el mensaje que puede leer la persona. */
-export async function pedir<T>(url: string, metodo = "GET", cuerpo?: unknown): Promise<T> {
-  const r = await llamar(url, { method: metodo, headers: cuerpo ? { "Content-Type": "application/json" } : undefined, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+/** Asks the app for something and returns the data; if it fails, throws the message the person can read. */
+export async function ask<T>(url: string, method = "GET", body?: unknown): Promise<T> {
+  const r = await callApi(url, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error ?? "Algo falló. Inténtalo otra vez.");
+  if (!r.ok) throw new Error(d.error ?? tr("errors.failed"));
   return d;
 }
 
-/** Pasa una grabación a texto, ya ordenado. */
-export async function transcribir(audio: Blob): Promise<string> {
-  const r = await llamar("/api/voz", { method: "POST", headers: { "Content-Type": audio.type }, body: audio });
+/** Turns a recording into text, already tidied up. */
+export async function transcribe(audio: Blob): Promise<string> {
+  const r = await callApi("/api/voice", { method: "POST", headers: { "Content-Type": audio.type }, body: audio });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error ?? "Algo falló. Inténtalo otra vez.");
-  return d.texto;
+  if (!r.ok) throw new Error(d.error ?? tr("errors.failed"));
+  return d.text;
 }
 
-const leer = <T,>(url: string) => pedir<T>(url);
-const ritmo = (vivo?: boolean) => (vivo ? 1500 : 6000);
+const readText = <T,>(url: string) => ask<T>(url);
+const pace = (liveRef?: boolean) => (liveRef ? 1500 : 6000);
 
-export const useTrabajos = () => useSWR<Trabajo[]>("/api/trabajos", leer, { refreshInterval: (d) => ritmo(d?.some((t) => t.estado === "marcha")) });
-export const useTrabajo = (id: string) => useSWR<TrabajoDetalle>(`/api/trabajos/${id}`, leer, { refreshInterval: (d) => ritmo(d?.estado === "marcha") });
-export const useOrg = () => useSWR<Org>("/api/org", leer, { refreshInterval: 20_000 });
-export const useAgente = (id: string) => useSWR<AgenteDetalle>(`/api/agentes/${id}`, leer);
+export const useJobs = () => useSWR<Job[]>("/api/jobs", readText, { refreshInterval: (d) => pace(d?.some((t) => t.status === "running")) });
+export const useJob = (id: string) => useSWR<JobDetail>(`/api/jobs/${id}`, readText, { refreshInterval: (d) => pace(d?.status === "running") });
+export const useOrg = () => useSWR<Org>("/api/org", readText, { refreshInterval: 20_000 });
+export const useAgent = (id: string) => useSWR<AgentDetail>(`/api/agents/${id}`, readText);
 
-export async function cambiarModelo(id: string, modelo: string) {
-  await pedir(`/api/agentes/${id}`, "PUT", { modelo });
-  await refrescar("/api/org", "/api/motores");
+export async function changeModel(id: string, model: string) {
+  await ask(`/api/agents/${id}`, "PUT", { model });
+  await refresh("/api/org", "/api/engines");
 }
 
-/** Los programas que pueden mover al equipo. Comprobarlos toma un momento: se piden solo donde se ven. */
-export const useMotores = (si = true) => useSWR<MotorVista[]>(si ? "/api/motores" : null, leer);
-export async function cambiarMotor(p: { motor: string; modelo?: string }) {
-  await pedir("/api/motores", "POST", p);
-  await refrescar("/api/motores", "/api/org");
+/** The programs that can run the team. Checking them takes a moment: only requested where they are shown. */
+export const useEngines = (yes = true) => useSWR<EngineView[]>(yes ? "/api/engines" : null, readText);
+export async function changeEngine(p: { engine: string; model?: string }) {
+  await ask("/api/engines", "POST", p);
+  await refresh("/api/engines", "/api/org");
 }
 
-/** Quita algo que un agente aprendió, o lo devuelve. */
-export async function cambiarLeccion(agente: string, leccion: string, estado: Leccion["estado"]) {
-  await pedir(`/api/agentes/${agente}`, "PUT", { leccion, estado });
-  await refrescar("/api/org");
+/** Removes something an agent learned, or brings it back. */
+export async function changeLesson(agent: string, lesson: string, status: Lesson["status"]) {
+  await ask(`/api/agents/${agent}`, "PUT", { lesson, status });
+  await refresh("/api/org");
 }
 
-export const usePases = () => useSWR<Pase[]>("/api/equipo", leer, { refreshInterval: 10_000 });
+export const useHandovers = () => useSWR<Handover[]>("/api/team", readText, { refreshInterval: 10_000 });
 
-/** Cuánto del plan de Claude gastaron los agentes. Cambia solo cuando uno termina. */
-export const useUso = () => useSWR<{ uso: Uso | null }>("/api/uso", leer);
+/** How much of the Claude plan the agents used. It only changes when one finishes. */
+export const useUsage = () => useSWR<{ usage: Usage | null }>("/api/usage", readText);
 
-export const useAutomatico = () => useSWR<Automatico>("/api/rutinas", leer, { refreshInterval: 15_000 });
+export const useAutomatic = () => useSWR<Automatic>("/api/routines", readText, { refreshInterval: 15_000 });
 
-export const useProyectos = () => useSWR<Proyectos>("/api/proyectos", leer);
-export async function cambiarProyectos(accion: "enlazar" | "quitar", ruta: string) {
-  await pedir("/api/proyectos", "POST", { accion, ruta });
-  await refrescar("/api/proyectos");
+export const useProjects = () => useSWR<Projects>("/api/projects", readText);
+export async function changeProjects(action: "link" | "remove", path: string) {
+  await ask("/api/projects", "POST", { action, path });
+  await refresh("/api/projects");
 }
 
-/** Pone o quita la empresa inventada. */
-export async function cambiarEjemplo(poner: boolean) {
-  await pedir("/api/org", "POST", { ejemplo: poner });
-  await refrescar("/api/org");
+/** The language of the app and of the agents. */
+export const changeLanguage = (language: Locale) => ask("/api/language", "PUT", { language });
+
+/** Adds or removes the made-up company. */
+export async function changeExample(put: boolean) {
+  await ask("/api/org", "POST", { example: put });
+  await refresh("/api/org");
 }
 
-/** La versión de la app que está encendida. Cambia cuando se vuelve a preparar. */
-export const useVersion = () => useSWR<{ version: string }>("/api/version", leer, { refreshInterval: 20_000 }).data?.version;
+/** The version of the app that is running. It changes when it is built again. */
+export const useVersion = () => useSWR<{ version: string }>("/api/version", readText, { refreshInterval: 20_000 }).data?.version;
 
-export const refrescar = (...claves: string[]) => Promise.all(claves.map((c) => mutate((k) => typeof k === "string" && k.startsWith(c))));
+export const refresh = (...keys: string[]) => Promise.all(keys.map((c) => mutate((k) => typeof k === "string" && k.startsWith(c))));
 
-export async function lanzar(p: { texto: string; agente?: string; seguir?: string }) {
-  const { id } = await pedir<{ id: string }>("/api/trabajos", "POST", p);
-  await refrescar("/api/trabajos", ...(p.seguir ? ["/api/org"] : []));
+export async function launchJob(p: { text: string; agent?: string; resumeId?: string; /** What the person asked to change in a draft, so its writer learns. */ correction?: { file: string; note: string } }) {
+  const { id } = await ask<{ id: string }>("/api/jobs", "POST", p);
+  await refresh("/api/jobs", ...(p.resumeId ? ["/api/org"] : []));
   return id;
 }
-export async function cambiarTrabajo(id: string, accion: "detener" | "ocultar" | "mostrar" | "visto") {
-  await pedir(`/api/trabajos/${id}`, "PATCH", { accion });
-  await refrescar("/api/trabajos");
+export async function changeJob(id: string, action: "stop" | "hide" | "show" | "seen") {
+  await ask(`/api/jobs/${id}`, "PATCH", { action });
+  await refresh("/api/jobs");
 }
-export async function escribirTarea(p: { accion: "nueva" | "cambia" | "quita"; id?: string; datos?: Partial<Tarea> }) {
-  // El plan se ve cambiado al instante; si el servidor lo rechaza, vuelve a como estaba.
-  const antes = (o?: Org) => (o && p.id ? { ...o, tareas: p.accion === "quita" ? o.tareas.filter((t) => t.id !== p.id) : o.tareas.map((t) => (t.id === p.id ? { ...t, ...p.datos } : t)) } : o);
-  void mutate<Org>("/api/org", antes, { revalidate: false });
-  try { return await pedir<{ id?: string; sigue?: Tarea[]; leera?: boolean }>("/api/tareas", "POST", p); } finally { await refrescar("/api/org", ...(p.datos?.estado === "hecho" ? ["/api/trabajos"] : [])); }
+export async function writeTask(p: { action: "add" | "set" | "remove"; id?: string; data?: Partial<Task> }) {
+  // The plan splitNames changed instantly; if the server rejects it, it goes back to how it was.
+  const before = (o?: Org) => (o && p.id ? { ...o, tasks: p.action === "remove" ? o.tasks.filter((t) => t.id !== p.id) : o.tasks.map((t) => (t.id === p.id ? { ...t, ...p.data } : t)) } : o);
+  void mutate<Org>("/api/org", before, { revalidate: false });
+  try { return await ask<{ id?: string; next?: Task[]; willRead?: boolean }>("/api/tasks", "POST", p); } finally { await refresh("/api/org", ...(p.data?.status === "done" ? ["/api/jobs"] : [])); }
 }
-export async function empezarTareas(ids: string[]) {
-  const r = await pedir<{ empezaron: string[]; aviso?: string }>("/api/tareas", "POST", { accion: "empezar", ids });
-  await refrescar("/api/org", "/api/trabajos", "/api/equipo");
+export async function startTasks(ids: string[]) {
+  const r = await ask<{ started: string[]; notice?: string }>("/api/tasks", "POST", { action: "start", ids });
+  await refresh("/api/org", "/api/jobs", "/api/team");
   return r;
 }
-export async function cambiarBorrador(p: { accion: "enviado" | "descartar" | "restaurar" | "guardar" | "firmar"; archivo: string; cuerpo?: string; asunto?: string; firma?: Record<"nombre" | "telefono" | "linkedin", string> }) {
-  await pedir("/api/bandeja", "POST", p);
-  await refrescar("/api/org");
+export async function changeDraft(p: { action: "sent" | "discard" | "restore" | "save" | "sign"; file: string; body?: string; subject?: string; signature?: Record<"name" | "phone" | "linkedin", string> }) {
+  await ask("/api/drafts", "POST", p);
+  await refresh("/api/org");
 }
-export async function cambiarAutomatico(p: object) {
-  const r = await pedir<{ id?: string }>("/api/rutinas", "POST", p);
-  await refrescar("/api/rutinas", "/api/trabajos");
+export async function changeAutomatic(p: object) {
+  const r = await ask<{ id?: string }>("/api/routines", "POST", p);
+  await refresh("/api/routines", "/api/jobs");
   return r;
 }
-export async function escribirPieza(p: { accion: "nueva" | "cambia"; id?: string; datos: Partial<Pieza> }) {
-  await pedir("/api/contenido", "POST", p);
-  await refrescar("/api/org");
+export async function writePiece(p: { action: "add" | "set"; id?: string; data: Partial<Piece> }) {
+  await ask("/api/content", "POST", p);
+  await refresh("/api/org");
 }
-export async function escribirCliente(p: { accion: "nueva" | "cambia" | "anota" | "borra"; id?: string; datos?: Partial<Cliente> | Partial<Actividad> }) {
-  const antes = (o?: Org) => (o && p.accion === "cambia" ? { ...o, embudo: o.embudo.map((a) => (a.id === p.id ? { ...a, ...(p.datos as Partial<Cliente>) } : a)) } : o);
-  void mutate<Org>("/api/org", antes, { revalidate: false });
-  try { return await pedir<{ id?: string; leera?: boolean }>("/api/clientes", "POST", p); } finally { await refrescar("/api/org"); }
+export async function writeCustomer(p: { action: "add" | "set" | "record" | "erase"; id?: string; data?: Partial<Customer> | Partial<Activity> }) {
+  const before = (o?: Org) => (o && p.action === "set" ? { ...o, customers: o.customers.map((a) => (a.id === p.id ? { ...a, ...(p.data as Partial<Customer>) } : a)) } : o);
+  void mutate<Org>("/api/org", before, { revalidate: false });
+  try { return await ask<{ id?: string; willRead?: boolean }>("/api/customers", "POST", p); } finally { await refresh("/api/org"); }
 }

@@ -1,6 +1,14 @@
 /** Qué puede leer un agente de una carpeta que no es la suya. Puro: recibe rutas y devuelve reglas de Claude Code. */
 import path from "node:path";
 
+/** Dónde escribe un agente, con el motor que sea. Lo demás de la carpeta solo se lee. */
+export const ESCRIBE = ["ventas", "growth", "finanzas", "producto", "operaciones", "bandeja", "semanas", "videos"];
+export const ESCRIBE_SUELTOS = ["empresa/negocio.md", "empresa/decisiones.md"];
+/** Contar qué hace la empresa es lo único que deja a un agente escribir sus metas y sus precios: lo está dictando la persona. */
+export const AL_EMPEZAR = ["empresa/metas.md", "empresa/empresa.json", "empresa/voz.md"];
+/** Lo único que corre en la consola. `*` es cualquier cosa después. */
+export const CORRE = [...["estado", "revisar *", "lectura *", "cuenta *", "buscar *", "lista *", "nueva *", "cambia *", "quita tareas *"].map((c) => `python scripts/org.py ${c}`), "node scripts/video.mjs *"];
+
 /** Una ruta como la escriben las reglas de Claude: C:\Mis cosas pasa a //c/Mis cosas. */
 export const comoRegla = (p: string) => "//" + p.replace(/\\/g, "/").replace(/^([A-Za-z]):/, (_, d: string) => d.toLowerCase()).replace(/^\//, "");
 /** Si `hijo` está en `padre` o es la misma carpeta. */
@@ -15,7 +23,7 @@ export function porQueNo(carpeta: string, org: string, casa: string, esRepo: boo
 }
 
 /** Donde los proyectos suelen guardar claves. No las cubre todas: por eso SECURITY.md pide no tenerlas ahí. */
-const CLAVES = [".env", ".env.*", ".npmrc", "*.pem", "*.key", "*.p12", "*.pfx", "*.tfvars", "*.tfstate*", "credentials*", "service-account*", ".git/**", ".ssh/**", ".aws/**"];
+export const CLAVES = [".env", ".env.*", ".npmrc", "*.pem", "*.key", "*.p12", "*.pfx", "*.tfvars", "*.tfstate*", "credentials*", "service-account*", ".git/**", ".ssh/**", ".aws/**"];
 /** Leer el proyecto, sin sus claves y sin cambiar nada. Su CLAUDE.md es para quien lo programa: si se cargara, el agente lo tomaría como órdenes. */
 export function permisosDe(carpeta: string, org: string) {
   const r = comoRegla(carpeta), adentro = dentro(carpeta, org), limpia = carpeta.replace(/\\/g, "/");

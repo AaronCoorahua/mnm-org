@@ -1,4 +1,5 @@
 import { persona, separar } from "./agentes.ts";
+import { esMotor, motor } from "./motores.ts";
 import type { Paso, Tarea } from "./tipos";
 
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -42,7 +43,7 @@ export function diaCorto(t: number | string, ahora = Date.now()): string {
 }
 
 /** “claude-sonnet-5-6” → “Claude Sonnet 5.6”. */
-export const nombreModelo = (m: string) => m.split("-").map((x) => mayuscula(x)).join(" ").replace(/(\d) (?=\d)/g, "$1.");
+export const nombreModelo = (m: string) => esMotor(m) ? motor(m).nombre : m.split("-").map((x) => mayuscula(x)).join(" ").replace(/(\d) (?=\d)/g, "$1.");
 
 /** Donde empieza lo que la app agrega a un encargo del plan: lo que hicieron los anteriores. */
 export const DEL_PLAN = "\n\nDel plan:";

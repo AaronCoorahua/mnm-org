@@ -5,8 +5,8 @@
 import { nombreArchivo } from "../frases.ts";
 import type { AgenteId, Paso, Turno } from "../tipos";
 
-type Bloque = { type: string; id?: string; tool_use_id?: string; name?: string; input?: Record<string, unknown>; text?: string; thinking?: string; content?: unknown; is_error?: boolean };
-type Linea = { type: string; subtype?: string; /** La carpeta donde se abrió Claude. */ cwd?: string; operation?: string; content?: string; timestamp?: string; uuid?: string; isMeta?: boolean; isSidechain?: boolean; message?: { role: string; stop_reason?: string | null; content: string | Bloque[] } };
+export type Bloque = { type: string; id?: string; tool_use_id?: string; name?: string; input?: Record<string, unknown>; text?: string; thinking?: string; content?: unknown; is_error?: boolean };
+export type Linea = { type: string; subtype?: string; /** La carpeta donde se abrió Claude. */ cwd?: string; operation?: string; content?: string; timestamp?: string; uuid?: string; isMeta?: boolean; isSidechain?: boolean; message?: { role: string; stop_reason?: string | null; content: string | Bloque[] } };
 
 const RUIDO = /<(ide_\w+|system-reminder|local-command-caveat|command-message|task-notification)\b[^>]*>[\s\S]*?<\/\1>/g;
 
@@ -42,7 +42,7 @@ export function acortar(t: string, org: string): string {
 const corto = (t: string, n = 90) => { const u = t.replace(/\s+/g, " ").trim(); return u.length > n ? `${u.slice(0, n - 1).trimEnd()}…` : u; };
 const sitio = (u: string) => { try { return new URL(u).hostname.replace(/^www\d?\./, ""); } catch { return "una página"; } };
 /** Los de la organización se llaman como en la app; los del código, por su nombre. */
-const TABLAS: Record<string, string> = { tareas: "el plan", clientes: "los clientes", caja: "la caja", por_pagar: "lo que falta pagar", experimentos: "los experimentos", pedidos: "lo que piden los clientes", soporte: "las consultas de clientes", competencia: "la lista de competidores" };
+const TABLAS: Record<string, string> = { tareas: "el plan", clientes: "los clientes", caja: "la caja", por_pagar: "lo que falta pagar", experimentos: "los experimentos", pedidos: "lo que piden los clientes", soporte: "las consultas de clientes", competencia: "la lista de competidores", contenido: "el calendario de contenido", actividad: "lo que pasó con los clientes", memoria: "lo que aprendió" };
 const nombreDe = (r: string) => {
   const tecnica = /skills\/([\w-]+)\//.exec(r)?.[1];
   if (tecnica) return `la técnica ${tecnica}`;
@@ -52,9 +52,9 @@ const nombreDe = (r: string) => {
 export function paso(b: Bloque, org: string): Pick<Paso, "tipo" | "texto" | "detalle" | "ruta"> {
   const i = b.input ?? {};
   const s = (k: string) => (typeof i[k] === "string" ? (i[k] as string) : "");
-  const completa = acortar(s("file_path"), org);
+  const completa = acortar(s("file_path"), org).replace(/^\.\//, "");
   // Lo que está fuera de esta carpeta se nombra, pero no se puede abrir desde aquí.
-  const ruta = /^[A-Za-z]:|^\//.test(completa) ? undefined : completa;
+  const ruta = /^[A-Za-z]:|^\/|^~|^\.\./.test(completa) ? undefined : completa;
   const archivo = nombreDe(completa);
   switch (b.name) {
     case "Read": return { tipo: "leyo", texto: `Leyó ${archivo}`, ruta };
@@ -70,6 +70,7 @@ export function paso(b: Bloque, org: string): Pick<Paso, "tipo" | "texto" | "det
       if (/org\.py"? revisar/.test(c)) return { tipo: "reviso", texto: "Pasó el borrador por el control", detalle: c };
       if (/org\.py"? lectura/.test(c)) return { tipo: "reviso", texto: "Comprobó que los textos se alcancen a leer", detalle: c };
       if (/org\.py"? cuenta/.test(c)) return { tipo: "reviso", texto: "Hizo una cuenta", detalle: c };
+      if (/org\.py"? buscar/.test(c)) return { tipo: "busco", texto: "Buscó en los archivos", detalle: c };
       const dato = /org\.py"? (lista|nueva|cambia|quita) (\w+)/.exec(c);
       if (dato) return { tipo: dato[1] === "lista" ? "reviso" : "anoto", texto: `${{ lista: "Miró", nueva: "Anotó algo en", cambia: "Puso al día", quita: "Quitó algo de" }[dato[1]]} ${TABLAS[dato[2]] ?? "los datos"}`, detalle: c };
       if (/comprobar\.mjs/.test(c)) return { tipo: "reviso", texto: "Corrió las pruebas", detalle: c };

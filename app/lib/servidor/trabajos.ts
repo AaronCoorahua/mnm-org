@@ -1,17 +1,22 @@
 import "server-only";
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { closeSync, cpSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, cpSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { AGENTES, separar } from "../agentes";
+import { motor as datosDe, type MotorId } from "../motores";
 import type { AgenteId, Estado, Paso, Trabajo, TrabajoDetalle, Turno } from "../tipos";
 import { acortar, comillas, enCurso, lineas, pasosDe, turnosDe } from "./registro";
-import { cambiados, extraDeManu, modeloDe } from "./ajustes";
-import { comoRegla } from "./permisos";
+import { cambiados, extraDeManu, modeloDe, modeloDelMotor, motorDe, reglasPara } from "./ajustes";
+import { ordenDe } from "./aislar";
+import { expandir } from "./encargo";
+import { errorDe, esNuestro, sesionDe, traducir, type Pedido } from "./eventos";
+import { carpetasDeProgramas, entornoDe, noSirve, programa } from "./motores";
+import { AL_EMPEZAR, CORRE, ESCRIBE, ESCRIBE_SUELTOS, comoRegla } from "./permisos";
 import { permisosDeProyectos } from "./proyectos";
 import { Aviso, guardarHistorial } from "./py";
 import { despertar } from "./reloj";
-import { COPIA, DATOS, ORG, REGISTROS, claude, entornoClaude } from "./rutas";
+import { COPIA, DATOS, ORG, PYTHON, REGISTROS, claude, entornoClaude } from "./rutas";
 import { medir } from "./uso";
 
 const MAXIMO = 4;
@@ -19,16 +24,12 @@ const MAXIMO = 4;
  * De tu equipo lee solo esta carpeta y los proyectos que enlazaste: navega por internet, y una página podría pedirle que cuente lo que ve. */
 const PERMITIDO = [
   "WebSearch", "WebFetch", "Skill", "Agent", `Read(${comoRegla(ORG)}/**)`,
-  "Bash(python scripts/org.py estado)", "Bash(python scripts/org.py revisar *)", "Bash(python scripts/org.py lectura *)", "Bash(python scripts/org.py cuenta *)", "Bash(python scripts/org.py lista *)", "Bash(python scripts/org.py nueva *)", "Bash(python scripts/org.py cambia *)", "Bash(python scripts/org.py quita tareas *)", "Bash(node scripts/video.mjs *)",
-  ...["ventas", "growth", "finanzas", "producto", "operaciones", "bandeja", "semanas", "videos"].map((c) => `Edit(/${c}/**)`),
-  "Edit(/empresa/negocio.md)", "Edit(/empresa/decisiones.md)",
+  ...CORRE.map((c) => `Bash(${c})`), ...ESCRIBE.map((c) => `Edit(/${c}/**)`), ...ESCRIBE_SUELTOS.map((c) => `Edit(/${c})`),
 ];
 /** El programa no lo cambia nadie que haya lanzado la app. En el chat de Claude Code sí se puede, con permiso de la persona (.claude/settings.json). */
 const NEGADO = ["mcp__*", `Read(${comoRegla(DATOS)}/**)`, ...["app/**", "scripts/**", "plantillas/**", "videos/base/**", ".claude/**", ".githooks/**", "CLAUDE.md"].map((c) => `Edit(/${c})`), ...["Bash", "PowerShell"].flatMap((c) => [`${c}(git push *)`, `${c}(gh *)`])];
-/** Contar qué hace la empresa es lo único que deja a un agente escribir sus metas y sus precios: lo está dictando la persona. */
-const AL_EMPEZAR = ["metas.md", "empresa.json", "voz.md"].map((n) => `Edit(/empresa/${n})`);
 
-type Ficha = { id: string; texto: string; agente?: AgenteId; pid: number; inicio: number; fin?: number; codigo?: number | null; detenido?: boolean; oculto?: boolean; visto?: boolean; solo?: boolean; error?: string;
+type Ficha = { id: string; texto: string; agente?: AgenteId; pid: number; inicio: number; fin?: number; codigo?: number | null; detenido?: boolean; oculto?: boolean; visto?: boolean; solo?: boolean; error?: string; /** Con qué programa va. Sin decirlo, Claude. */ motor?: MotorId; intento?: number; corregido?: boolean;
   /** La conversación detenida de la que sigue esta, y lo que se escribió para seguirla. */ viene?: string; primero?: string };
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const rutaFicha = (id: string) => path.join(DATOS, `${id}.json`);
@@ -42,18 +43,19 @@ function guardarFicha(f: Ficha) {
   renameSync(`${rutaFicha(f.id)}.tmp`, rutaFicha(f.id));
 }
 const vivo = (pid: number) => { try { process.kill(pid, 0); return true; } catch { return false; } };
-/** Los que lanzó esta misma app encendida. De los demás solo queda el número de proceso, y Windows lo reutiliza: hay que ver si sigue siendo Claude. */
+/** Los que lanzó esta misma app encendida. De los demás solo queda el número de proceso, y Windows lo reutiliza: hay que ver si sigue siendo el mismo programa. */
 const nuestros = new Set<string>();
-const ajenos = new Map<string, { claude: boolean; t: number }>();
+const ajenos = new Map<string, { suyo: boolean; t: number }>();
+const PROCESO: Record<MotorId, RegExp> = { claude: /claude/i, codex: /codex|node/i, opencode: /opencode/i, grok: /grok/i };
 function sigue(f: Ficha): boolean {
   if (!vivo(f.pid)) return false;
   if (nuestros.has(f.id) || process.platform !== "win32") return true;
   const visto = ajenos.get(f.id);
-  if (visto && (!visto.claude || Date.now() - visto.t < 30_000)) return visto.claude;
+  if (visto && (!visto.suyo || Date.now() - visto.t < 30_000)) return visto.suyo;
   const quien = spawnSync("tasklist", ["/FI", `PID eq ${f.pid}`, "/FO", "CSV", "/NH"], { encoding: "utf8", windowsHide: true }).stdout;
-  const claude = /claude/i.test(quien);
-  ajenos.set(f.id, { claude, t: Date.now() });
-  return claude;
+  const suyo = PROCESO[f.motor ?? "claude"].test(quien);
+  ajenos.set(f.id, { suyo, t: Date.now() });
+  return suyo;
 }
 
 /** Copia los registros que cambiaron. */
@@ -65,15 +67,21 @@ function copiarRegistros() {
     } });
   } catch (e) { console.error("copia de registros:", e); }
 }
-/** Donde está el registro de una conversación: el de Claude o, si ya lo borró, la copia. */
+/** Donde está el registro de una conversación: el de Claude o, si ya lo borró, la copia. Lo de los otros programas se escribe directo en la copia. */
 const carpetaDe = (id: string) => (existsSync(path.join(REGISTROS, `${id}.jsonl`)) ? REGISTROS : COPIA);
 
-/** Lo que Claude contestó al cerrar. Sirve para contar por qué falló (sin sesión, sin cupo). */
-function cierre(id: string): { error?: string } {
-  try {
-    const d = JSON.parse(comillas(readFileSync(path.join(DATOS, `${id}.salida`), "utf8")));
-    return d.is_error ? { error: String(d.result ?? d.errors?.[0] ?? "").slice(0, 300) } : {};
-  } catch { return {}; }
+const texto = (ruta: string) => { try { return readFileSync(ruta, "utf8"); } catch { return ""; } };
+/** Lo que el programa contestó al cerrar. Sirve para contar por qué falló (sin sesión, sin cupo). */
+function cierre(id: string, m: MotorId = "claude"): { error?: string } {
+  if (m === "claude") {
+    try {
+      const d = JSON.parse(comillas(texto(path.join(DATOS, `${id}.salida`))));
+      return d.is_error ? { error: String(d.result ?? d.errors?.[0] ?? "").slice(0, 300) } : {};
+    } catch { return {}; }
+  }
+  const dijo = errorDe(texto(path.join(COPIA, `${id}.jsonl`))) ?? texto(path.join(DATOS, `${id}.error`)).split(/\r?\n/).filter((l) => /error|fail|invalid|denied|unauthori|not logged/i.test(l)).at(-1)?.slice(0, 300), { nombre, entrar } = datosDe(m);
+  if (dijo && /\b401\b|unauthori[sz]ed|not logged in|log ?in|sign in|api key|credential|authenticat/i.test(dijo)) return { error: `${nombre} no tiene tu cuenta. Abre una terminal, corre ${entrar} e inténtalo otra vez. Dijo: ${dijo}` };
+  return dijo ? { error: `${nombre}: ${dijo}` } : {};
 }
 
 // ── leer ──────────────────────────────────────────────────────────────
@@ -92,7 +100,7 @@ function leer(id: string): Leido | undefined {
   const previo = memoria.get(id);
   if (previo?.huella === huella) return previo.leido;
 
-  const ls = lineas(readFileSync(principal, "utf8"));
+  const crudo = readFileSync(principal, "utf8"), ls = esNuestro(crudo) ? traducir(crudo) : lineas(crudo);
   // La carpeta de entonces: si después se movió o cambió de nombre, las rutas de esa conversación siguen siendo las viejas.
   const raiz = ls.find((l) => l.cwd)?.cwd ?? ORG;
   const turnos = turnosDe(ls, raiz);
@@ -146,8 +154,15 @@ function conImagenes(rutas: string[]) {
   return [...new Set([...rutas, ...hallados])];
 }
 
-/** Un comando detenido a medias no deja conversación que Claude pueda retomar: solo el pedido en la cola. */
+/** El programa de una conversación y, si no es Claude, cómo la llama él. */
+function deQuien(id: string): { motor: MotorId; sesion?: string } {
+  const p = path.join(carpetaDe(id), `${id}.jsonl`), t = p.startsWith(COPIA) ? texto(p) : "";
+  return esNuestro(t) ? { motor: "claude", ...sesionDe(t) } : { motor: "claude" };
+}
+/** Un comando detenido a medias no deja conversación que se pueda retomar: solo el pedido en la cola. */
 function retomable(id: string) {
+  const { motor, sesion } = deQuien(id);
+  if (motor !== "claude") return Boolean(sesion && programa(motor));
   const p = path.join(carpetaDe(id), `${id}.jsonl`);
   return !p.startsWith(COPIA) && existsSync(p) && lineas(readFileSync(p, "utf8")).some((l) => (l.type === "user" || l.type === "assistant") && l.message);
 }
@@ -160,21 +175,21 @@ function armar(id: string): TrabajoDetalle | undefined {
   const l = previo && suyo ? { ...suyo, equipo: [...new Set([...previo.equipo, ...suyo.equipo])], turnos: [...previo.turnos, ...suyo.turnos.map((t, i) => (i ? t : { ...t, pedido: f!.primero! }))] } : previo ? { ...previo, cerrado: false } : suyo;
   const turnos: Turno[] = l?.turnos.length ? l.turnos : f ? [{ pedido: f.texto, t: f.inicio, pasos: [] }] : [];
   if (!turnos.length) return undefined;
-  // Recién mandado: Claude tarda un momento en anotar el pedido nuevo de una conversación.
+  // Recién mandado: el programa tarda un momento en anotar el pedido nuevo de una conversación.
   if (f && turnos.at(-1)!.pedido !== f.texto && f.inicio > turnos.at(-1)!.t && !f.fin) turnos.push({ pedido: f.texto, t: f.inicio, pasos: [] });
   const estado = estadoDe(f, l);
   const ultimo = turnos.at(-1)!;
   const pasos = turnos.flatMap((t) => t.pasos);
   const equipo = l?.equipo ?? [f?.agente ?? separar(turnos[0].pedido).comando?.agente ?? "manu"];
   const vista = ultimo.pasos.filter((p) => p.tipo !== "dijo").at(-1);
-  const error = estado === "fallo" ? f?.error || cierre(id).error || "Se interrumpió antes de terminar." : undefined;
+  const error = estado === "fallo" ? f?.error || cierre(id, f?.motor).error || "Se interrumpió antes de terminar." : undefined;
   return {
     id, turnos, estado, equipo, agente: equipo[0], pedido: ultimo.pedido, inicio: ultimo.t || turnos[0].t,
     fin: estado === "marcha" ? Date.now() : f?.fin ?? l?.modificado ?? turnos[0].t,
     ahora: estado === "marcha" ? (vista ? (vista.tipo === "penso" ? "Pensando" : enCurso(vista.texto)) : "Empezando") : undefined,
     respuesta: ultimo.respuesta, error,
     archivos: conImagenes([...new Set(pasos.filter((p) => p.tipo === "escribio" && !p.fallo && p.ruta).map((p) => p.ruta!))]),
-    pasos: pasos.length, desdeApp: Boolean(f), visto: !f || Boolean(f.visto), solo: Boolean(f?.solo),
+    pasos: pasos.length, desdeApp: Boolean(f), visto: !f || Boolean(f.visto), solo: Boolean(f?.solo), motor: f?.motor ?? "claude", intento: f?.intento ?? 1, corregido: Boolean(f?.corregido),
   };
 }
 
@@ -200,48 +215,86 @@ export const detalle = (id: string) => (UUID.test(id) ? armar(id) : undefined);
 
 // ── lanzar y detener ──────────────────────────────────────────────────
 
-export function lanzar(texto: string, quien?: AgenteId, seguir?: string, solo = false): string {
+/** Lo que hace falta para abrir uno de los programas que no son Claude. Deja el pedido anotado en su registro. */
+function preparar(m: Pedido["motor"], id: string, de: AgenteId, entrada: string, pedido: string, seguir: string | undefined, otras: ReturnType<typeof permisosDeProyectos>) {
+  const p = programa(m)!, comando = separar(entrada).comando, env = entornoDe(m);
+  env.ORG_QUIEN = de;
+  const consulta = (args: string[]) => spawnSync(PYTHON, ["scripts/org.py", ...args], { cwd: ORG, env, encoding: "utf8", windowsHide: true, timeout: 30_000 }).stdout ?? "";
+  const completo = comando ? expandir(readFileSync(path.join(ORG, ".claude", "skills", comando.id, "SKILL.md"), "utf8"), separar(entrada).resto, consulta) : entrada;
+  let arbol: string | undefined = ORG;
+  while (arbol && !existsSync(path.join(arbol, ".git"))) arbol = path.dirname(arbol) === arbol ? undefined : path.dirname(arbol);
+  const archivo = path.join(DATOS, `${id}.encargo`);
+  const o = ordenDe(m, { org: ORG, arbol, proyectos: otras.carpetas, programas: m === "codex" ? carpetasDeProgramas() : [], windows: process.platform === "win32", modelo: modeloDelMotor(m), empezar: comando?.id === "empezar", seguir, id, reglas: reglasPara(de, otras.carpetas), pedido: completo, archivo });
+  const args = [...p.antes, ...o.args];
+  if (process.platform === "win32" && args.join(" ").length > 31_000) throw new Aviso(`Esta carpeta está muy adentro y ${datosDe(m).nombre} no acepta una ruta tan larga. Muévela más cerca del disco.`);
+  mkdirSync(COPIA, { recursive: true });
+  if (o.guardar) writeFileSync(archivo, o.guardar);
+  closeSync(openSync(path.join(ORG, "datos.db-journal"), "a")); // Encerrado, un agente puede escribir en este archivo de la base, pero no crearlo.
+  const linea: Pedido = { type: "pedido", motor: m, content: pedido, prompt: comando ? completo : undefined, cwd: ORG, timestamp: new Date().toISOString() };
+  appendFileSync(path.join(COPIA, `${id}.jsonl`), `${JSON.stringify(linea)}\n`);
+  return { bin: p.bin, args, env: { ...env, ...o.env }, entrada: o.entrada, salida: path.join(COPIA, `${id}.jsonl`) };
+}
+
+export async function lanzar(texto: string, quien?: AgenteId, seguir?: string, solo = false, mas: Pick<Ficha, "intento" | "corregido"> = {}): Promise<string> {
   const pedido = texto.trim();
   if (!pedido) throw new Aviso("Escribe qué necesitas.");
   if (pedido.length > 20_000) throw new Aviso("Es muy largo. Guárdalo en un archivo y dile dónde está.");
+  if (seguir && !UUID.test(seguir)) throw new Aviso("Ya no encuentro esa conversación.");
+  // Una conversación sigue con el programa con el que empezó, aunque después se elija otro.
+  const de = quien ?? (seguir ? detalle(seguir)?.agente : undefined) ?? separar(pedido).comando?.agente ?? "manu", sigueIgual = Boolean(seguir && retomable(seguir));
+  const motor = seguir && sigueIgual ? deQuien(seguir).motor : motorDe(de);
+  if (motor !== "claude") { const mal = await noSirve(motor); if (mal) throw new Aviso(mal); }
+
   const activos = listar().filter((t) => t.estado === "marcha");
   if (activos.length >= MAXIMO) throw new Aviso(`Ya hay ${MAXIMO} trabajos en marcha. Espera a que termine uno.`);
   const anterior = seguir ? detalle(seguir) : undefined;
   if (seguir && !anterior) throw new Aviso("Ya no encuentro esa conversación.");
   if (anterior?.estado === "marcha") throw new Aviso("Todavía está trabajando. Espera a que termine o detenlo.");
 
-  const cortada = seguir && !retomable(seguir) ? anterior : undefined;
+  const cortada = seguir && !sigueIgual ? anterior : undefined;
   const id = seguir && !cortada ? seguir : randomUUID();
-  const entrada = cortada ? `Antes te pidieron esto:\n${cortada.turnos.map((t) => t.pedido).join("\n")}\n\nTe detuvieron a medias. Lo que dejaste escrito: ${cortada.archivos.join(", ") || "nada"}. Míralo y sigue desde ahí.\n\nAhora te dicen:\n${pedido}` : pedido;
+  const entrada = cortada ? `Antes te pidieron esto:\n${cortada.turnos.map((t) => t.pedido).join("\n")}\n\n${cortada.respuesta ? `Contestaste: ${cortada.respuesta.slice(0, 3000)}\n\n` : "Te detuvieron a medias. "}Lo que dejaste escrito: ${cortada.archivos.join(", ") || "nada"}. Míralo y sigue desde ahí.\n\nAhora te dicen:\n${pedido}` : pedido;
   const agente = quien ?? anterior?.agente;
-  const otras = permisosDeProyectos(), equipo = cambiados(otras.carpetas), deManu = extraDeManu(otras.carpetas);
-  if (equipo) { mkdirSync(DATOS, { recursive: true }); writeFileSync(path.join(DATOS, `${id}.equipo`), equipo); }
-  const args = ["-p", ...(seguir && !cortada ? ["--resume", id] : ["--session-id", id]), "--output-format", "json",
+  const otras = permisosDeProyectos();
+  mkdirSync(DATOS, { recursive: true });
+  const orden = motor === "claude" ? conClaude(id, entrada, pedido, agente, Boolean(seguir && !cortada), otras) : preparar(motor, id, de, entrada, pedido, seguir && !cortada ? deQuien(seguir).sesion : undefined, otras);
+
+  guardarHistorial(`Antes de: ${pedido}`, 0); // Si el agente daña algo, así estaba todo.
+  const salida = openSync(orden.salida, motor === "claude" ? "w" : "a"), error = openSync(path.join(DATOS, `${id}.error`), "w");
+  const hijo = spawn(orden.bin, orden.args, { cwd: ORG, env: orden.env, detached: true, windowsHide: true, stdio: ["pipe", salida, error] });
+  closeSync(salida); closeSync(error);
+  const cerrar = (codigo: number | null, aviso?: string) => {
+    const f = leerFicha(id), mal = codigo === 0 && motor !== "claude" && errorDe(readFileSync(orden.salida, "utf8")); // Grok cierra bien aunque se haya cortado.
+    if (f && f.pid === (hijo.pid ?? -1)) guardarFicha({ ...f, codigo: mal ? 1 : codigo, fin: Date.now(), error: aviso });
+    copiarRegistros(); guardarHistorial(`Después de: ${pedido}`, 1); despertar();
+    if (motor === "claude") void medir(duenoDe);
+  };
+  nuestros.add(id);
+  const ficha = leerFicha(id);
+  guardarFicha({ id, texto: pedido, agente, motor, viene: cortada ? seguir : ficha?.viene, primero: cortada ? pedido : ficha?.primero, pid: hijo.pid ?? -1, inicio: Date.now(), solo, ...mas });
+  hijo.on("error", () => cerrar(1, motor === "claude" ? "No encuentro Claude Code en este equipo. Instálalo desde claude.com/claude-code y entra con tu cuenta, o elige otro programa en Equipo, Proveedores." : `No pude abrir ${datosDe(motor).nombre}. Míralo en Equipo, Proveedores.`));
+  hijo.on("exit", (c) => cerrar(c));
+  hijo.stdin?.on("error", () => {});
+  hijo.stdin?.end(orden.entrada);
+  if (cortada) ocultar(seguir!, true);
+  hijo.unref();
+  return id;
+}
+
+/** Claude lee solo las reglas, los agentes y los comandos de esta carpeta. */
+function conClaude(id: string, entrada: string, pedido: string, agente: AgenteId | undefined, sigue: boolean, otras: ReturnType<typeof permisosDeProyectos>) {
+  const equipo = cambiados(otras.carpetas), deManu = extraDeManu(otras.carpetas);
+  if (equipo) writeFileSync(path.join(DATOS, `${id}.equipo`), equipo);
+  const args = ["-p", ...(sigue ? ["--resume", id] : ["--session-id", id]), "--output-format", "json",
     // --model le ganaría al de la ficha de un agente, así que solo va cuando quien habla es Manu. Lo que la empresa cambió de los demás va en --agents.
     ...(agente && agente !== "manu" && !entrada.startsWith("/") ? ["--agent", agente] : ["--model", modeloDe("manu"), ...(deManu ? ["--append-system-prompt", deManu] : [])]),
     ...(equipo ? ["--agents", path.join(DATOS, `${id}.equipo`)] : []), "--settings", otras.ajustes,
     "--thinking-display", "summarized",
-    "--disallowedTools", ...NEGADO, ...otras.negar, "--allowedTools", ...PERMITIDO, ...otras.permitir, ...(separar(entrada).comando?.id === "empezar" ? AL_EMPEZAR : [])];
+    "--disallowedTools", ...NEGADO, ...otras.negar, "--allowedTools", ...PERMITIDO, ...otras.permitir, ...(separar(entrada).comando?.id === "empezar" ? AL_EMPEZAR.map((r) => `Edit(/${r})`) : [])];
   const env = entornoClaude();
   env.ORG_QUIEN = agente ?? separar(pedido).comando?.agente ?? "manu"; // Con esto la base anota quién escribió cada cosa.
-  env.CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1"; // Esa memoria es de quien programa; la de la empresa está en empresa/.
-
-  guardarHistorial(`Antes de: ${pedido}`, 0); // Si el agente daña algo, así estaba todo.
-  mkdirSync(DATOS, { recursive: true });
-  const salida = openSync(path.join(DATOS, `${id}.salida`), "w"), error = openSync(path.join(DATOS, `${id}.error`), "w");
-  const hijo = spawn(claude(), args, { cwd: ORG, env, detached: true, windowsHide: true, stdio: ["pipe", salida, error] });
-  closeSync(salida); closeSync(error);
-  const cerrar = (codigo: number | null, aviso?: string) => { const f = leerFicha(id); if (f && f.pid === (hijo.pid ?? -1)) guardarFicha({ ...f, codigo, fin: Date.now(), error: aviso }); copiarRegistros(); guardarHistorial(`Después de: ${pedido}`, 1); despertar(); void medir(duenoDe); };
-  nuestros.add(id);
-  const ficha = leerFicha(id);
-  guardarFicha({ id, texto: pedido, agente, viene: cortada ? seguir : ficha?.viene, primero: cortada ? pedido : ficha?.primero, pid: hijo.pid ?? -1, inicio: Date.now(), solo });
-  hijo.on("error", () => cerrar(1, "No encuentro Claude Code en este equipo. Instálalo desde claude.com/claude-code, entra con tu cuenta e inténtalo otra vez."));
-  hijo.on("exit", (c) => cerrar(c));
-  hijo.stdin?.on("error", () => {});
-  hijo.stdin?.end(entrada);
-  if (cortada) ocultar(seguir!, true);
-  hijo.unref();
-  return id;
+  env.CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1"; // Esa memoria es de quien programa; la de la empresa está en datos.db.
+  return { bin: claude(), args, env, entrada, salida: path.join(DATOS, `${id}.salida`) };
 }
 
 export function detener(id: string) {

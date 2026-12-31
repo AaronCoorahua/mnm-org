@@ -2,11 +2,15 @@ import "server-only";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { agente } from "../agentes";
+import { loQueCambio } from "../cambios";
 import { LISTAS } from "../listas";
-import type { Actividad, Cliente, AgenteDetalle, ArchivoInfo, Org, Pieza, Tarea } from "../tipos";
+import type { Actividad, Leccion, Cliente, AgenteDetalle, ArchivoInfo, Org, Pieza, Tarea } from "../tipos";
 import { CARPETAS, ORG, archivoVisible } from "./rutas";
 import { Aviso, guardarHistorial, py } from "./py";
-import { guardarModelo as ponerModelo, guardarPropias, instrucciones, modelos } from "./ajustes";
+import { guardarModelo as ponerModelo, guardarModeloDelMotor, guardarMotor, guardarPropias, instrucciones, modelos } from "./ajustes";
+import type { MotorId } from "../motores";
+
+export { motores } from "./ajustes";
 
 const enlaceFicha = (empresa: string) => {
   const limpio = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -40,7 +44,7 @@ export const nuevaPieza = (gancho: string) => cambio(`Idea: ${gancho}`, "nueva",
 export const borrarNota = (id: string) => cambio(`Nota ${id} quitada`, "quita", "actividad", id);
 
 /** Cambia el asunto y el texto de un borrador; el resto de la cabecera se queda como estaba. */
-export function guardarBorrador(archivo: string, cuerpo: string, asunto?: string) {
+export async function guardarBorrador(archivo: string, cuerpo: string, asunto?: string) {
   const v = path.basename(archivo) === archivo && archivo.endsWith(".md") ? archivoVisible(`bandeja/${archivo}`) : null;
   if (!v) throw new Aviso("Ese borrador ya no está en la bandeja.");
   const actual = readFileSync(v.completa, "utf8").replace(/^\uFEFF/, "");
@@ -48,7 +52,14 @@ export function guardarBorrador(archivo: string, cuerpo: string, asunto?: string
   if (asunto !== undefined) cabecera = cabecera.replace(/^asunto:.*$/m, () => `asunto: ${asunto.replace(/\s+/g, " ").trim()}`);
   writeFileSync(v.completa, `${cabecera}\n${cuerpo.trim()}\n`);
   guardarHistorial(`Editaste ${archivo}`);
+  const de = (cab: string) => /^asunto:(.*)$/m.exec(cab)?.[1].trim(), antes = /^(---\r?\n[\s\S]*?\r?\n---\r?\n)?([\s\S]*)$/.exec(actual)!;
+  const que = loQueCambio([de(antes[1] ?? ""), antes[2]].join("\n"), [de(cabecera), cuerpo].join("\n"));
+  if (que) await anotarCorreccion("edito", archivo, que);
 }
+/** Lo que la persona le cambió a un agente, para que aprenda. Si no se puede anotar, su cambio ya quedó guardado igual. */
+export const anotarCorreccion = (tipo: "edito" | "pidio", archivo: string, que: string) => py("nueva", "correcciones", que, "--tipo", tipo, "--archivo", archivo).catch((e) => console.error("corrección:", e));
+/** Solo se quita o se devuelve: lo que aprenden lo escriben ellos. */
+export const cambiarLeccion = (id: string, estado: Leccion["estado"]) => cambio(`Lección ${id}: ${estado}`, "cambia", "memoria", id, "--estado", estado);
 
 /** Lo que se puede abrir de una carpeta y las de adentro. */
 function enCarpeta(dir: string): ArchivoInfo[] {
@@ -65,9 +76,17 @@ export function detalleAgente(id: string): AgenteDetalle {
   return { ...instrucciones(id), archivos: [...listas, ...archivos.sort((a, b) => b.fecha - a.fecha)] };
 }
 
-export function guardarModelo(id: string, modelo: string) {
-  ponerModelo(id, modelo);
+export async function guardarModelo(id: string, modelo: string) {
+  await ponerModelo(id, modelo);
   guardarHistorial(`Modelo de ${id}: ${modelo}`);
+}
+export async function elegirMotor(m: MotorId) {
+  await guardarMotor(m);
+  guardarHistorial(`El equipo trabaja con ${m}`);
+}
+export function elegirModeloDelMotor(m: MotorId, modelo: string) {
+  guardarModeloDelMotor(m, modelo);
+  guardarHistorial(`Modelo de ${m}: ${modelo || "el que tenga puesto"}`);
 }
 
 export function guardarInstrucciones(id: string, texto: string) {

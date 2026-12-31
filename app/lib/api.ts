@@ -1,7 +1,7 @@
 import useSWR, { mutate } from "swr";
 import type { Automatico } from "./rutinas";
 import type { Uso } from "./uso";
-import type { Actividad, Cliente, AgenteDetalle, Org, Pase, Pieza, Proyectos, Tarea, Trabajo, TrabajoDetalle } from "./tipos";
+import type { Actividad, Cliente, AgenteDetalle, Leccion, MotorVista, Org, Pase, Pieza, Proyectos, Tarea, Trabajo, TrabajoDetalle } from "./tipos";
 
 /** La app no contesta: está cerrada o se está reiniciando. */
 export class Apagada extends Error { constructor() { super("La app está apagada. Ábrela otra vez con abrir.cmd o abrir.sh."); } }
@@ -40,6 +40,19 @@ export const useAgente = (id: string) => useSWR<AgenteDetalle>(`/api/agentes/${i
 
 export async function cambiarModelo(id: string, modelo: string) {
   await pedir(`/api/agentes/${id}`, "PUT", { modelo });
+  await refrescar("/api/org", "/api/motores");
+}
+
+/** Los programas que pueden mover al equipo. Comprobarlos toma un momento: se piden solo donde se ven. */
+export const useMotores = (si = true) => useSWR<MotorVista[]>(si ? "/api/motores" : null, leer);
+export async function cambiarMotor(p: { motor: string; modelo?: string }) {
+  await pedir("/api/motores", "POST", p);
+  await refrescar("/api/motores", "/api/org");
+}
+
+/** Quita algo que un agente aprendió, o lo devuelve. */
+export async function cambiarLeccion(agente: string, leccion: string, estado: Leccion["estado"]) {
+  await pedir(`/api/agentes/${agente}`, "PUT", { leccion, estado });
   await refrescar("/api/org");
 }
 

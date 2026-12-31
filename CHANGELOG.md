@@ -4,6 +4,8 @@ Aquí se anota lo que cambia en cada versión. El formato es el de [Keep a Chang
 
 ## [Sin publicar]
 
+## [0.2.0] - 2026-12-31
+
 ### Agregado
 - **Más proveedores.** El equipo, o un solo agente, puede trabajar con Codex (tu plan de ChatGPT), OpenCode (más de 75 proveedores y modelos en tu equipo) o Grok Build, además de Claude. Se elige en Equipo, Proveedores. Se probaron en Windows con un modelo simulado: si algo falla con tu cuenta, cuéntalo en un issue.
 - **Aprenden de ti.** Lo que corriges, pides cambiar o descartas se vuelve lecciones cortas por agente (`/aprender`). Se ven y se quitan en su perfil, y se quedan en tu empresa.
@@ -42,5 +44,6 @@ Primera versión.
 - Primer uso guiado y una empresa inventada para probar.
 - Windows, macOS y Linux.
 
-[Sin publicar]: https://github.com/AaronCoorahua/mnm-org/compare/v0.1.0...HEAD
+[Sin publicar]: https://github.com/AaronCoorahua/mnm-org/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/AaronCoorahua/mnm-org/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AaronCoorahua/mnm-org/releases/tag/v0.1.0

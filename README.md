@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/versión-0.1.0-D92D20" alt="Versión 0.1.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/versión-0.2.0-D92D20" alt="Versión 0.2.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-111113" alt="Licencia MIT"></a>
   <img src="https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-6B6B73" alt="Windows, macOS y Linux">
   <a href="docs/GUIA.md#con-qué-programa-trabajan"><img src="https://img.shields.io/badge/Claude%20Code%20%7C%20Codex%20%7C%20OpenCode%20%7C%20Grok-6B6B73" alt="Funciona con Claude Code, Codex, OpenCode y Grok"></a>
@@ -149,7 +149,7 @@ Antes de poner datos de clientes, lee [SECURITY.md](SECURITY.md): dice qué prot
 - La app y los agentes hablan solo español.
 - Cada trabajo gasta de tu cuenta. Con Claude, abajo a la izquierda ves cuánto.
 - Codex, OpenCode y Grok son nuevos aquí: se probaron en Windows con un modelo simulado y falta uso de verdad.
-- Es una versión 0.1. En macOS todavía no se ha probado; en Windows y Linux, sí.
+- Es una versión 0.2. En macOS todavía no se ha probado; en Windows y Linux, sí.
 
 ## Más
 

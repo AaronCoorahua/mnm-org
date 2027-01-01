@@ -40,14 +40,32 @@
     "video": "Make the video: {hook}"
   },
   "handoffs": {
-    "talking": { "title": "Prepare the conversation with {company}", "brief": "/meeting {company}, before" },
-    "demo": { "title": "Offer {company} the free trial", "brief": "/email {company}, they already saw the demo: offer the free trial and agree on the day it starts" },
-    "trial": { "title": "Get everything ready for {company} to start", "brief": "{company} is about to start trying it. Follow operations/onboarding.md: leave in drafts/ the message with what the customer has to do, and in the plan the dates for follow-up and for the close." },
-    "customer": { "title": "Bring the accounts with {company} up to date", "brief": "{company} is now a customer. Look in their profile for the plan they accepted and what is missing to invoice them, and leave in the plan whatever the owner has to do." }
+    "talking": {
+      "title": "Prepare the conversation with {company}",
+      "brief": "/meeting {company}, before"
+    },
+    "demo": {
+      "title": "Offer {company} the free trial",
+      "brief": "/email {company}, they already saw the demo: offer the free trial and agree on the day it starts"
+    },
+    "trial": {
+      "title": "Get everything ready for {company} to start",
+      "brief": "{company} is about to start trying it. Follow operations/onboarding.md: leave in drafts/ the message with what the customer has to do, and in the plan the dates for follow-up and for the close."
+    },
+    "customer": {
+      "title": "Bring the accounts with {company} up to date",
+      "brief": "{company} is now a customer. Look in their profile for the plan they accepted and what is missing to invoice them, and leave in the plan whatever the owner has to do."
+    }
   },
   "reminders": {
-    "experiments": { "title": "Measure: {hypothesis}", "brief": "Experiment {id}: it is time to measure it. What we look at: {metric}. Look for it in what is already written down; if only the owner knows, ask them in your reply. With the figure, set result and learned in experiments {id}." },
-    "bills": { "title": "Pay {item}", "brief": "Bill {id}: due on {due}. Marking it as done records it as paid." }
+    "experiments": {
+      "title": "Measure: {hypothesis}",
+      "brief": "Experiment {id}: it is time to measure it. What we look at: {metric}. Look for it in what is already written down; if only the owner knows, ask them in your reply. With the figure, set result and learned in experiments {id}."
+    },
+    "bills": {
+      "title": "Pay {item}",
+      "brief": "Bill {id}: due on {due}. Marking it as done records it as paid."
+    }
   },
   "data": {
     "nothing": "nothing",
@@ -101,7 +119,8 @@
     "oneAddress": "A cold email goes to a single address, never in bulk.",
     "tooLong": "Too long for a first email: {words} words before the closing, 120 at most.",
     "noSignature": "Your signature is missing: name, phone and LinkedIn.",
-    "signatureMissing": "The signature is missing. It goes like this, at the end, after “{closing}”:\n{block}"
+    "signatureMissing": "The signature is missing. It goes like this, at the end, after “{closing}”:\n{block}",
+    "dateInTo": "“to” carries a date: take it out. The day is in the calendar, and here it stays old when it changes."
   },
   "backup": {
     "failed": "I could not save the history: {why}"

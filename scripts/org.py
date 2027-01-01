@@ -6,6 +6,7 @@ Usage (from the project folder):
   python scripts/org.py reading SCRIPT    whether each text of a video can be read in time (script.csv: text,start,end)
   python scripts/org.py calc "950/(345-90*2.5)"   one operation
   python scripts/org.py list | add | set | remove | csv | export   the company's data (see scripts/data.py)
+  python scripts/org.py start_on 2027-01-02   nothing begins before that day: moves what is earlier and holds the routines. “none” removes it
   python scripts/org.py search "text" --in FOLDER   in the files, staying away from keys (see scripts/search.py)
   python scripts/org.py save | rebuild                             the history (see scripts/backup.py)
   python scripts/org.py test              tests of this file
@@ -76,6 +77,8 @@ def as_date(t: str) -> date | None:
 def status(root: Path = ROOT, today: date | None = None) -> str:
     today = today or date.today()
     s, cur = [f"# Status on {today.isoformat()}"], company(root)["currency"]
+    if (first := base.start_day(root)) > today.isoformat():
+        s += ["", f"**The owner asked that everything starts on {first}.** Nothing is for today and nothing is late. Do not propose or schedule anything before."]
 
     customers = base.read("customers", root)
     n = Counter(x["stage"] for x in customers)
@@ -120,8 +123,9 @@ def status(root: Path = ROOT, today: date | None = None) -> str:
     requests = [x for x in base.read("requests", root) if x["status"] not in ("done", "discarded")]
     s += [f"- {t}: {c} time(s)" for t, c in Counter(x["topic"] or x["request"] for x in requests).most_common(5)] or ["No open requests."]
 
+    days = {x["id"]: x["date"] for x in base.read("content", root)}
     s += ["", "## Drafts: waiting for the owner's decision"]
-    s += [draft_line(x, today) for x in drafts(root)] or ["Nothing pending."]
+    s += [draft_line(x, today, days.get(x["header"].get("piece"), "")) for x in drafts(root)] or ["Nothing pending."]
     s += ["", "## What happened lately", *(lately(root, today) or ["Nothing in the last three days."])]
     return "\n".join(s)
 
@@ -146,10 +150,60 @@ def drafts(root: Path = ROOT) -> list[dict]:
     return found
 
 
-def draft_line(x: dict, today: date) -> str:
+def draft_line(x: dict, today: date, goes: str = "") -> str:
     h, days = x["header"], (today - date.fromisoformat(x["date"][:10])).days
     about = ", ".join(v for v in (h.get("type"), f"to {h['to']}" if h.get("to") else "", h.get("company"), f"“{h['subject']}”" if h.get("subject") else "") if v)
-    return f"- {x['file']}: {about or 'no header'} ({days} days ago)" + (f". Replaced: {x['newer']} is newer and goes to the same customer. Only one should go out." if x.get("newer") else "")
+    return f"- {x['file']}: {about or 'no header'} ({f'goes out on {goes}' if goes else f'written {days} days ago'})" + (f". Replaced: {x['newer']} is newer and goes to the same customer. Only one should go out." if x.get("newer") else "")
+
+
+DATED = r"(?:\d{1,2}[-/]\d{1,2}[-/]\d{4}|\d{4}-\d{2}-\d{2})"
+
+
+def undated(to: str) -> str:
+    """Who a text is for, without the day: that is in the calendar, and a copy here stays old when the day changes."""
+    t = re.sub(rf"(?:\b(?:el|on|para el|for)\s+)?{DATED}\s*,?\s*", "", to)
+    return re.sub(r"\s*\(\s*\)", "", t).strip(" ,")
+
+
+def start_on(day: str, root: Path = ROOT, today: date | None = None) -> str:
+    """The owner says from which day everything begins. It is kept, so that what is written later respects it too, and what was earlier moves: tasks, customers, experiments and drafts to that day; posts, one per day in the order they had."""
+    today, p = today or date.today(), root / "company/company.json"
+    settings = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    settings.pop("start_on", None)
+    save = lambda: p.write_text(json.dumps(settings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")  # noqa: E731
+    if day == "none":
+        save()
+        return "There is no start day any more. The dates stay as they are."
+    if not as_date(day) or day < today.isoformat():
+        raise ValueError(f"The start day has to be a date from today on, like {today.isoformat()}.")
+    settings["start_on"] = day
+    p.parent.mkdir(parents=True, exist_ok=True)
+    save()
+    moved = Counter()
+    with base.connect(root, write=True) as c:
+        pieces = [x for x in base.read("content", root, c) if x["status"] == "planned"]
+        taken, free = {x["date"] for x in pieces if x["date"] >= day}, date.fromisoformat(day)
+        for x in sorted((x for x in pieces if x["date"] < day), key=lambda x: (x["date"], int(x["id"]))):
+            while free.isoformat() in taken:
+                free += timedelta(days=1)
+            taken.add(free.isoformat())
+            base.change("content", x["id"], {"date": free.isoformat()}, root, today, c)
+            moved["posts"] += 1
+        early = {"tasks": lambda x: x["status"] != "done" and x["start"] < day and not x["about"].startswith("bills:"), "customers": lambda x: "" < x["next_date"] < day, "experiments": lambda x: not x["result"] and "" < x["measure_on"] < day}
+        for table, is_early in early.items():
+            for x in [x for x in base.read(table, root, c) if is_early(x)]:
+                # A start day of today holds nothing back later, so what was late is moved here.
+                base.change(table, x["id"], {k: v for k, v in base._not_before(table, x, day).items() if k in ("start", "due", "next_date", "measure_on")}, root, today, c)
+                moved[table] += 1
+    for f in (root / "drafts").glob("*.md"):
+        text, stat = f.read_text(encoding="utf-8-sig"), f.stat()
+        to = parts(text)[0].get("to", "")
+        if undated(to) != to:
+            f.write_text(text.replace(to, undated(to), 1), encoding="utf-8", newline="\n")
+            os.utime(f, ns=(stat.st_atime_ns, stat.st_mtime_ns))  # which draft is the newest does not change
+            moved["drafts with an old day"] += 1
+    bills = [x for x in base.read("bills", root) if not x["paid_on"] and x["due"] < day]
+    return f"Everything starts on {day}. Moved: {', '.join(f'{n} {k}' for k, n in moved.items()) or 'nothing, it was already in place'}." + "".join(f"\nNot moved, its day is the real one: {x['item']}, {x['due']}." for x in bills)
 
 
 def agenda(root: Path = ROOT, today: date | None = None) -> list[dict]:
@@ -159,6 +213,7 @@ def agenda(root: Path = ROOT, today: date | None = None) -> list[dict]:
     First the important customers closest to buying, then by date, and last what is low priority or was replaced by something newer."""
     today = today or date.today()
     now, limit = today.isoformat(), (today + timedelta(days=SOON)).isoformat()
+    first = max(now, base.start_day(root))  # before the day the owner chose, nothing is for now
     letters, pieces, rows = drafts(root), {x["id"]: x for x in base.read("content", root)}, []
     tasks = {x["id"]: x for x in base.read("tasks", root)}
     waits = lambda t: any(tasks[i]["status"] != "done" for i in t["depends_on"].split(",") if i in tasks)  # noqa: E731
@@ -182,6 +237,9 @@ def agenda(root: Path = ROOT, today: date | None = None) -> list[dict]:
     for b in letters:
         h, piece = b["header"], pieces.get(b["header"].get("piece"), {})
         rows.append({"kind": "draft", "id": b["file"], "title": h.get("subject") or piece.get("hook", ""), "company": h.get("company", ""), "date": piece.get("date", ""), "now": piece.get("date", "") <= now, "file": b["file"], "rank": 2 if b.get("newer") else 1})
+    if first > now:
+        real = {x["id"] for x in tasks.values() if x["about"].startswith("bills:")}
+        rows = [x if x["kind"] == "task" and x["id"] in real else {**x, "now": False, "date": max(x["date"], first)} for x in rows]
     kinds = ("customer", "task", "draft")
     rows.sort(key=lambda x: (not x["now"], *((x["rank"], x["date"] or now) if x["now"] else (x["date"], x["rank"])), kinds.index(x["kind"])))
     return [{k: v for k, v in x.items() if k != "rank"} for x in rows]
@@ -277,6 +335,8 @@ def check(path: Path, root: Path = ROOT) -> list[dict]:
         flag("type", "type", types=", ".join(DRAFT_TYPES))
     if kind != "post" and not header.get("to"):
         flag("to", "to")
+    if undated(header.get("to", "")) != header.get("to", ""):
+        flag("date", "dateInTo")
     if m := re.findall(r"[·→]", whole):
         flag("symbols", "symbols", symbols=" ".join(sorted(set(m))))
     if re.search("[\u00ab\u00bb]", whole):
@@ -565,6 +625,7 @@ def everything(root: Path = ROOT) -> dict:
     by_date = lambda x: x["date"]  # noqa: E731
     return {
         "today": date.today().isoformat(),
+        "startsOn": first if (first := base.start_day(root)) > date.today().isoformat() else "",
         "company": company(root)["name"],
         "language": language.chosen(root),
         "introduced": introduced(root),
@@ -677,6 +738,32 @@ def test() -> None:
         base.change("tasks", "2", {"status": "done", "result": "Paid by transfer"}, a, date(2026, 12, 27))
         assert "owner finished “Pay”: Paid by transfer" in status(a, date(2026, 12, 27))
         assert [x["title"] for x in agenda(a, date(2026, 12, 27))].count("Pay") == 0
+        # The start day: what was earlier moves, and what is written afterwards cannot go back.
+        day, early = "2027-01-04", date(2026, 12, 27)
+        (a / "company").mkdir()
+        second = base.add("content", {"hook": "Early one", "date": "2026-12-28"}, a, early)
+        third = base.add("content", {"hook": "Early two", "date": "2026-12-29"}, a, early)
+        base.add("bills", {"item": "Rent", "due": "2026-12-30", "amount": "10"}, a, early)
+        (a / "drafts/post.md").write_text(f"---\ntype: post\npiece: {second}\nto: LinkedIn, your profile (el 30-12-2026, after asking Ana)\n---\nHi.", encoding="utf-8")
+        assert [x["id"] for x in check(a / "drafts/post.md", a)] == ["date"]
+        said = start_on(day, a, early)
+        assert "2 posts" in said and "1 drafts with an old day" in said and "Rent, 2026-12-30" in said, said
+        assert check(a / "drafts/post.md", a) == [] and "(after asking Ana)" in (a / "drafts/post.md").read_text(encoding="utf-8")
+        dates = {x["id"]: x["date"] for x in base.read("content", a)}
+        assert (dates[second], dates[third]) == ("2027-01-04", "2027-01-05"), dates
+        open_ones = lambda: [x for x in base.read("tasks", a) if x["status"] != "done" and not x["about"].startswith("bills:")]  # noqa: E731
+        assert all(x["start"] >= day and x["due"] >= x["start"] for x in open_ones()), open_ones()
+        assert next(x for x in base.read("tasks", a) if x["about"].startswith("bills:"))["due"] == "2026-12-30"
+        base.change("tasks", "1", {"status": "done"}, a, early)  # finishing one early does not pull the next one before the day
+        base.add("tasks", {"title": "New", "assignee": "sales"}, a, early)
+        base.change("customers", "2", {"next_date": "2026-12-28"}, a, early)
+        assert all(x["start"] >= day for x in open_ones()) and all(not x["next_date"] or x["next_date"] >= day for x in base.read("customers", a))
+        late = agenda(a, early)
+        assert [x["title"] for x in late if x["now"] or x["date"] < day] == [tr("reminders.bills.title", a, item="Rent")], late
+        assert "everything starts on 2027-01-04" in status(a, early) and "everything starts" not in status(a, date(2027, 1, 4))
+        base.must_fail(lambda: start_on("2026-01-01", a, early), lambda: start_on("soon", a, early))
+        start_on("none", a, early)
+        assert base.start_day(a) == ""
         b = r / "drafts/a.md"
         good = "---\ntype: email\ncompany: New\nto: a@b.pe\nsubject: The invoices\n---\nHi. The plan costs S/ 290."
         b.write_text(good, encoding="utf-8")
@@ -741,6 +828,8 @@ def main(command: str, rest: list[str]) -> int:
     elif command == "language" and rest:
         choose_language(rest[0])
         print(tr("org.languageSet"))
+    elif command == "start_on" and rest:
+        print(start_on(rest[0]))
     elif command == "example":
         off = rest == ["remove"]
         (remove_example if off else example)()

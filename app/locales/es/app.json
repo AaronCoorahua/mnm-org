@@ -982,6 +982,7 @@
     "schedules": "Ver horarios",
     "seeSent": "Ver lo enviado",
     "startAll": "Empezar{n, plural, one {} other { las #}}",
+    "startsOn": "Todo empieza el {day}.",
     "until": "Hasta el {day}",
     "upNext": "Lo próximo: {what}, {day} a las {time}.",
     "upToDate": "Estás al día. Nada te espera hoy.",

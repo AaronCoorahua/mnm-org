@@ -40,14 +40,32 @@
     "video": "Hacer el video: {hook}"
   },
   "handoffs": {
-    "talking": { "title": "Preparar la conversación con {company}", "brief": "/meeting {company}, antes" },
-    "demo": { "title": "Proponerle la prueba gratis a {company}", "brief": "/email {company}, ya vio la demo: proponerle la prueba gratis y acordar el día en que empieza" },
-    "trial": { "title": "Dejar listo el arranque de {company}", "brief": "{company} va a empezar a probar. Sigue operations/onboarding.md: deja en drafts/ el mensaje con lo que le toca hacer al cliente, y en el plan las fechas de seguimiento y del cierre." },
-    "customer": { "title": "Poner al día las cuentas con {company}", "brief": "{company} ya es cliente. Mira en su ficha qué plan aceptó y qué falta para facturarle, y deja en el plan lo que tenga que hacer Dirección." }
+    "talking": {
+      "title": "Preparar la conversación con {company}",
+      "brief": "/meeting {company}, antes"
+    },
+    "demo": {
+      "title": "Proponerle la prueba gratis a {company}",
+      "brief": "/email {company}, ya vio la demo: proponerle la prueba gratis y acordar el día en que empieza"
+    },
+    "trial": {
+      "title": "Dejar listo el arranque de {company}",
+      "brief": "{company} va a empezar a probar. Sigue operations/onboarding.md: deja en drafts/ el mensaje con lo que le toca hacer al cliente, y en el plan las fechas de seguimiento y del cierre."
+    },
+    "customer": {
+      "title": "Poner al día las cuentas con {company}",
+      "brief": "{company} ya es cliente. Mira en su ficha qué plan aceptó y qué falta para facturarle, y deja en el plan lo que tenga que hacer Dirección."
+    }
   },
   "reminders": {
-    "experiments": { "title": "Medir: {hypothesis}", "brief": "Experimento {id}: toca medirlo. Lo que miramos: {metric}. Búscalo en lo que ya está anotado; si solo lo sabe Dirección, pídeselo en tu respuesta. Con el dato, anota result y learned en experiments {id}." },
-    "bills": { "title": "Pagar {item}", "brief": "Pago {id}: vence el {due}. Al marcarlo hecho queda como pagado." }
+    "experiments": {
+      "title": "Medir: {hypothesis}",
+      "brief": "Experimento {id}: toca medirlo. Lo que miramos: {metric}. Búscalo en lo que ya está anotado; si solo lo sabe Dirección, pídeselo en tu respuesta. Con el dato, anota result y learned en experiments {id}."
+    },
+    "bills": {
+      "title": "Pagar {item}",
+      "brief": "Pago {id}: vence el {due}. Al marcarlo hecho queda como pagado."
+    }
   },
   "data": {
     "nothing": "nada",
@@ -101,7 +119,8 @@
     "oneAddress": "En frío va a una sola dirección, nunca en lote.",
     "tooLong": "Muy largo para un primer correo: {words} palabras antes del cierre, máximo 120.",
     "noSignature": "Falta tu firma: nombre, teléfono y LinkedIn.",
-    "signatureMissing": "Falta la firma. Va así, al final, después de “{closing}”:\n{block}"
+    "signatureMissing": "Falta la firma. Va así, al final, después de “{closing}”:\n{block}",
+    "dateInTo": "“to” lleva una fecha: quítala. El día está en el calendario, y aquí se queda viejo cuando cambia."
   },
   "backup": {
     "failed": "No pude guardar el historial: {why}"

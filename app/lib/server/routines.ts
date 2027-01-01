@@ -64,6 +64,7 @@ export async function heartbeat() {
     markSeen(job.id); // The one that failed no longer needs looking at.
     free--;
   }
+  if (o.startsOn) return; // You asked to start another day: until then nobody begins on their own.
   for (const r of due) {
     if (free <= 0 || (r.atEnd && listJobs().some((t) => t.unattended && t.status === "running"))) return;
     const skipped = r.notNeeded?.(o, myDay(o, listJobs()).review.length);

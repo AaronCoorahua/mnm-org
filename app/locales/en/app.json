@@ -982,6 +982,7 @@
     "schedules": "See schedules",
     "seeSent": "See what was sent",
     "startAll": "Start {n, plural, one {it} other {all #}}",
+    "startsOn": "Everything starts on {day}.",
     "until": "Due {day}",
     "upNext": "Up next: {what}, {day} at {time}.",
     "upToDate": "You are up to date. Nothing is waiting for you today.",

@@ -12,6 +12,7 @@ Tables: tasks, content (what will be published), customers, activity (what happe
 from __future__ import annotations
 
 import csv
+import json
 import os
 import re
 import sqlite3
@@ -176,6 +177,22 @@ def _clean(table: str, values: dict) -> dict:
     if unknown := [k for k in values if k not in cols]:
         raise ValueError(tr("data.noColumn", table=table, unknown=", ".join(unknown), columns=", ".join(cols)))
     return {k: _value(k, cols[k], v) for k, v in values.items()}
+
+
+def start_day(root: Path = ROOT) -> str:
+    """The day the owner asked to start from, or nothing. Until then no date can be earlier, whoever writes it."""
+    p = root / "company/company.json"
+    return json.loads(p.read_text(encoding="utf-8")).get("start_on", "") if p.exists() else ""
+
+
+def _not_before(table: str, row: dict, first: str) -> dict:
+    """Moves to the start day what would fall earlier. A bill's day is the real one: neither it nor its task moves."""
+    if table == "tasks" and row["status"] != "done" and row["start"] < first and not row["about"].startswith("bills:"):
+        lasts = date.fromisoformat(row["due"] or row["start"]) - date.fromisoformat(row["start"])
+        return {**row, "start": first, "due": (date.fromisoformat(first) + max(lasts, timedelta())).isoformat()}
+    when = {"content": "date", "customers": "next_date", "experiments": "measure_on"}.get(table)
+    live = when and (row["status"] == "planned" if table == "content" else not row.get("result"))
+    return {**row, when: first} if live and row[when] and row[when] < first else row
 
 
 def _task(t: dict, everything: list[dict], today: str) -> dict:
@@ -343,6 +360,9 @@ def add(table: str, values: dict, root: Path = ROOT, today: date | None = None, 
     for k, t in cols.items():  # what is required and did not come
         if row[k] == "" and (t in ("!", "unique", "date!", "amount") or isinstance(t, list)):
             _value(k, t, "")
+    first = max(day, start_day(root))
+    if first > day:
+        row = _not_before(table, row, first)
     if table == "tasks":
         row = _task({**row, "created": datetime.now().isoformat(timespec="seconds")}, read(table, root, c), day)
     if table == "activity":
@@ -374,6 +394,9 @@ def change(table: str, ident: str, values: dict, root: Path = ROOT, today: date 
         given = {"next_step": "", "next_date": "", **given}
     before, was, day = row.get("stage"), row.get("status"), (today or date.today()).isoformat()
     row.update(given)
+    first = max(day, start_day(root))
+    if first > day:
+        row = _not_before(table, row, first)
     if table == "tasks":
         _task(row, everything, day)
     if table == "activity":
@@ -386,7 +409,7 @@ def change(table: str, ident: str, values: dict, root: Path = ROOT, today: date 
     if table in REMINDERS:
         _reminder(table, row, c, root, day)
     if table == "tasks" and row["status"] in FINISHED and was != row["status"]:
-        _bring_forward(row["id"], c, root, day)
+        _bring_forward(row["id"], c, root, first)
     if table == "content":
         _piece(row, c, root, day)
     if table == "customers" and row["stage"] != before:  # when they moved on is written down

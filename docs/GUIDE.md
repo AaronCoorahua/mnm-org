@@ -25,6 +25,9 @@ It changes the screens and the language the agents answer and write in. If a cus
 
 The names of folders, tables and commands are the same in every language.
 
+## Starting another day
+If you are going away or want to start later, tell Coordination: “move everything to start on January 2”. What was earlier moves to that day, and the posts, one per day. Until then nothing counts as late, the routines wait, and no agent can put anything before. The days of your bills do not move.
+
 ## When they work on their own
 You turn it on in Team, Automatic. With the app open, three things happen:
 - **Coordination listens to you:** what you write in “What happened” in a task or in a customer's history is read within seconds. If you ask for something there, it creates the task and whoever it belongs to starts. It does not count towards the limit of 12.

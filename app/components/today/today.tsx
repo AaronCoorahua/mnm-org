@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 import { FirstRun } from "./first-run";
 import { Review } from "./review";
 import { Closing, Answer, askRoutine, useRoutine } from "./routine";
-import { tr, rich, timeText } from "@/lib/i18n";
+import { dateText, tr, rich, timeText } from "@/lib/i18n";
 
 const row = "relative -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-4 rounded-2xl px-3 py-3";
 
@@ -158,7 +158,8 @@ function Day({ o, jobs }: { o: Org; jobs: Job[] }) {
       <div className="mt-9 space-y-10">
         <FirstRun org={o} />
         {advice && <Answer job={advice} />}
-        {upToDate && o.introduced && <p className="text-lg text-muted-foreground">{tr("today.upToDate")}</p>}
+        {o.startsOn && <p className="text-lg text-muted-foreground">{tr("today.startsOn", { day: dateText(o.startsOn, { weekday: "long", day: "numeric", month: "long" }) })}</p>}
+        {upToDate && !o.startsOn && o.introduced && <p className="text-lg text-muted-foreground">{tr("today.upToDate")}</p>}
 
         {(d.turn.length > 0 || o.sent.length > 0) && (
           <Section title={tr("today.yourTurn")} account={d.turn.filter((x) => x.now).length} button={o.sent.length > 0 && <Link href="/?view=sent" replace scroll={false} className="touch-target relative text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:underline">{tr("today.seeSent")}</Link>}>

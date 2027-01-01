@@ -4,9 +4,12 @@ What changes in each version. The format is [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
 ### Added
 - **History is in the main menu.** It was a tab inside Team.
 - The Plan shows your customers' next steps next to your tasks, and what each agent left for you to review.
+- **A start day.** Tell Coordination “move everything to start on January 2” and it is kept: what was earlier moves, the routines wait and nothing written later can fall before. Until now it moved the dates one by one and they could go back.
 - If there are two drafts for the same customer, the app says which one is newer, and the agents change the one that exists instead of writing another.
 
 ### Changed
@@ -15,6 +18,7 @@ What changes in each version. The format is [Keep a Changelog](https://keepachan
 - “What to do”, in a task of yours, is shown as text to read. Click Edit to change it.
 
 ### Fixed
+- Drafts of posts kept their old day written inside when the calendar changed. The check now asks for it to be taken out.
 - Clicking something to review on Today, or something already sent, opened nothing.
 - In Spanish, some dates read oddly: “Hasta el mañana” instead of “Mañana”.
 
@@ -79,7 +83,8 @@ First version.
 - A guided first run and a made-up company to try it with.
 - Windows, macOS and Linux.
 
-[Unreleased]: https://github.com/AaronCoorahua/mnm-org/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/AaronCoorahua/mnm-org/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/AaronCoorahua/mnm-org/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/AaronCoorahua/mnm-org/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/AaronCoorahua/mnm-org/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/AaronCoorahua/mnm-org/compare/v0.1.0...v0.2.0

@@ -155,7 +155,7 @@ def draft_line(x: dict, today: date) -> str:
 def agenda(root: Path = ROOT, today: date | None = None) -> list[dict]:
     """What only the owner can do, in the order it is worth doing. Today, the Plan and `status` all take it from here, so that nobody tells them to start with something else.
 
-    Each thing appears once: a customer's next step carries its draft. `now` is what can be done today; the rest comes in the next days.
+    Each thing appears once: a customer's next step carries its draft. `now` is what can be done today; the rest comes later, like a post on the day it is published.
     First the important customers closest to buying, then by date, and last what is low priority or was replaced by something newer."""
     today = today or date.today()
     now, limit = today.isoformat(), (today + timedelta(days=SOON)).isoformat()
@@ -181,7 +181,7 @@ def agenda(root: Path = ROOT, today: date | None = None) -> list[dict]:
         rows.append({"kind": "task", "id": x["id"], "title": x["title"], "company": about["company"] if about else "", "date": x["due"] if x["start"] <= now else x["start"], "now": x["start"] <= now, "file": "", "rank": rank(about) if about else 1})
     for b in letters:
         h, piece = b["header"], pieces.get(b["header"].get("piece"), {})
-        rows.append({"kind": "draft", "id": b["file"], "title": h.get("subject") or piece.get("hook", ""), "company": h.get("company", ""), "date": piece.get("date", ""), "now": True, "file": b["file"], "rank": 2 if b.get("newer") else 1})
+        rows.append({"kind": "draft", "id": b["file"], "title": h.get("subject") or piece.get("hook", ""), "company": h.get("company", ""), "date": piece.get("date", ""), "now": piece.get("date", "") <= now, "file": b["file"], "rank": 2 if b.get("newer") else 1})
     kinds = ("customer", "task", "draft")
     rows.sort(key=lambda x: (not x["now"], *((x["rank"], x["date"] or now) if x["now"] else (x["date"], x["rank"])), kinds.index(x["kind"])))
     return [{k: v for k, v in x.items() if k != "rank"} for x in rows]
@@ -668,6 +668,10 @@ def test() -> None:
             os.utime(a / "drafts" / name, (1798000000 + n, 1798000000 + n))
         got = agenda(a, date(2026, 12, 27))
         assert [(x["title"], x["now"], x["file"]) for x in got] == [("Send how it went", True, "new.md"), ("Call Warm", True, ""), ("Pay", True, ""), ("First try", True, "old.md"), ("Ask Ben", False, "")], got
+        # A post waits for its day: it does not go before what is due sooner.
+        post = base.add("content", {"hook": "A post", "date": "2027-01-11"}, a, date(2026, 12, 27))
+        (a / "drafts/post.md").write_text(f"---\ntype: post\npiece: {post}\n---\nHi.", encoding="utf-8")
+        assert [x["title"] for x in agenda(a, date(2026, 12, 27))][-2:] == ["Ask Ben", "A post"]
         t = status(a, date(2026, 12, 27))
         assert "1. Hot: Send how it went, for 2026-12-28. The draft is ready: new.md" in t and "old.md: message, to Ana, hot, “First try”" in t and "Replaced: new.md is newer" in t and "Starts on 2026-12-28: 5. Research (sales)" in t, t
         base.change("tasks", "2", {"status": "done", "result": "Paid by transfer"}, a, date(2026, 12, 27))

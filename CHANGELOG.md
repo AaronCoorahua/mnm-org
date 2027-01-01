@@ -4,7 +4,7 @@ What changes in each version. The format is [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-31
+## [0.3.0] - 2027-01-01
 
 ### Added
 - **English and Spanish.** The first time, Today asks which language you work in, and you change it whenever you like at the bottom left. The screens, the answers of the scripts, a new company's templates and the language your agents write in all follow it.

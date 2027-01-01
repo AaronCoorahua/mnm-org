@@ -36,7 +36,9 @@ export type JobDetail = Job & { turns: Turn[] };
 
 /** Something the check found. Its id is the same in every language. */
 export type Warning = { id: string; text: string };
-export type Draft = { file: string; date: string; header: Record<string, string>; body: string; warnings?: Warning[] };
+export type Draft = { file: string; date: string; header: Record<string, string>; body: string; warnings?: Warning[]; /** A later letter to the same customer: only one should go out. */ newer?: string };
+/** Something only the owner can do. scripts/org.py puts them in order, and the agents read that same list. */
+export type AgendaItem = { kind: "customer" | "task" | "draft"; /** The customer's or the task's number, or the draft's file. */ id: string; title: string; company: string; date: string; /** It can be done today; the rest comes in the next days. */ now: boolean; file: string };
 /** Something that happened with a customer. `customer` is their number. */
 export type Activity = { id: string; what: string; customer: string; date: string; type: "note" | "email" | "message" | "reply" | "call" | "meeting" | "stage"; who: Person };
 export type Customer = { id: string; company: string; tax_id: string; type: string; contact: string; role: string; contact_info: string; origin: string; stage: string; last_contact: string; next_step: string; next_date: string; note: string; priority: string; lost_reason: string;  profile?: string };
@@ -52,7 +54,7 @@ export type Lesson = { id: string; lesson: string; agent: AgentId | "all"; reaso
 export type Pace = { what: string; count: number; goal: number; scheduled: number };
 /** Something one left for another: a file, a brief or a text to approve. */
 export type Handover = { from: Person; to: Person; what: string; t: number; path?: string; job?: string; task?: string };
-export type Org = { /** Your company's name. */ company: string; /** You already told what it does. */ introduced: boolean; /** It has the made-up data on. */ example: boolean; /** The one you chose; nothing until you do. */ language?: string; models: Record<AgentId, string>; tasks: Task[]; content: Piece[]; pace: Pace[]; goal: string; today: string; drafts: Draft[]; sent: Draft[]; /** Everything that can be opened today. */ files: string[]; customers: Customer[]; /** Latest first. */ activity: Activity[]; stages: string[]; /** Latest first. */ memory: Lesson[]; /** The dates of what you corrected and nobody has turned into a lesson yet. */ toLearn: string[] };
+export type Org = { /** Your company's name. */ company: string; /** You already told what it does. */ introduced: boolean; /** It has the made-up data on. */ example: boolean; /** The one you chose; nothing until you do. */ language?: string; models: Record<AgentId, string>; tasks: Task[]; content: Piece[]; pace: Pace[]; goal: string; today: string; /** In the order it is worth doing. */ agenda: AgendaItem[]; drafts: Draft[]; sent: Draft[]; /** Everything that can be opened today. */ files: string[]; customers: Customer[]; /** Latest first. */ activity: Activity[]; stages: string[]; /** Latest first. */ memory: Lesson[]; /** The dates of what you corrected and nobody has turned into a lesson yet. */ toLearn: string[] };
 export type FileInfo = { path: string; date: number };
 export type AgentDetail = { /** The built-in instructions. */ base: string; /** The ones the company added. */ own: string; files: FileInfo[] };
 /** The folders of what the company sells, and the ones that could be linked. */

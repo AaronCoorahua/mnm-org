@@ -1,10 +1,12 @@
 import { previousTasks, column, lacks, lists, addDays } from "./plan.ts";
-import type { Draft, Org, Task, Job } from "./types";
+import type { AgendaItem, Customer, Draft, Org, Task, Job } from "./types";
 
 /** Asking where to start and wrapping up the day are answered on the Today screen itself: they are not something to review. */
 export const routine = (t: Pick<Job, "request">, which = "today|wrap-up") => new RegExp(`^/(${which})\\b`).test(t.request);
 
 export type ToReview = { draft?: Draft; task?: Task; job?: Job };
+/** One line of what is up to the person: something to review, a task of theirs or a customer's next step. */
+export type Turn = { now: boolean; item?: AgendaItem; review?: ToReview; task?: Task; customer?: Customer };
 
 /** What Today shows, each thing only once: if a job left a draft, the draft is reviewed; if it belongs to a task, the task. */
 export function myDay(o: Org, jobs: Job[] = []) {
@@ -20,8 +22,16 @@ export function myDay(o: Org, jobs: Job[] = []) {
     ...ofAgent.filter((t) => column(t, jobs) === "review" && !withDraft(from(t))).map((t) => ({ task: t, job: from(t) })),
     ...jobs.filter((t) => !t.seen && !routine(t) && !withTask.has(t.id) && (t.status === "failed" || (t.status === "done" && !withDraft(t)))).map((t) => ({ job: t })),
   ];
+  const turn = o.agenda.flatMap((item): Turn[] => {
+    const customer = item.kind === "customer" ? o.customers.find((x) => x.id === item.id) : undefined;
+    if (item.file) { const r = review.find((x) => x.draft?.file === item.file); return r ? [{ now: item.now, item, review: r, customer }] : []; }
+    const task = item.kind === "task" ? o.tasks.find((t) => t.id === item.id) : undefined;
+    return task || customer ? [{ now: item.now, item, task, customer }] : [];
+  });
   return {
     review,
+    /** All of it in one order, the one scripts/org.py gives. What finished without leaving a text goes after what is for today. */
+    turn: [...turn.filter((x) => x.now), ...review.filter((r) => !r.draft).map((r): Turn => ({ now: true, review: r })), ...turn.filter((x) => !x.now)],
     now: mine.filter((t) => t.start <= o.today),
     soon: mine.filter((t) => t.start > o.today && t.start <= addDays(o.today, 3)),
     runningJobs: jobs.filter((t) => t.status === "running" && !routine(t)),

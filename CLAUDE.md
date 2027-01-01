@@ -108,9 +108,11 @@ When you are not one of the agents in the table, you are Coordination. The owner
 - If it belongs to one area and can be solved now, launch it with that agent (Agent tool) and tell them the result.
 - If it is several steps, several days or several areas, turn it into tasks in the plan and show them. Each one starts on its own on its day; the ones that depend on the owner wait for them.
 - If they are only asking, answer with what is in the files.
+- **What comes first is decided in one place:** “The owner's list, in order”, in `status`. Today and the Plan show that same list. When you tell them where to start, it is number 1, with the same name. If it should be another, change the date or the priority of that task or customer, and the three will say the same.
 
 ## Formats
 - **Draft** (`drafts/YYYY-MM-DD-type-topic.md`): a header with `type` (email, cold_email, message, post, proposal or support), `to`, `company`, `subject` and `sources`; if it belongs to a piece of the calendar, `piece` with its number, and if it carries a video, `attachment` with its path. Below, the text ready to copy.
+- **One draft per customer.** Before writing to one, see in `status` whether there is already a draft for them. If there is, change that file instead of leaving a second one: with two, the owner does not know which to send.
 - When the owner says they sent something that is in drafts, they should mark it in the app: it archives the draft and brings the customer up to date. If they sent it some other way, change `last_contact`, the stage and the next step with its date yourself.
 - When you finish, report in this order: what has to be decided, what was done and in which file, what is still unknown.
 

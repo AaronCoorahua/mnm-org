@@ -7,7 +7,7 @@ import type { Org, Task, Job } from "../lib/types.ts";
 
 const task = (x: Partial<Task>): Task => ({ id: "1", title: "x", assignee: "sales", requester: "coordinator", status: "todo", start: "2026-12-28", due: "2026-12-28", depends_on: "", brief: "", note: "", result: "", job: "", finished: "", created: "", fixed: "no", ...x });
 const job = (x: Partial<Job>): Job => ({ id: "a", agent: "sales", team: ["sales"], request: "hi", start: 0, end: 1000, status: "done", files: [], steps: 1, fromApp: true, unattended: false, seen: false, engine: "claude", attempt: 1, corrected: false, ...x });
-const org = (x: Partial<Org>) => ({ tasks: [], today: "2026-12-28", goal: "", drafts: [], sent: [], customers: [], stages: [], ...x }) as unknown as Org;
+const org = (x: Partial<Org>) => ({ tasks: [], today: "2026-12-28", goal: "", agenda: [], drafts: [], sent: [], customers: [], stages: [], ...x }) as unknown as Org;
 const draft = { file: "b.md", date: "", header: {}, body: "" };
 const keys = (d: ReturnType<typeof myDay>) => d.review.map((r) => [r.draft?.file, r.task?.id, r.job?.id]);
 
@@ -30,6 +30,15 @@ test("mine: what is due, what is coming, and never what waits for someone else",
   const d = myDay(org({ tasks: [task({ id: "1", assignee: "owner" }), task({ id: "2", assignee: "owner", start: "2026-12-30" }), task({ id: "3", assignee: "owner", depends_on: "1" }), task({ id: "4", assignee: "owner", start: "2027-02-01" }), task({ id: "5" }), task({ id: "6", job: "z", status: "todo" }), task({ id: "7", start: "2027-01-02" })] }), []);
   assert.deepEqual([d.now, d.soon, d.lists, d.failedOnes].map((l) => l.map((t) => t.id)), [["1"], ["2"], ["5"], ["6"]]);
   assert.equal(d.next?.id, "7");
+});
+
+test("what is up to you has one order: the list the agents read too", () => {
+  const item = (x: object) => ({ kind: "customer", id: "1", title: "Send how it went", company: "Hot", date: "2026-12-29", now: true, file: "", ...x });
+  const o = org({ customers: [{ id: "1", company: "Hot" }] as Org["customers"], drafts: [draft], tasks: [task({ id: "9", assignee: "owner" }), task({ id: "8", assignee: "owner", start: "2026-12-29" })], agenda: [item({ file: "b.md" }), item({ kind: "task", id: "9" }), item({ kind: "task", id: "8", now: false })] as Org["agenda"] });
+  const names = (jobs: Job[]) => myDay(o, jobs).turn.map((x) => x.review?.draft?.file ?? x.task?.id ?? x.review?.job?.id);
+  assert.deepEqual(names([job({ id: "loose" })]), ["b.md", "9", "loose", "8"]);
+  // While an agent is fixing the text, it is not offered.
+  assert.deepEqual(names([job({ status: "running", request: "fix drafts/b.md" })]), ["9", "8"]);
 });
 
 test("how long it usually takes and with which model", () => {

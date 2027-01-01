@@ -27,7 +27,7 @@ function List({ jobs }: { jobs: Job[] }) {
   );
 }
 
-const Skeleton = () => (
+export const FeedLoading = () => (
   <Loading>
     {[0, 1, 2].map((i) => <span key={i} className="flex gap-3 border-b py-6"><span className="size-11 shrink-0 rounded-full bg-muted" /><span className="flex-1 space-y-3 pt-1"><Bar className="w-28" /><Bar /><Bar className="w-2/3" /></span></span>)}
   </Loading>
@@ -65,7 +65,7 @@ export function Feed({ from }: { from?: AgentId }) {
         </div>
       )}
       {error && !data ? <p className="py-14 text-center text-muted-foreground">{error.message}</p>
-        : !list ? <Skeleton />
+        : !list ? <FeedLoading />
           : list.length ? <List jobs={list} />
             : <p className="py-14 text-center text-muted-foreground">{query ? tr("feed.nothingWith", { q: q.trim() }) : chosen ? tr("feed.nothingYet", { name: agent(chosen).name }) : tr("feed.empty")}</p>}
     </section>

@@ -6,12 +6,15 @@ import { toast } from "sonner";
 import { AgentButton } from "@/components/common/agent-button";
 import { Face } from "@/components/common/face";
 import { Box } from "@/components/common/box";
+import { RichText } from "@/components/common/rich-text";
 import { useAsk } from "@/components/job/ask";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { SheetTitle } from "@/components/ui/sheet";
 import { PEOPLE, person, splitCommand } from "@/lib/agents";
-import { writeTask, useJobs } from "@/lib/api";
+import { useAddress } from "@/lib/address";
+import { nameOf } from "@/lib/content";
+import { writeTask, useJobs, useOrg } from "@/lib/api";
 import { day, willRead, whoIsNext } from "@/lib/phrases";
 import { column, lacks } from "@/lib/plan";
 import type { AgentId, Task } from "@/lib/types";
@@ -35,6 +38,9 @@ export function TaskCard({ task: t, allTasks, today, onLeave }: { task?: Task; a
   const { data: jobs } = useJobs();
   const [d, setD] = useState<DataInfo>(() => (t ? { title: t.title, assignee: t.assignee, start: t.start, due: t.due, depends_on: t.depends_on, fixed: t.fixed, brief: t.brief, note: t.note, result: t.result } : { title: "", assignee: "sales", start: today, due: today, depends_on: "", fixed: "no", brief: "", note: "", result: "" }));
   const [listening, setListening] = useState(false); // The text is still changing while talking: it is not saved halfway.
+  const [editing, setEditing] = useState(false); // What you have to do is for reading; it is changed only if you ask.
+  const { data } = useOrg();
+  const [, put] = useAddress();
   const update = (x: Partial<DataInfo>) => setD((v) => ({ ...v, ...x }));
   const ask = useAsk();
   const help = t && splitCommand(t.brief);
@@ -43,6 +49,8 @@ export function TaskCard({ task: t, allTasks, today, onLeave }: { task?: Task; a
   const fromOthers = own && t?.note && t.requester !== "owner"; // Whoever asked wrote it: it is read, and what happened goes separately.
   const waitsFor = d.depends_on.split(",").filter(Boolean);
   const col = t && column(t, jobs);
+  const files = col === "review" ? jobs?.find((x) => x.id === t!.job)?.files : undefined;
+  const left = data?.drafts.filter((b) => files?.includes(`drafts/${b.file}`)) ?? [];
   const missing = t ? lacks({ ...t, depends_on: d.depends_on }, allTasks) : [];
   const waiting = t ? allTasks.filter((x) => x.depends_on.split(",").includes(t.id)) : [];
 
@@ -94,7 +102,9 @@ export function TaskCard({ task: t, allTasks, today, onLeave }: { task?: Task; a
         )}
       </div>
 
-      {(!own || Boolean(t?.brief && !t.brief.startsWith("/"))) && <Box label={own ? tr("task.whatToDo") : tr("task.whatToSay")} current={d.brief} put={(x) => update({ brief: x })} onVoiceChange={setListening} hint={d.title || tr("task.emptyMeansTitle")} />}
+      {left.length > 0 && <div className="space-y-1.5"><p className="text-muted-foreground">{tr("task.left")}</p>{left.map((b) => <button key={b.file} type="button" onClick={() => put({ draft: b.file, task: undefined })} className="block w-full rounded-xl border px-3 py-2.5 text-left font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">{nameOf(b, data!.content) ?? tr("common.untitled")}</button>)}</div>}
+      {own && t && !editing ? Boolean(t.brief && !t.brief.startsWith("/")) && <div className="space-y-1.5"><div className="flex items-center justify-between gap-3"><p className="text-muted-foreground">{tr("task.whatToDo")}</p><button type="button" aria-label={tr("task.editWhatToDo")} onClick={() => setEditing(true)} className="touch-target relative text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:underline">{tr("common.edit")}</button></div><RichText className="[&_li]:whitespace-pre-line [&_p]:whitespace-pre-line">{d.brief}</RichText></div>
+        : (!own || editing) && <Box focusNow={own && editing} label={own ? tr("task.whatToDo") : tr("task.whatToSay")} current={d.brief} put={(x) => update({ brief: x })} onVoiceChange={setListening} hint={d.title || tr("task.emptyMeansTitle")} />}
       {fromOthers ? <div className="space-y-1.5"><p className="text-muted-foreground">{tr("task.noteFrom", { name: person(t.requester).name })}</p><p className="rounded-xl bg-muted px-3 py-2.5 break-words whitespace-pre-wrap">{t.note}</p></div>
         : (!own || !t || t.note) && <Box label={tr("common.notes")} current={d.note} put={(x) => update({ note: x })} onVoiceChange={setListening} hint={own ? tr("task.noteHint") : waiting.length ? tr("task.willReadIt", { name: person(waiting[0].assignee).name }) : tr("task.noteHint")} />}
       {own && t && <Box label={tr("task.whatHappened")} current={d.result} put={(x) => update({ result: x })} onVoiceChange={setListening} hint={waiting.length ? tr("task.willReadIt", { name: person(waiting[0].assignee).name }) : tr("task.noteHint")} />}

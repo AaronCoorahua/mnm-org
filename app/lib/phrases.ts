@@ -41,6 +41,13 @@ export function shortDay(at: number | string, now = Date.now()): string {
 /** Like `shortDay`, for the middle of a sentence: “tomorrow”, “Dec 29”. */
 export const shortDayInside = (at: number | string, now = Date.now()) => near(daysAway(at, now))?.toLowerCase() ?? shortDay(at, now);
 
+/** When something is due, said from today: “Today”, “Tomorrow”, “Was due Dec 29”, “Due Jan 4”. */
+export function dueText(f: string, today: string): string {
+  if (f === today) return tr("time.today");
+  const n = daysAway(f, new Date(`${today}T12:00:00`).getTime());
+  return n === 1 ? tr("time.tomorrow") : n === -1 ? tr("today.wasDueYesterday") : tr(n < 0 ? "today.wasDue" : "today.until", { day: shortDay(f) });
+}
+
 /** “claude-sonnet-5-6” becomes “Claude Sonnet 5.6”. */
 export const modelName = (m: string) => isEngine(m) ? engine(m).name : m.split("-").map((x) => capitalize(x)).join(" ").replace(/(\d) (?=\d)/g, "$1.");
 

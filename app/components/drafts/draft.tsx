@@ -18,7 +18,7 @@ import { whoIsNext } from "@/lib/phrases";
 import type { ToReview } from "@/lib/today";
 import type { Draft as Type } from "@/lib/types";
 import { value, ownerOf, addressOf, recipient, draftType } from "./types";
-import { tr } from "@/lib/i18n";
+import { rich, tr } from "@/lib/i18n";
 
 const field = "w-full resize-none rounded-2xl border bg-transparent px-4 py-3 outline-none focus:border-foreground/30";
 
@@ -54,6 +54,7 @@ export function Draft({ draft: b, sent, from, onLeave }: { draft: Type; sent: bo
   const post = b.header.type === "post";
   const { data } = useOrg();
   const customer = data?.customers.find((a) => a.company.toLowerCase() === b.header.company?.trim().toLowerCase());
+  const newer = data?.drafts.find((x) => x.file === b.newer);
   const target = addressOf(b.header.to) || addressOf(customer?.contact_info);
   const exits = data && pieceLeaves(b, data.content, data.today);
   const video = /^videos\/[\w/-]+\.mp4$/.test(b.header.attachment ?? "") ? `/api/files?path=${encodeURIComponent(b.header.attachment)}` : undefined;
@@ -82,6 +83,7 @@ export function Draft({ draft: b, sent, from, onLeave }: { draft: Type; sent: bo
     <motion.article initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex min-h-full flex-col">
       <SheetTitle className="mb-5 pr-10 font-normal text-muted-foreground">{sent ? tr("draft.sentAlready", { type: draftType(b) }) : forWhom ? tr("draft.for", { type: draftType(b), who: forWhom }) : draftType(b)}{exits && !sent && <span className="block font-medium text-foreground">{exits}</span>}</SheetTitle>
       <div className="flex-1">
+        {mode === "view" && newer && !sent && <p className="mb-5 rounded-2xl bg-muted px-4 py-3">{rich("draft.newer", { title: newer.header.subject || draftType(newer), go: (x) => <Link href={`/?draft=${encodeURIComponent(newer.file)}`} className="font-medium underline underline-offset-4">{x}</Link> })}</p>}
         {mode === "edit" ? (
           <div className="space-y-3">
             {!post && <input value={subject} onChange={(e) => setSubject(e.target.value)} aria-label={tr("draft.subject")} className={field} />}

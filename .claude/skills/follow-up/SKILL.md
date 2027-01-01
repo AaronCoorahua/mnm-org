@@ -12,7 +12,7 @@ Follow up. Request: $ARGUMENTS (if it does not say which, the ones with a step d
 
 For each one:
 1. Read their row, `python scripts/org.py list activity --customer THEIR_NUMBER` and their profile in `sales/profiles/`.
-2. If there is already a draft for that customer in `drafts/` or an open task in the plan, do not make another.
+2. If there is already a draft for that customer (“Drafts” above says who each one is for) or an open task in the plan, do not make another. If what happened since then makes the draft old, change that same file.
 3. Decide what is due:
    - **We already talked:** leave in `drafts/` a short message that picks up what they said, in their words. Type `email` or `message`.
    - **They were written to cold and did not answer:** they are not chased. Change the next step to the best way left (an introduction, an event) or leave it without a date and say why.

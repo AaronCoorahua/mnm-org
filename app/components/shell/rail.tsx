@@ -1,5 +1,5 @@
 "use client";
-import { Building2, House, Plus, SquareKanban, UsersRound, type LucideIcon } from "lucide-react";
+import { Building2, History, House, Plus, SquareKanban, UsersRound, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -68,9 +68,10 @@ export function Rail() {
         <Image src="/icon.svg" alt="" width={32} height={32} priority unoptimized />
         <span className="hidden text-lg font-semibold tracking-tight xl:inline">MNM Org</span>
       </Link>
-      <LinkTo to="/" icon={House} account={d && d.review.length + d.now.length}>{tr("nav.today")}</LinkTo>
+      <LinkTo to="/" icon={House} account={d && d.turn.filter((x) => x.now).length}>{tr("nav.today")}</LinkTo>
       <LinkTo to="/plan" icon={SquareKanban}>{tr("nav.plan")}</LinkTo>
       <LinkTo to="/customers" icon={Building2} className="max-md:order-2">{tr("nav.customers")}</LinkTo>
+      <LinkTo to="/history" icon={History} className="max-md:order-2">{tr("nav.history")}</LinkTo>
       <LinkTo to="/team" icon={UsersRound} className="max-md:order-2">{tr("nav.team")}</LinkTo>
       <button type="button" aria-label={tr("nav.ask")} onClick={() => ask()} className={cn("flex h-12 items-center justify-center gap-3 rounded-full bg-primary font-semibold text-primary-foreground outline-none transition-[background-color,transform] hover:bg-brand-hover focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95 max-md:order-1 max-md:mx-2 max-md:w-12 md:mt-5", inToday && "md:hidden")}><Plus className="size-5" strokeWidth={2.4} /><span className="hidden xl:inline">{tr("nav.ask")}</span></button>
       <PlanUsage />

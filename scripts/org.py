@@ -30,6 +30,7 @@ import ast
 import csv
 import json
 import operator
+import os
 import re
 import sys
 from collections import Counter
@@ -87,6 +88,7 @@ def status(root: Path = ROOT, today: date | None = None) -> str:
         if x["stage"] not in ("to_research", "to_contact") and not as_date(x["next_date"]):
             s.append(f"- No next step with a date: {x['company']} ({x['stage']})")
 
+    s += ["", "## The owner's list, in order", "The app shows them this same list. It is today's except where it says a later day.", *(owner_list(root, today) or ["Nothing waiting for them."])]
     s += ["", "## Plan", *plan(root, today)]
     s += ["", "## Pace", *[f"- {x['what']}: {x['count']} of {x['goal']} this week" + (f", {x['scheduled']} more scheduled" if x["scheduled"] else "") for x in pace(root, today)], *gaps(root, today)]
 
@@ -119,9 +121,88 @@ def status(root: Path = ROOT, today: date | None = None) -> str:
     s += [f"- {t}: {c} time(s)" for t, c in Counter(x["topic"] or x["request"] for x in requests).most_common(5)] or ["No open requests."]
 
     s += ["", "## Drafts: waiting for the owner's decision"]
-    waiting = sorted((root / "drafts").glob("*.md"))
-    s += [f"- {p.name} ({(today - datetime.fromtimestamp(p.stat().st_mtime).date()).days} days ago)" for p in waiting] or ["Nothing pending."]
+    s += [draft_line(x, today) for x in drafts(root)] or ["Nothing pending."]
+    s += ["", "## What happened lately", *(lately(root, today) or ["Nothing in the last three days."])]
     return "\n".join(s)
+
+
+SOON = 3  # days ahead that are already worth seeing
+LETTERS = ("email", "cold_email", "message")
+NEAR = ("talking", "demo", "trial", "customer")  # closest to buying, or already buying
+
+
+def drafts(root: Path = ROOT) -> list[dict]:
+    """What is waiting in drafts/, latest first. `newer` is the letter that came after it for the same customer: only one of the two should go out."""
+    found, last = [], {}
+    for p in sorted((root / "drafts").glob("*.md"), key=lambda p: (p.stat().st_mtime, p.name), reverse=True):
+        header, body = parts(p.read_text(encoding="utf-8-sig"))
+        x = {"file": p.name, "date": datetime.fromtimestamp(p.stat().st_mtime).isoformat(), "header": header, "body": body.strip()}
+        who = header.get("company", "").lower()
+        if who and header.get("type") in LETTERS:
+            if who in last:
+                x["newer"] = last[who]
+            last.setdefault(who, p.name)
+        found.append(x)
+    return found
+
+
+def draft_line(x: dict, today: date) -> str:
+    h, days = x["header"], (today - date.fromisoformat(x["date"][:10])).days
+    about = ", ".join(v for v in (h.get("type"), f"to {h['to']}" if h.get("to") else "", h.get("company"), f"“{h['subject']}”" if h.get("subject") else "") if v)
+    return f"- {x['file']}: {about or 'no header'} ({days} days ago)" + (f". Replaced: {x['newer']} is newer and goes to the same customer. Only one should go out." if x.get("newer") else "")
+
+
+def agenda(root: Path = ROOT, today: date | None = None) -> list[dict]:
+    """What only the owner can do, in the order it is worth doing. Today, the Plan and `status` all take it from here, so that nobody tells them to start with something else.
+
+    Each thing appears once: a customer's next step carries its draft. `now` is what can be done today; the rest comes in the next days.
+    First the important customers closest to buying, then by date, and last what is low priority or was replaced by something newer."""
+    today = today or date.today()
+    now, limit = today.isoformat(), (today + timedelta(days=SOON)).isoformat()
+    letters, pieces, rows = drafts(root), {x["id"]: x for x in base.read("content", root)}, []
+    tasks = {x["id"]: x for x in base.read("tasks", root)}
+    waits = lambda t: any(tasks[i]["status"] != "done" for i in t["depends_on"].split(",") if i in tasks)  # noqa: E731
+    mine = [x for x in tasks.values() if x["assignee"] == "owner" and x["status"] != "done" and not waits(x) and x["start"] <= limit]
+    customers = [x for x in base.read("customers", root) if x["stage"] not in CLOSED]
+    rank = lambda x: 2 if x["priority"] == "low" else 0 if x["priority"] == "high" and x["stage"] in NEAR else 1  # noqa: E731
+    names = lambda task, x: re.search(rf"(?<!\w){re.escape(x['company'])}(?!\w)", task["title"], re.I)  # noqa: E731
+    for x in customers:
+        letter = next((b for b in letters if b["header"].get("company", "").lower() == x["company"].lower() and b["header"].get("type") != "post"), None)
+        # If a task of theirs already names the customer, the task is the next step: it is not said twice.
+        due = x["next_date"] if x["next_step"] and as_date(x["next_date"]) and x["next_date"] <= limit and not any(names(t, x) for t in mine) else ""
+        if letter:
+            letters.remove(letter)
+        elif not due or x["stage"] in ("to_research", "to_contact"):
+            continue  # Nothing for the owner yet: the first message is prepared by Sales.
+        title = x["next_step"] if due else letter["header"].get("subject", "")
+        rows.append({"kind": "customer", "id": x["id"], "title": title, "company": x["company"], "date": due, "now": bool(letter) or due <= now, "file": letter["file"] if letter else "", "rank": rank(x)})
+    for x in mine:
+        about = next((c for c in customers if names(x, c)), None)
+        rows.append({"kind": "task", "id": x["id"], "title": x["title"], "company": about["company"] if about else "", "date": x["due"] if x["start"] <= now else x["start"], "now": x["start"] <= now, "file": "", "rank": rank(about) if about else 1})
+    for b in letters:
+        h, piece = b["header"], pieces.get(b["header"].get("piece"), {})
+        rows.append({"kind": "draft", "id": b["file"], "title": h.get("subject") or piece.get("hook", ""), "company": h.get("company", ""), "date": piece.get("date", ""), "now": True, "file": b["file"], "rank": 2 if b.get("newer") else 1})
+    kinds = ("customer", "task", "draft")
+    rows.sort(key=lambda x: (not x["now"], *((x["rank"], x["date"] or now) if x["now"] else (x["date"], x["rank"])), kinds.index(x["kind"])))
+    return [{k: v for k, v in x.items() if k != "rank"} for x in rows]
+
+
+def owner_list(root: Path, today: date) -> list[str]:
+    def line(x: dict) -> str:
+        what = {"customer": ": ".join(v for v in (x["company"], x["title"]) if v), "task": f"{x['title']} (task {x['id']})", "draft": f"Review {x['file']}" + (f", “{x['title']}”" if x["title"] else "")}[x["kind"]]
+        late = (today - date.fromisoformat(x["date"])).days if x["date"] else 0
+        when = "" if not x["date"] else f", {late} days late" if late > 0 else ", for today" if not late else f", for {x['date']}"
+        return what + when + (f". The draft is ready: {x['file']}" if x["kind"] == "customer" and x["file"] else "")
+    return [f"{n}. {line(x)}" for n, x in enumerate(agenda(root, today), 1)]
+
+
+def lately(root: Path, today: date) -> list[str]:
+    """What happened with customers and what was finished, so that nobody proposes what is already done."""
+    since, short = (today - timedelta(days=SOON)).isoformat(), lambda t: " ".join(t.split())[:200]
+    names = {x["id"]: x["company"] for x in base.read("customers", root)}
+    happened = [(x["date"], f"{names.get(x['customer'], x['customer'])}, {x['type']}: {short(x['what'])}") for x in base.read("activity", root)]
+    happened += [(x["finished"][:10], f"{x['assignee']} finished “{x['title']}”" + (f": {short(x['result'])}" if x["result"] else "")) for x in base.read("tasks", root) if x["status"] == "done" and x["finished"]]
+    return [f"- {d}. {what}" for d, what in sorted((x for x in happened if x[0] >= since), key=lambda x: x[0], reverse=True)[:15]]
 
 
 PACE = ("post", "video", "outreach", "conversations")
@@ -158,10 +239,11 @@ def gaps(root: Path, today: date) -> list[str]:
 
 
 def plan(root: Path, today: date) -> list[str]:
-    """The open tasks that are already due to start."""
+    """The open tasks that are already due to start, and the ones of the next days."""
     open_ones = [t for t in base.read("tasks", root) if t["status"] != "done"]
     now = [t for t in open_ones if t["start"] <= today.isoformat()]
-    return [f"{len(open_ones)} open, {len(now)} should be under way."] + [f"- {t['id']}. {t['title']} ({t['assignee']}, {t['status']}" + (f", late since {t['due']})" if t["due"] < today.isoformat() else ")") for t in now]
+    soon = [t for t in open_ones if today.isoformat() < t["start"] <= (today + timedelta(days=SOON)).isoformat()]
+    return [f"{len(open_ones)} open, {len(now)} should be under way."] + [f"- {t['id']}. {t['title']} ({t['assignee']}, {t['status']}" + (f", late since {t['due']})" if t["due"] < today.isoformat() else ")") for t in now] + [f"- Starts on {t['start']}: {t['id']}. {t['title']} ({t['assignee']})" for t in soon]
 
 
 def parts(t: str) -> tuple[dict, str]:
@@ -478,7 +560,7 @@ def everything(root: Path = ROOT) -> dict:
     def draft(p: Path) -> dict:
         header, body = parts(p.read_text(encoding="utf-8-sig"))
         return {"file": p.name, "date": datetime.fromtimestamp(p.stat().st_mtime).isoformat(), "header": header, "body": body.strip()}
-    waiting = [{**draft(p), "warnings": check(p, root)} for p in (root / "drafts").glob("*.md")]
+    waiting = [{**x, "warnings": check(root / "drafts" / x["file"], root)} for x in drafts(root)]
     done = [draft(p) for p in (root / "drafts/sent").glob("*.md")]
     by_date = lambda x: x["date"]  # noqa: E731
     return {
@@ -487,7 +569,8 @@ def everything(root: Path = ROOT) -> dict:
         "language": language.chosen(root),
         "introduced": introduced(root),
         "example": (root / MARK).exists(),
-        "drafts": sorted(waiting, key=by_date, reverse=True),
+        "drafts": waiting,
+        "agenda": agenda(root),
         "sent": sorted(done, key=by_date, reverse=True),
         "customers": base.read("customers", root),
         "activity": base.read("activity", root)[::-1],
@@ -573,6 +656,23 @@ def test() -> None:
         customer = lambda n: next(x for x in base.read("customers", r) if x["company"] == n)  # noqa: E731
         t = status(r, date(2026, 12, 27))
         assert "Old, call (7 days late)" in t and "Enough," not in t and "Balance S/ 850.00" in t and "Enough for 8.5 months" in t, t
+        # The owner's list: one order for the app and for the agents, and each thing once.
+        a = r / "agenda"
+        (a / "drafts").mkdir(parents=True)
+        for x in ({"company": "Cold", "stage": "to_contact", "next_step": "Write", "next_date": "2026-12-27"}, {"company": "Hot", "stage": "trial", "priority": "high", "next_step": "Send how it went", "next_date": "2026-12-28"}, {"company": "Warm", "stage": "talking", "next_step": "Call", "next_date": "2026-12-26"}, {"company": "Far", "stage": "talking", "next_step": "Call", "next_date": "2027-02-01"}, {"company": "Gone", "stage": "lost", "lost_reason": "Price", "next_step": "x", "next_date": "2026-12-20"}):
+            base.add("customers", x, a, date(2026, 12, 27))
+        for x in ({"title": "Ask Ben", "assignee": "owner", "start": "2026-12-28", "due": "2026-12-28"}, {"title": "Pay", "assignee": "owner", "start": "2026-12-27", "due": "2026-12-27"}, {"title": "Call Warm", "assignee": "owner", "start": "2026-12-26", "due": "2026-12-26"}, {"title": "Later", "assignee": "owner", "start": "2026-12-27", "due": "2026-12-27", "depends_on": "1"}, {"title": "Research", "assignee": "sales", "start": "2026-12-28", "due": "2026-12-28"}):
+            base.add("tasks", x, a, date(2026, 12, 27))
+        for n, (name, subject) in enumerate((("old.md", "First try"), ("new.md", "How it went"))):
+            (a / "drafts" / name).write_text(f"---\ntype: message\ncompany: hot\nto: Ana\nsubject: {subject}\n---\nHi.", encoding="utf-8")
+            os.utime(a / "drafts" / name, (1798000000 + n, 1798000000 + n))
+        got = agenda(a, date(2026, 12, 27))
+        assert [(x["title"], x["now"], x["file"]) for x in got] == [("Send how it went", True, "new.md"), ("Call Warm", True, ""), ("Pay", True, ""), ("First try", True, "old.md"), ("Ask Ben", False, "")], got
+        t = status(a, date(2026, 12, 27))
+        assert "1. Hot: Send how it went, for 2026-12-28. The draft is ready: new.md" in t and "old.md: message, to Ana, hot, “First try”" in t and "Replaced: new.md is newer" in t and "Starts on 2026-12-28: 5. Research (sales)" in t, t
+        base.change("tasks", "2", {"status": "done", "result": "Paid by transfer"}, a, date(2026, 12, 27))
+        assert "owner finished “Pay”: Paid by transfer" in status(a, date(2026, 12, 27))
+        assert [x["title"] for x in agenda(a, date(2026, 12, 27))].count("Pay") == 0
         b = r / "drafts/a.md"
         good = "---\ntype: email\ncompany: New\nto: a@b.pe\nsubject: The invoices\n---\nHi. The plan costs S/ 290."
         b.write_text(good, encoding="utf-8")
@@ -627,6 +727,8 @@ def main(command: str, rest: list[str]) -> int:
     elif command in ("check", "reading") and rest:
         found = [x["text"] for x in check(Path(rest[0]))] if command == "check" else reading(Path(rest[0]))
         print("\n".join(f"- {x}" for x in found) or tr("org.passes"))
+        if command == "check" and (older := [x["file"] for x in drafts() if x.get("newer") == Path(rest[0]).name]):
+            print(f"There is already another draft for this customer: {', '.join(older)}. If this one replaces it, tell the owner to discard it; next time, change the one that exists.")
         return int(bool(found))
     elif command == "test":
         test()

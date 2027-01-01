@@ -9,7 +9,6 @@ import { useViewer } from "@/components/common/viewer";
 import { AgentButton } from "@/components/common/agent-button";
 import { LanguageMenu } from "@/components/shell/language-menu";
 import { Tabs } from "@/components/common/tabs";
-import { Feed } from "@/components/job/feed";
 import { useAsk } from "@/components/job/ask";
 import { Button } from "@/components/ui/button";
 import { AGREEMENTS, person, PEOPLE } from "@/lib/agents";
@@ -120,16 +119,16 @@ function Mapped() {
 
 export const TeamLoading = () => <div className="px-4 pt-6 lg:px-8 lg:pt-9"><Loading className="flex h-[45px] items-center gap-6 border-b"><Bar className="w-28" /><Bar className="w-20" /><Bar className="w-16" /><Bar className="w-10" /></Loading></div>;
 
-/** The team: how they split the work and everything they have done. */
+/** The team: how they split the work and how each one works. */
 export function Team() {
   const router = useRouter();
   const requested = useSearchParams().get("view");
-  const view = requested === "history" || requested === "automatic" || requested === "project" || requested === "providers" || requested === "usage" ? requested : "map";
+  const view = requested === "automatic" || requested === "project" || requested === "providers" || requested === "usage" ? requested : "map";
   return (
     <div className={cn("px-4 pt-6 lg:px-8 lg:pt-9", view === "map" && "lg:-mb-10 lg:flex lg:h-dvh lg:flex-col")}>
       <h1 className="sr-only">{tr("nav.team")}</h1>
-      <Tabs id="team" current={view} onChange={(v) => router.replace(v === "map" ? "/team" : `/team?view=${v}`, { scroll: false })} options={[{ id: "map", text: tr("team.whoDoesWhat") }, { id: "automatic", text: tr("team.automatic") }, { id: "project", text: tr("team.project") }, { id: "providers", text: tr("team.providers") }, { id: "history", text: tr("history.title") }, { id: "usage", text: tr("team.usage") }]} className="no-scrollbar overflow-x-auto overflow-y-hidden border-b" />
-      {view === "history" ? <div className="mx-auto max-w-[660px] pt-4"><Feed /></div> : view === "automatic" ? <Automatic /> : view === "project" ? <Project /> : view === "providers" ? <Providers /> : view === "usage" ? <Spending /> : <Mapped />}
+      <Tabs id="team" current={view} onChange={(v) => router.replace(v === "map" ? "/team" : `/team?view=${v}`, { scroll: false })} options={[{ id: "map", text: tr("team.whoDoesWhat") }, { id: "automatic", text: tr("team.automatic") }, { id: "project", text: tr("team.project") }, { id: "providers", text: tr("team.providers") }, { id: "usage", text: tr("team.usage") }]} className="no-scrollbar overflow-x-auto overflow-y-hidden border-b" />
+      {view === "automatic" ? <Automatic /> : view === "project" ? <Project /> : view === "providers" ? <Providers /> : view === "usage" ? <Spending /> : <Mapped />}
       {/* The side menu has this on a wide screen. */}
       <LanguageMenu className="mt-8 flex h-11 items-center gap-3 rounded-xl text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden">{tr("nav.language")}</LanguageMenu>
     </div>

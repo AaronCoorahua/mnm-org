@@ -21,8 +21,8 @@ import { SheetTitle } from "@/components/ui/sheet";
 import { AGENTS, person, splitCommand } from "@/lib/agents";
 import { writeTask, useAutomatic, useOrg, useJobs } from "@/lib/api";
 import { nameOf, pieceLeaves } from "@/lib/content";
-import { day, shortDayInside, longDate, humanRequest, whoIsNext, dayInside } from "@/lib/phrases";
-import { myDay, type ToReview } from "@/lib/today";
+import { day, dueText, longDate, humanRequest, whoIsNext, dayInside } from "@/lib/phrases";
+import { myDay, type ToReview, type Turn } from "@/lib/today";
 import type { AgentId, Draft as Type, Org, Person, Task, Job } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { FirstRun } from "./first-run";
@@ -32,11 +32,11 @@ import { tr, rich, timeText } from "@/lib/i18n";
 
 const row = "relative -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-4 rounded-2xl px-3 py-3";
 
-/** A row that can be tapped anywhere and opens something in the panel. `to` is what goes in the address. */
+/** A row that can be tapped anywhere. `to` is where it goes: something in the panel, or another screen. */
 function Row({ face, title, below, to, children }: { face: Person; title: string; below?: React.ReactNode; to: string; children?: React.ReactNode }) {
   return (
     <motion.div layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: -24 }} className={cn(row, "transition-colors hover:bg-muted")}>
-      <Link href={`/?${to}`} replace scroll={false} className="whole-row flex min-w-0 flex-1 items-center gap-4">
+      <Link href={to} replace={to.startsWith("/?")} scroll={!to.startsWith("/?")} className="whole-row flex min-w-0 flex-1 items-center gap-4">
         <Face id={face} px={44} />
         <span className="min-w-0 flex-1"><span className="line-clamp-2 font-medium">{title}</span>{below && <span className="line-clamp-2 text-sm text-muted-foreground">{below}</span>}</span>
       </Link>
@@ -59,7 +59,7 @@ function Mine({ t, today, next }: { t: Task; today: string; next?: Task }) {
       </button>
       <Link href={`/?task=${t.id}`} replace scroll={false} className="whole-row min-w-0 flex-1">
         <span className={cn("line-clamp-2 font-medium", later && "text-muted-foreground")}>{t.title}</span>
-        <span className="line-clamp-2 text-sm text-muted-foreground"><span className={cn(t.due < today && "font-medium text-brand-text")}>{later ? day(t.start) : t.due < today ? tr("today.wasDue", { day: shortDayInside(t.due) }) : t.due === today ? tr("time.today") : tr("today.until", { day: shortDayInside(t.due) })}</span>{next && `. ${tr("today.waits", { name: person(next.assignee).name })}`}</span>
+        <span className="line-clamp-2 text-sm text-muted-foreground"><span className={cn(t.due < today && "font-medium text-brand-text")}>{later ? day(t.start) : dueText(t.due, today)}</span>{next && `. ${tr("today.waits", { name: person(next.assignee).name })}`}</span>
       </Link>
       {command && <AgentButton who={command.agent} className="z-10 max-sm:hidden" onClick={() => ask({ command: command.id, text: rest })}>{tr("today.withHelp")}</AgentButton>}
     </motion.div>
@@ -85,7 +85,22 @@ function Section({ title, account, button, children }: { title: string; account?
 
 /** What a text is and where it goes: “Email to info@customer.com”. */
 const what = (b: Type) => (recipient(b) ? tr("draft.for", { type: draftType(b), who: recipient(b) }) : draftType(b));
-const key = (r: ToReview) => (r.draft ? `b=${encodeURIComponent(r.draft.file)}` : r.job ? `r=${r.job.id}` : `tarea=${r.task!.id}`);
+const key = (r: ToReview) => (r.draft ? `/?draft=${encodeURIComponent(r.draft.file)}` : r.job ? `/?job=${r.job.id}` : `/?task=${r.task!.id}`);
+
+/** One line of what is up to you. The name is the one Coordination uses too: a customer's next step keeps it when its text is ready. */
+function TurnRow({ x, o }: { x: Turn; o: Org }) {
+  if (x.task) return <Mine t={x.task} today={o.today} next={o.tasks.find((y) => y.assignee !== "owner" && y.status === "todo" && y.depends_on.split(",").includes(x.task!.id))} />;
+  const r = x.review, b = r?.draft, due = x.item?.date ?? "";
+  const when = b && pieceLeaves(b, o.content, o.today) || (due && dueText(due, o.today));
+  const late = Boolean(due) && due < o.today;
+  if (b) {
+    const parts = [x.customer?.company, what(b), b.newer ? tr("today.newer") : ""].filter(Boolean).join(". ");
+    return <Row face={ownerOf(b)} title={x.item?.title || nameOf(b, o.content) || r.task?.title || tr("common.untitled")} below={<>{Boolean(b.warnings?.length) && <span className="font-medium text-notice">{tr("today.missing")} </span>}{parts}{when && <>. <span className={cn(late && "font-medium text-brand-text")}>{when}</span></>}</>} to={key(r)} />;
+  }
+  if (r) return <Row face={r.task?.assignee ?? r.job!.agent} title={r.task?.title ?? humanRequest(r.job!.request)} below={r.job?.status === "failed" ? <span className="text-brand-text">{tr("common.couldNotFinish")}</span> : r.job?.reply?.split("\n").filter((l) => !/^\s*(#|\*\*[^*]+\*\*:?\s*$|$)/.test(l))[0]?.replace(/[*#`>|]|^\s*[-\d.]+ /g, "").trim() || tr("today.finishedLook")} to={key(r)} />;
+  return <Row face="owner" title={x.item!.title} below={<>{x.customer!.company}. <span className={cn(late && "font-medium text-brand-text")}>{when}</span></>} to={`/customers?customer=${encodeURIComponent(x.customer!.company)}`} />;
+}
+const turnKey = (x: Turn) => (x.review ? key(x.review) : x.task ? `task-${x.task.id}` : `customer-${x.customer!.id}`);
 
 const frame = "mx-auto max-w-[660px] px-4 pt-6 lg:pt-9";
 
@@ -115,7 +130,7 @@ export function Today() {
   );
 }
 
-/** The whole day, in the order it is worked: review, do your part, put the team to work and wrap up. None of it spends until you tap a button with a face. */
+/** The whole day, in the order it is worked: do your part, put the team to work and wrap up. None of it spends until you tap a button with a face. */
 function Day({ o, jobs }: { o: Org; jobs: Job[] }) {
   const router = useRouter();
   const p = useSearchParams();
@@ -124,7 +139,7 @@ function Day({ o, jobs }: { o: Org; jobs: Job[] }) {
   const d = myDay(o, jobs);
   const leave = () => router.replace("/", { scroll: false });
   const agents = d.lists.map((t) => t.assignee as AgentId);
-  const upToDate = ![d.review, d.now, d.lists, d.failedOnes, d.runningJobs].some((l) => l.length);
+  const upToDate = ![d.turn.filter((x) => x.now), d.lists, d.failedOnes, d.runningJobs].some((l) => l.length);
 
   // What is open in the side panel.
   const file = p.get("draft"), sent = o.sent.find((b) => b.file === file), draft = o.drafts.find((b) => b.file === file) ?? sent;
@@ -145,21 +160,11 @@ function Day({ o, jobs }: { o: Org; jobs: Job[] }) {
         {advice && <Answer job={advice} />}
         {upToDate && o.introduced && <p className="text-lg text-muted-foreground">{tr("today.upToDate")}</p>}
 
-        {(d.review.length > 0 || o.sent.length > 0) && (
-          <Section title={tr("today.toReview")} account={d.review.length} button={o.sent.length > 0 && <Link href="/?view=sent" replace scroll={false} className="touch-target relative text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:underline">{tr("today.seeSent")}</Link>}>
-            {!d.review.length && <p className="py-2 text-muted-foreground">{tr("today.nothing")}</p>}
+        {(d.turn.length > 0 || o.sent.length > 0) && (
+          <Section title={tr("today.yourTurn")} account={d.turn.filter((x) => x.now).length} button={o.sent.length > 0 && <Link href="/?view=sent" replace scroll={false} className="touch-target relative text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:underline">{tr("today.seeSent")}</Link>}>
+            {!d.turn.length && <p className="py-2 text-muted-foreground">{tr("today.nothing")}</p>}
             <AnimatePresence initial={false} mode="popLayout">
-              {d.review.map((r) => (r.draft
-                ? <Row key={key(r)} face={ownerOf(r.draft)} title={nameOf(r.draft, o.content) || r.task?.title || tr("common.untitled")} below={<>{Boolean(r.draft.warnings?.length) && <span className="font-medium text-notice">{tr("today.missing")} </span>}{what(r.draft)}{!r.draft.warnings?.length && pieceLeaves(r.draft, o.content, o.today) && `. ${pieceLeaves(r.draft, o.content, o.today)}`}</>} to={key(r)} />
-                : <Row key={key(r)} face={r.task?.assignee ?? r.job!.agent} title={r.task?.title ?? humanRequest(r.job!.request)} below={r.job?.status === "failed" ? <span className="text-brand-text">{tr("common.couldNotFinish")}</span> : r.job?.reply?.split("\n").filter((l) => !/^\s*(#|\*\*[^*]+\*\*:?\s*$|$)/.test(l))[0]?.replace(/[*#`>|]|^\s*[-\d.]+ /g, "").trim() || tr("today.finishedLook")} to={key(r)} />))}
-            </AnimatePresence>
-          </Section>
-        )}
-
-        {(d.now.length > 0 || d.soon.length > 0) && (
-          <Section title={tr("today.yourTurn")}>
-            <AnimatePresence initial={false} mode="popLayout">
-              {[...d.now, ...d.soon].map((t) => <Mine key={t.id} t={t} today={o.today} next={o.tasks.find((x) => x.assignee !== "owner" && x.status === "todo" && x.depends_on.split(",").includes(t.id))} />)}
+              {d.turn.map((x) => <TurnRow key={turnKey(x)} x={x} o={o} />)}
             </AnimatePresence>
           </Section>
         )}
@@ -172,8 +177,8 @@ function Day({ o, jobs }: { o: Org; jobs: Job[] }) {
                 <div className="min-w-0 flex-1"><Link href={`/t/${t.id}`} className="whole-row font-medium">{o.tasks.find((x) => x.job === t.id)?.title ?? humanRequest(t.request)}</Link><Now job={t} /></div>
               </motion.div>
             ))}
-            {d.failedOnes.map((t) => <Row key={t.id} face={t.assignee} title={t.title} below={<span className="text-brand-text">{jobs.find((x) => x.id === t.job)?.status === "stopped" ? tr("job.youStoppedShort") : tr("common.couldNotFinish")}</span>} to={`task=${t.id}`}><AgentButton who={t.assignee as AgentId} onClick={() => void start([t.id])}>{tr("common.retry")}</AgentButton></Row>)}
-            {d.lists.map((t) => <Row key={t.id} face={t.assignee} title={t.title} below={`${person(t.assignee).name}. ${tr(t.due < o.today ? "today.late" : "today.ready")}`} to={`task=${t.id}`} />)}
+            {d.failedOnes.map((t) => <Row key={t.id} face={t.assignee} title={t.title} below={<span className="text-brand-text">{jobs.find((x) => x.id === t.job)?.status === "stopped" ? tr("job.youStoppedShort") : tr("common.couldNotFinish")}</span>} to={`/?task=${t.id}`}><AgentButton who={t.assignee as AgentId} onClick={() => void start([t.id])}>{tr("common.retry")}</AgentButton></Row>)}
+            {d.lists.map((t) => <Row key={t.id} face={t.assignee} title={t.title} below={`${person(t.assignee).name}. ${tr(t.due < o.today ? "today.late" : "today.ready")}`} to={`/?task=${t.id}`} />)}
           </AnimatePresence>
           {!d.runningJobs.length && !d.lists.length && !d.failedOnes.length && (
             <p className="py-2 text-muted-foreground">{tr("today.nobody")}{d.next && <> {rich("today.nextIs", { day: dayInside(d.next.start), title: d.next.title, go: (x) => <Link href={`/?task=${d.next!.id}`} replace scroll={false} className="font-medium text-foreground outline-none hover:underline focus-visible:underline">{x}</Link> })}</>}</p>
@@ -191,7 +196,7 @@ function Day({ o, jobs }: { o: Org; jobs: Job[] }) {
                 : who ? <AgentPanel key={who} id={who} /> : showSent && (
                   <>
                     <SheetTitle className="mb-4 pr-10 text-lg font-semibold">{tr("today.alreadySent")}</SheetTitle>
-                    {o.sent.map((b) => <Row key={b.file} face={ownerOf(b)} title={nameOf(b, o.content) || tr("common.untitled")} below={what(b)} to={`b=${encodeURIComponent(b.file)}`} />)}
+                    {o.sent.map((b) => <Row key={b.file} face={ownerOf(b)} title={nameOf(b, o.content) || tr("common.untitled")} below={what(b)} to={`/?draft=${encodeURIComponent(b.file)}`} />)}
                   </>
                 )}
       </Panel>

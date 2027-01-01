@@ -6,13 +6,13 @@ On Windows, double-click **`start.cmd`**. On macOS and Linux, `./start.sh`. It o
 **A button with an agent's face puts it to work and spends from your account. The rest belong to the app: instant and free.** What each one runs on is chosen in Team or in its profile: click “Uses…”.
 
 - **Today:** start and end the day here. At the top, the team's faces (click one to see what it has done) and the box to ask for anything. Below, in order:
-  1. **To review:** texts ready to send and what the agents finished. When you send one, click “I sent it”: it leaves the list, the customer is brought up to date and its task is closed.
-  2. **Up to you:** your tasks. Click the circle when you do one.
-  3. **Your team:** who is working and what is ready to start.
-  4. **What happened today?** Tell it in your own words and Coordination updates the customers, the plan and the cash book.
-- **Plan:** everything coming up, as a board or as a calendar. Drag a task to “In progress” and its agent starts with what the previous ones left ready.
+  1. **Up to you:** everything that waits for you, in the order it is worth doing: texts ready to send, your tasks, your customers' next steps and what the agents finished. First the important customers closest to buying, then by date. “Where do I start?” and the Plan follow this same order. When you send a text, click “I sent it”: the customer is brought up to date and its task is closed. When you do a task, click its circle.
+  2. **Your team:** who is working and what is ready to start.
+  3. **What happened today?** Tell it in your own words and Coordination updates the customers, the plan and the cash book.
+- **Plan:** everything coming up, as a board or as a calendar. Drag a task to “In progress” and its agent starts with what the previous ones left ready. Your customers' next steps appear next to your tasks.
 - **Customers:** each one with its stage, next step, date, last contact and priority, as a table or a board. Open one to change any detail and see its history: what you send and what the agents do is recorded on its own; what you talk about elsewhere, you add. “Neglected” are the ones with no next step, with a date that has passed or with more than 14 days of silence.
-- **Team:** what they hand to each other, what they do on their own (Automatic), where the thing you sell is (Project), which program they run on (Providers) and the full history. Each one's profile has its files, its lists (cash, requests, experiments), its instructions and what it learned. How it works comes with the app and improves with each version; right there you add what only applies to your company.
+- **History:** everything the team has done, day by day. Search it or look at a single agent.
+- **Team:** what they hand to each other, what they do on their own (Automatic), where the thing you sell is (Project) and which program they run on (Providers). Each one's profile has its files, its lists (cash, requests, experiments), its instructions and what it learned. How it works comes with the app and improves with each version; right there you add what only applies to your company.
 
 Inside a job, “Worked for 2 min” opens its steps and thoughts (Claude summarizes them in English). What you launch from VS Code shows up here too. If you change the app's code from VS Code, close its window and open it again: it gets itself ready.
 

@@ -8,8 +8,10 @@ import { Tabs } from "@/components/common/tabs";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { PEOPLE, person } from "@/lib/agents";
-import { startTasks, useOrg } from "@/lib/api";
+import { startTasks, useJobs, useOrg } from "@/lib/api";
 import { useAddress } from "@/lib/address";
+import { myDay } from "@/lib/today";
+import { Draft } from "@/components/drafts/draft";
 import { Calendar } from "./calendar";
 import { Content } from "./content";
 import { TaskCard } from "./task-card";
@@ -40,6 +42,7 @@ export const PlanLoading = () => (
 
 export function Plan() {
   const { data, error } = useOrg();
+  const { data: jobs } = useJobs();
   const [p, put] = useAddress();
   const wanted = p.get("view"), view = wanted === "calendar" || wanted === "content" ? wanted : "board";
   const openId = p.get("task");
@@ -47,6 +50,8 @@ export function Plan() {
   if (!data) return error ? <p role="alert" className="py-24 text-center text-muted-foreground">{error.message}</p> : <PlanLoading />;
   const tasks = data.tasks.filter((t) => !who || t.assignee === who);
   const selected = data.tasks.find((t) => t.id === openId);
+  const draft = data.drafts.find((b) => b.file === p.get("draft"));
+  const leave = () => put({ task: undefined, draft: undefined });
   const [goal, ...rest] = data.goal.split(". ");
 
   return (
@@ -67,9 +72,10 @@ export function Plan() {
           <Button variant="outline" className="h-9 rounded-full px-4" aria-label={tr("plan.addTask")} onClick={() => put({ task: "new" })}><Plus />{tr("plan.task")}</Button>
         </div>}
       </div>
-      {view === "content" ? <Content org={data} openId={p.get("piece") ?? undefined} open={(id) => put({ piece: id })} /> : view === "board" ? <Board tasks={tasks} allTasks={data.tasks} today={data.today} open={(id) => put({ task: id })} /> : <Calendar tasks={tasks} allTasks={data.tasks} today={data.today} open={(id) => put({ task: id })} />}
-      <Panel isOpen={Boolean(selected) || openId === "new"} onClose={() => put({ task: undefined })} contentKey={openId ?? undefined}>
-        {(selected || openId === "new") && <TaskCard key={openId} task={selected} allTasks={data.tasks} today={data.today} onLeave={() => put({ task: undefined })} />}
+      {view === "content" ? <Content org={data} openId={p.get("piece") ?? undefined} open={(id) => put({ piece: id })} /> : view === "board" ? <Board tasks={tasks} allTasks={data.tasks} today={data.today} agenda={data.agenda} who={who} drafts={data.drafts} content={data.content} open={(id) => put({ task: id })} openDraft={(file) => put({ draft: file })} /> : <Calendar tasks={tasks} allTasks={data.tasks} today={data.today} open={(id) => put({ task: id })} />}
+      <Panel isOpen={Boolean(draft || selected) || openId === "new"} onClose={leave} contentKey={draft?.file ?? openId ?? undefined}>
+        {draft ? <Draft key={`${draft.file}${draft.date}`} draft={draft} sent={false} from={myDay(data, jobs).review.find((r) => r.draft === draft)} onLeave={leave} />
+          : (selected || openId === "new") && <TaskCard key={openId} task={selected} allTasks={data.tasks} today={data.today} onLeave={leave} />}
       </Panel>
     </div>
   );

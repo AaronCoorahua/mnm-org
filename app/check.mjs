@@ -37,7 +37,7 @@ if (process.argv.includes("--all")) {
   const h = spawn(process.execPath, [bin("next", "dist", "bin", "next"), "start", "-H", "127.0.0.1", "-p", String(PORT)], { cwd: app, env, windowsHide: true, stdio: "ignore" });
   const opens = async (r) => { try { return (await fetch(`http://127.0.0.1:${PORT}${r}`)).status; } catch { return 0; } };
   const bad = [];
-  for (const r of ["/", "/plan", "/customers", "/team", "/agent/sales", "/api/org", "/api/jobs", "/api/routines", "/api/usage", "/api/engines"]) {
+  for (const r of ["/", "/plan", "/customers", "/history", "/team", "/agent/sales", "/api/org", "/api/jobs", "/api/routines", "/api/usage", "/api/engines"]) {
     let s = 0;
     for (let i = 0; i < 40 && !s; i++) if (!(s = await opens(r))) await new Promise((x) => setTimeout(x, 500));
     if (s !== 200) bad.push(`${r} answered ${s || "nothing"}`);

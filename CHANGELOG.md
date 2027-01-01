@@ -4,6 +4,20 @@ What changes in each version. The format is [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+### Added
+- **History is in the main menu.** It was a tab inside Team.
+- The Plan shows your customers' next steps next to your tasks, and what each agent left for you to review.
+- If there are two drafts for the same customer, the app says which one is newer, and the agents change the one that exists instead of writing another.
+
+### Changed
+- **One list of what is up to you, in one order.** Today, the Plan and “Where do I start?” each had their own, and could tell you to start with different things. Now `scripts/org.py` makes the list and the three use it. On Today, “To review” and “Up to you” are one section.
+- Coordination now reads your tasks of the next days, who each draft is for and what happened in the last three days.
+- “What to do”, in a task of yours, is shown as text to read. Click Edit to change it.
+
+### Fixed
+- Clicking something to review on Today, or something already sent, opened nothing.
+- In Spanish, some dates read oddly: “Hasta el mañana” instead of “Mañana”.
+
 ## [0.3.1] - 2027-01-01
 
 ### Fixed

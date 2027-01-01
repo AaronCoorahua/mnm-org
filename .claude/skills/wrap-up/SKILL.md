@@ -22,4 +22,4 @@ Write it down where it goes, with the script. Do not launch agents, search the w
 - **A customer asked for something:** to the `requests` table, in their words.
 - **Whatever you do not understand or has nowhere to go,** do not guess: ask in your answer.
 
-Answer in under 80 words: what you wrote down, in a short list and with the names of people and companies, not of tables. At the end, the first thing for tomorrow. If something was left out, say that first.
+Answer in under 80 words: what you wrote down, in a short list and with the names of people and companies, not of tables. At the end, the first thing for tomorrow: run `python scripts/org.py status` after writing it all down and take number 1 of “The owner's list”. If something was left out, say that first.

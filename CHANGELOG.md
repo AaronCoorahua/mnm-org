@@ -4,6 +4,11 @@ What changes in each version. The format is [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+## [0.3.1] - 2027-01-01
+
+### Fixed
+- After updating from an earlier version, the app did not open: it said `Can't resolve 'use-intl/core'`. `start.cmd` and `start.sh` now install the new libraries on their own. If it happened to you, run `git pull` and open the app again.
+
 ## [0.3.0] - 2027-01-01
 
 ### Added
@@ -60,7 +65,8 @@ First version.
 - A guided first run and a made-up company to try it with.
 - Windows, macOS and Linux.
 
-[Unreleased]: https://github.com/AaronCoorahua/mnm-org/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/AaronCoorahua/mnm-org/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/AaronCoorahua/mnm-org/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/AaronCoorahua/mnm-org/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/AaronCoorahua/mnm-org/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AaronCoorahua/mnm-org/releases/tag/v0.1.0

@@ -22,7 +22,7 @@ fi
 
 look() { [ "$1" = quiet ] || { command -v open >/dev/null && open "$URL"; } || { command -v xdg-open >/dev/null && xdg-open "$URL"; } || true; }
 if node -e "fetch('$URL').then(() => process.exit(0), () => process.exit(1))"; then look "$1"; exit 0; fi
-[ -d node_modules ] || { echo "Installing, only this once..."; npm ci --no-audit --no-fund || exit 1; }
+node installed.mjs || { echo "Installing what it needs, one moment..."; npm ci --no-audit --no-fund || exit 1; }
 node up-to-date.mjs || { echo "Getting the new version ready, one moment..."; npm run build || exit 1; }
 echo
 echo "  Your team is at $URL"

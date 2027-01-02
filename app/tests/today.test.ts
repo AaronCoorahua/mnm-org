@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { field, modelName } from "../lib/phrases.ts";
-import { myDay, usually } from "../lib/today.ts";
+import { actOf, myDay, usually } from "../lib/today.ts";
 import { LISTS, locate } from "../lib/lists.ts";
 import type { Org, Task, Job } from "../lib/types.ts";
 
@@ -51,4 +51,11 @@ test("a cited file is found where it is today, and if it does not exist it is no
   const existing = [...Object.keys(LISTS), "drafts/a.md", "drafts/sent/b.md", "drafts/discarded/a.md"];
   assert.deepEqual(["drafts/a.md", "drafts/b.md", "sales/customers.csv", "sales/profiles/x.md", "drafts/../a.md"].map((r) => locate(r, existing)), ["drafts/a.md", "drafts/sent/b.md", "sales/customers.csv", undefined, undefined]);
   assert.equal(field("next_step"), "Next step");
+});
+
+test("each line says what to do with it, without changing the order", () => {
+  const item = (x: object) => ({ kind: "draft", id: "", title: "", company: "", date: "", now: true, file: "", ...x });
+  const post = { ...draft, file: "p.md", header: { type: "post" } }, mail = { ...draft, header: { type: "email" } };
+  const o = org({ drafts: [draft, post, mail].slice(1), content: [{ id: "3", hook: "Out" }] as Org["content"], tasks: [task({ id: "9", assignee: "owner" })], agenda: [item({ kind: "task", id: "9" }), item({ file: "p.md" }), item({ file: "b.md" }), item({ kind: "piece", id: "3" }), item({ kind: "piece", id: "gone" })] as Org["agenda"] });
+  assert.deepEqual(myDay(o).turn.map(actOf), ["do", "publish", "send", "publish"]);
 });

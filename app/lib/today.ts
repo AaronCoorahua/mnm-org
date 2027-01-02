@@ -1,12 +1,14 @@
 import { previousTasks, column, lacks, lists, addDays } from "./plan.ts";
-import type { AgendaItem, Customer, Draft, Org, Task, Job } from "./types";
+import type { AgendaItem, Customer, Draft, Org, Piece, Task, Job } from "./types";
 
 /** Asking where to start and wrapping up the day are answered on the Today screen itself: they are not something to review. */
 export const routine = (t: Pick<Job, "request">, which = "today|wrap-up") => new RegExp(`^/(${which})\\b`).test(t.request);
 
 export type ToReview = { draft?: Draft; task?: Task; job?: Job };
 /** One line of what is up to the person: something to review, a task of theirs or a customer's next step. */
-export type Turn = { now: boolean; item?: AgendaItem; review?: ToReview; task?: Task; customer?: Customer };
+export type Turn = { now: boolean; item?: AgendaItem; review?: ToReview; task?: Task; customer?: Customer; /** Something published that still has to be told how it went. */ piece?: Piece };
+/** What the person has to do with it: send, publish or anything else. The order of the list does not depend on it. */
+export const actOf = (x: Turn): "send" | "publish" | "do" => (x.review?.draft ? (x.review.draft.header.type === "post" ? "publish" : "send") : x.piece ? "publish" : "do");
 
 /** What Today shows, each thing only once: if a job left a draft, the draft is reviewed; if it belongs to a task, the task. */
 export function myDay(o: Org, jobs: Job[] = []) {
@@ -26,7 +28,8 @@ export function myDay(o: Org, jobs: Job[] = []) {
     const customer = item.kind === "customer" ? o.customers.find((x) => x.id === item.id) : undefined;
     if (item.file) { const r = review.find((x) => x.draft?.file === item.file); return r ? [{ now: item.now, item, review: r, customer }] : []; }
     const task = item.kind === "task" ? o.tasks.find((t) => t.id === item.id) : undefined;
-    return task || customer ? [{ now: item.now, item, task, customer }] : [];
+    const piece = item.kind === "piece" ? o.content.find((p) => p.id === item.id) : undefined;
+    return task || customer || piece ? [{ now: item.now, item, task, customer, piece }] : [];
   });
   return {
     review,

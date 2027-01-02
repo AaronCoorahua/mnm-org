@@ -83,7 +83,7 @@ Every company has its way, and you learn it as you go. Yours reaches you at the 
 - A lesson does not beat a rule in this file or what `company/` says.
 
 ## The plan
-It is the `tasks` table. The owner sees it as a board and as a calendar.
+It is the `tasks` table. The owner sees it in the Plan, under “The team's tasks”.
 - `python scripts/org.py list tasks`
 - `python scripts/org.py add tasks "What has to be done" --assignee video --requester growth --start 2027-01-04 --due 2027-01-05 --depends_on 3 --brief "What whoever does it has to know" --note "Why"`
 - `python scripts/org.py set tasks 5 --due 2027-01-08`

@@ -24,7 +24,7 @@ Es para quien lleva una empresa casi solo y ya paga Claude o ChatGPT. Usa ese mi
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/es/today-dark.webp">
-  <img src="docs/images/es/today-light.webp" alt="La pantalla Hoy, con el equipo, lo que hay por revisar y el ritmo de la semana">
+  <img src="docs/images/es/today-light.webp" alt="La pantalla Hoy, con lo que te toca, en orden">
 </picture>
 </p>
 
@@ -57,7 +57,7 @@ Un hotel te escribe para preguntar por tu café.
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/es/plan-dark.webp">
-  <img src="docs/images/es/plan-light.webp" alt="El plan como tablero, con las tareas del equipo y las tuyas">
+  <img src="docs/images/es/plan-light.webp" alt="El plan, con lo que sale cada semana y cómo va">
 </picture>
 </p>
 

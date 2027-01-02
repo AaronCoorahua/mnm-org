@@ -15,7 +15,7 @@ import { PEOPLE, person, splitCommand } from "@/lib/agents";
 import { useAddress } from "@/lib/address";
 import { nameOf } from "@/lib/content";
 import { writeTask, useJobs, useOrg } from "@/lib/api";
-import { day, willRead, whoIsNext } from "@/lib/phrases";
+import { day, dueText, humanRequest, onDay, willRead, whoIsNext } from "@/lib/phrases";
 import { column, lacks } from "@/lib/plan";
 import type { AgentId, Task } from "@/lib/types";
 import { Switch } from "@/components/ui/switch";
@@ -38,7 +38,7 @@ export function TaskCard({ task: t, allTasks, today, onLeave }: { task?: Task; a
   const { data: jobs } = useJobs();
   const [d, setD] = useState<DataInfo>(() => (t ? { title: t.title, assignee: t.assignee, start: t.start, due: t.due, depends_on: t.depends_on, fixed: t.fixed, brief: t.brief, note: t.note, result: t.result } : { title: "", assignee: "sales", start: today, due: today, depends_on: "", fixed: "no", brief: "", note: "", result: "" }));
   const [listening, setListening] = useState(false); // The text is still changing while talking: it is not saved halfway.
-  const [editing, setEditing] = useState(false); // What you have to do is for reading; it is changed only if you ask.
+  const [editing, setEditing] = useState(!t); // An open task is for reading; its fields come out only if you ask.
   const { data } = useOrg();
   const [, put] = useAddress();
   const update = (x: Partial<DataInfo>) => setD((v) => ({ ...v, ...x }));
@@ -54,6 +54,9 @@ export function TaskCard({ task: t, allTasks, today, onLeave }: { task?: Task; a
   const missing = t ? lacks({ ...t, depends_on: d.depends_on }, allTasks) : [];
   const waiting = t ? allTasks.filter((x) => x.depends_on.split(",").includes(t.id)) : [];
 
+  /** What has to be done, as a person would say it. Nothing if the title already says it. */
+  const toDo = t && !(own && t.brief.startsWith("/")) && humanRequest(t.brief) !== t.title ? humanRequest(t.brief) : "";
+
   const save = () => (t ? writeTask({ action: "set", id: t.id, data: d }) : writeTask({ action: "add", data: d }));
   const perform = (p: Promise<unknown>, later?: () => void) => p.then(later, (e: Error) => toast.error(e.message));
   const status = (e: Task["status"]) => perform((change ? save() : Promise.resolve(undefined)).then((g) => writeTask({ action: "set", id: t!.id, data: { status: e, ...(e === "todo" ? { job: "" } : {}) } }).then((r) => { const what = [whoIsNext(r.next), g?.willRead && willRead()].filter(Boolean).join(". "); if (what) toast(tr("common.done"), { description: what }); })), onLeave);
@@ -61,7 +64,8 @@ export function TaskCard({ task: t, allTasks, today, onLeave }: { task?: Task; a
   return (
     <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); void perform(save().then((r) => { if (!t) onLeave(); else if (r.willRead) toast(tr("common.saved"), { description: willRead() }); })); }}>
       <SheetTitle className="sr-only">{t?.title ?? tr("task.new")}</SheetTitle>
-      <textarea autoFocus={!t} rows={1} value={d.title} onChange={(e) => update({ title: e.target.value.replace(/\n/g, " ") })} aria-label={tr("task.what")} placeholder={tr("task.whatQuestion")} className="field-sizing-content w-[calc(100%-2.5rem)] resize-none bg-transparent text-lg leading-snug font-semibold outline-none placeholder:text-muted-foreground" />
+      {!editing && t ? <p className="pr-10 text-lg leading-snug font-semibold text-pretty">{t.title}</p> : <textarea autoFocus={!t} rows={1} value={d.title} onChange={(e) => update({ title: e.target.value.replace(/\n/g, " ") })} aria-label={tr("task.what")} placeholder={tr("task.whatQuestion")} className="field-sizing-content w-[calc(100%-2.5rem)] resize-none bg-transparent text-lg leading-snug font-semibold outline-none placeholder:text-muted-foreground" />}
+      {!editing && t && <p className="!mt-1.5 flex items-center gap-2 text-muted-foreground"><Face id={t.assignee} px={24} />{person(t.assignee).name}. {col === "done" ? day(t.finished || t.due) : t.start > today ? tr("task.startsOn", { day: onDay(t.start) }) : dueText(t.due, today)}</p>}
 
       {t && (
         <div className="flex flex-wrap gap-2">
@@ -76,7 +80,7 @@ export function TaskCard({ task: t, allTasks, today, onLeave }: { task?: Task; a
       {col === "done" && t?.decide === "no" && !own && <p className="text-muted-foreground">{tr("task.closedAlone")}</p>}
       {missing.length > 0 && col === "todo" && <p className="rounded-2xl bg-muted px-4 py-3">{tr("task.missing", { titles: missing.map((x) => x.title).join("; ") })}</p>}
 
-      <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3">
+      {editing && <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3">
         <span className="text-muted-foreground">{tr("task.assignee")}</span>
         <DropdownMenu>
           <DropdownMenuTrigger className="touch-target relative flex h-10 w-fit items-center gap-2 rounded-full border pr-3 pl-1.5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><Face id={d.assignee} px={28} />{person(d.assignee).name}<ChevronDown className="size-4 text-muted-foreground" /></DropdownMenuTrigger>
@@ -101,18 +105,19 @@ export function TaskCard({ task: t, allTasks, today, onLeave }: { task?: Task; a
             <div className="flex items-center gap-3"><Switch id="pullIn" checked={d.fixed !== "yes"} onCheckedChange={(on) => update({ fixed: on ? "no" : "yes" })} /><span className="text-sm text-muted-foreground">{d.fixed === "yes" ? tr("task.waitsForDate") : tr("task.mayStartEarly")}</span></div>
           </>
         )}
-      </div>
+      </div>}
 
       {left.length > 0 && <div className="space-y-1.5"><p className="text-muted-foreground">{tr("task.left")}</p>{left.map((b) => <button key={b.file} type="button" onClick={() => put({ draft: b.file, task: undefined })} className="block w-full rounded-xl border px-3 py-2.5 text-left font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">{nameOf(b, data!.content) ?? tr("common.untitled")}</button>)}</div>}
-      {own && t && !editing ? Boolean(t.brief && !t.brief.startsWith("/")) && <div className="space-y-1.5"><div className="flex items-center justify-between gap-3"><p className="text-muted-foreground">{tr("task.whatToDo")}</p><button type="button" aria-label={tr("task.editWhatToDo")} onClick={() => setEditing(true)} className="touch-target relative text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:underline">{tr("common.edit")}</button></div><RichText className="[&_li]:whitespace-pre-line [&_p]:whitespace-pre-line">{d.brief}</RichText></div>
-        : (!own || editing) && <Box focusNow={own && editing} label={own ? tr("task.whatToDo") : tr("task.whatToSay")} current={d.brief} put={(x) => update({ brief: x })} onVoiceChange={setListening} hint={d.title || tr("task.emptyMeansTitle")} />}
+      {!editing && t ? toDo && <div className="space-y-1.5"><p className="text-muted-foreground">{tr("task.whatToDo")}</p><RichText className="[&_li]:whitespace-pre-line [&_p]:whitespace-pre-line">{toDo}</RichText></div>
+        : <Box label={own ? tr("task.whatToDo") : tr("task.whatToSay")} current={d.brief} put={(x) => update({ brief: x })} onVoiceChange={setListening} hint={d.title || tr("task.emptyMeansTitle")} />}
       {fromOthers ? <div className="space-y-1.5"><p className="text-muted-foreground">{tr("task.noteFrom", { name: person(t.requester).name })}</p><p className="rounded-xl bg-muted px-3 py-2.5 break-words whitespace-pre-wrap">{t.note}</p></div>
-        : (!own || !t || t.note) && <Box label={tr("common.notes")} current={d.note} put={(x) => update({ note: x })} onVoiceChange={setListening} hint={own ? tr("task.noteHint") : waiting.length ? tr("task.willReadIt", { name: person(waiting[0].assignee).name }) : tr("task.noteHint")} />}
+        : editing && <Box label={tr("common.notes")} current={d.note} put={(x) => update({ note: x })} onVoiceChange={setListening} hint={own ? tr("task.noteHint") : waiting.length ? tr("task.willReadIt", { name: person(waiting[0].assignee).name }) : tr("task.noteHint")} />}
       {own && t && <Box label={tr("task.whatHappened")} current={d.result} put={(x) => update({ result: x })} onVoiceChange={setListening} hint={waiting.length ? tr("task.willReadIt", { name: person(waiting[0].assignee).name }) : tr("task.noteHint")} />}
       {waiting.length > 0 && <div><p className="mb-1.5 text-muted-foreground">{tr("task.thenComes")}</p>{waiting.map((x) => <p key={x.id} className="flex items-center gap-2 py-1"><Face id={x.assignee} px={24} /><span className="flex-1 truncate">{x.title}</span><span className="text-sm text-muted-foreground">{day(x.start)}</span></p>)}</div>}
 
       <div className="sticky -bottom-6 -mx-1 flex items-center gap-2 border-t bg-popover px-1 py-4 sm:-bottom-8">
-        <Button type="submit" size="lg" variant={t ? "outline" : "default"} disabled={!change || !d.title.trim() || listening} className="rounded-full px-5">{t ? tr("common.saveChanges") : tr("task.addToPlan")}</Button>
+        {(editing || change) && <Button type="submit" size="lg" variant={t ? "outline" : "default"} disabled={!change || !d.title.trim() || listening} className="rounded-full px-5">{t ? tr("common.saveChanges") : tr("task.addToPlan")}</Button>}
+        {t && !editing && <Button type="button" size="lg" variant="ghost" className="rounded-full" onClick={() => setEditing(true)}>{tr("common.change")}</Button>}
         {t && <Button type="button" size="lg" variant="ghost" className="ml-auto rounded-full text-muted-foreground" onClick={() => void perform(writeTask({ action: "remove", id: t.id }), () => { onLeave(); toast(tr("task.removed"), { action: { label: tr("common.undo"), onClick: () => void perform(giveBack(t, waiting)) } }); })}><Trash2 />{tr("common.remove")}</Button>}
       </div>
     </form>

@@ -24,7 +24,7 @@ It is for people who run a company mostly alone and already pay for Claude or Ch
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/today-dark.webp">
-  <img src="docs/images/today-light.webp" alt="The Today screen, with the team, what there is to review and the week's pace">
+  <img src="docs/images/today-light.webp" alt="The Today screen, with what is up to you, in order">
 </picture>
 </p>
 
@@ -57,7 +57,7 @@ A hotel writes to you asking about your coffee.
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/plan-dark.webp">
-  <img src="docs/images/plan-light.webp" alt="The plan as a board, with the team's tasks and yours">
+  <img src="docs/images/plan-light.webp" alt="The plan, with what goes out each week and how far along it is">
 </picture>
 </p>
 

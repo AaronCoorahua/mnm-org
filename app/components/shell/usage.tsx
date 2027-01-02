@@ -17,11 +17,11 @@ export function PlanUsage() {
   const rows = usage ? [{ length: tr("usage.fiveHours"), compact: tr("usage.fiveShort"), pct: together(usage.five) }, { length: tr("usage.week"), compact: tr("usage.weekShort"), pct: together(usage.week) }] : [];
   return (
     <Link href="/team?view=usage" aria-label={usage ? tr("rail.usageLabel", { five: percentText(rows[0].pct), week: percentText(rows[1].pct) }) : tr("usage.whatTheySpend")}
-      className={cn("grid gap-3 rounded-xl px-1 py-3 text-xs outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring max-md:hidden md:mt-auto xl:px-3 xl:text-sm", !usage && "invisible")}>
-      <span className="hidden font-medium xl:block">{tr("usage.title")}</span>
+      className={cn("grid gap-3 rounded-xl px-1 py-3 text-xs outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring max-md:hidden md:mt-auto lg:px-3 lg:text-sm", !usage && "invisible")}>
+      <span className="hidden font-medium lg:block">{tr("usage.title")}</span>
       {rows.map(({ length, compact, pct }) => (
         <span key={length} className="grid gap-1.5">
-          <span className="flex justify-between gap-1 tabular-nums"><span className="text-muted-foreground"><span className="xl:hidden">{compact}</span><span className="hidden xl:inline">{length}</span></span><span className="font-medium">{percentText(pct)}</span></span>
+          <span className="flex justify-between gap-1 tabular-nums"><span className="text-muted-foreground"><span className="lg:hidden">{compact}</span><span className="hidden lg:inline">{length}</span></span><span className="font-medium">{percentText(pct)}</span></span>
           <Meter pct={pct} />
         </span>
       ))}

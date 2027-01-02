@@ -19,7 +19,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       <body>
         <Providers>
           <Rail />
-          <main className="min-h-dvh pb-24 md:pb-10 md:pl-[76px] xl:pl-[236px]">{children}</main>
+          <main className="min-h-dvh pb-24 md:pb-10 md:pl-[76px] lg:pl-[236px]">{children}</main>
         </Providers>
       </body>
     </html>

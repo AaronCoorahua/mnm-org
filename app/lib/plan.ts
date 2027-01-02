@@ -1,7 +1,4 @@
-import { tr } from "./i18n.ts";
 import type { TaskStatus, Handover, Person, Task, Job, JobDetail } from "./types";
-
-export const COLUMNS: { id: TaskStatus; readonly text: string }[] = (["todo", "doing", "review", "done"] as const).map((id) => ({ id, get text() { return tr(`statuses.${id}`); } }));
 
 type Progress = Pick<Job, "id" | "status">;
 /** Where a task goes. If an agent has it, its job says so and nobody has to move it by hand. */
@@ -38,12 +35,6 @@ export const addDays = (f: string, days: number) => new Date((n(f) + days) * DAY
 export const between = (a: string, b: string) => n(b) - n(a);
 /** 0 is Monday. */
 export const weekdayOf = (f: string) => (new Date(n(f) * DAY).getUTCDay() + 6) % 7;
-/** From a Monday to a Sunday, with room for every task and at least four weeks. */
-export function range(ts: Task[], today: string) {
-  const since = [today, ...ts.map((t) => t.start)].sort()[0], until = [addDays(today, 27), ...ts.map((t) => t.due)].sort().at(-1)!;
-  const monday = addDays(since, -weekdayOf(since)), sunday = addDays(until, 6 - weekdayOf(until));
-  return Array.from({ length: between(monday, sunday) + 1 }, (_, i) => addDays(monday, i));
-}
 
 // ── who hands what to whom ───────────────────────────────────────────
 const FOLDER: Record<string, Person> = { sales: "sales", growth: "growth", videos: "video", finance: "finance", operations: "operations", product: "product" };

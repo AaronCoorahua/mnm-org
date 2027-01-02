@@ -89,19 +89,6 @@
     "startedToday": "What started on its own today",
     "time": "Time"
   },
-  "board": {
-    "draftReady": "The text is ready",
-    "empty": {
-      "doing": "Drag a task here and its agent starts.",
-      "done": "What you approve.",
-      "review": "What they finish lands here.",
-      "todo": "Nothing pending."
-    },
-    "left": "It left: {what}",
-    "stillWorking": "It is still working on that. Stop it first.",
-    "waitsForAnother": "Waiting for another task",
-    "youStopped": "You stopped it"
-  },
   "changes": {
     "added": "Added: “{text}”",
     "asked": "Asked: “{text}”",
@@ -319,6 +306,7 @@
     "askChanges": "Ask for changes",
     "askIt": "Ask",
     "changeExample": "Shorter, and drop the part about the fine",
+    "changeVideoExample": "Shorter, and the title should be seen sooner",
     "copyFailed": "I could not copy it. Select it and copy it by hand.",
     "copyField": "Copy: {field}",
     "copyText": "Copy text",
@@ -338,11 +326,14 @@
     "noAddress": "Their email is missing.",
     "phone": "Phone",
     "request": "Change the draft drafts/{file}: {note}\n\nEdit that same file, do not create another one, and run it through the check.",
+    "requestVideo": "Change the video {video}: {note}\n\nRender the final one again in that same file. Its text is in drafts/{file}: touch it only if it no longer matches the video.",
     "sentAlready": "{type}, already sent",
     "signatureKept": "It is saved on your computer and used in your next emails.",
     "sources": "Where it comes from",
     "subject": "Subject",
     "text": "Text",
+    "theText": "The text",
+    "theVideo": "The video",
     "to": "To",
     "type": {
       "email": "Email",
@@ -351,6 +342,7 @@
       "proposal": "Proposal",
       "reply": "Reply"
     },
+    "videoMissing": "The text is ready, but the video is missing.",
     "yourName": "Your name or your company's",
     "yourProfile": "your profile"
   },
@@ -605,41 +597,53 @@
     "of": "of {n}"
   },
   "piece": {
-    "about": "What it says",
+    "about": "What it is about",
     "aboutHint": "The fact, and how it ends",
+    "askForText": "Ask for the text",
+    "askText": "The video of piece {id}, “{hook}”, is ready at {video}. Write the text that goes with it in drafts/, with piece: {id} and attachment: {video}.",
+    "change": "Change",
+    "changeDay": "Change the day",
     "dropped": "Removed from the calendar",
     "exited": "{what}, went out {day}",
     "exitedOn": "{what}, went out on {day}",
     "for": "{format} for {channel}",
     "goesOut": "Goes out on",
+    "goesOutDay": "Goes out {day}",
     "hook": "Opening line",
     "howDidItGo": "How it went",
     "lesson": "What we learned",
+    "noTextYet": "There is no text yet.",
+    "noVideoYet": "There is no video yet.",
     "prepared": "Being prepared {day}",
-    "reference": "Where the format was learned",
     "resultExample": "420 views, 6 comments. A customer wrote to me",
     "says": {
       "doing": "In the works",
       "needs_telling": "How did it go?",
+      "no_text": "The text is missing",
+      "no_video": "The video is missing",
       "overdue": "Its day has passed",
       "published": "Published",
-      "ready": "Ready to publish"
+      "ready": "Text ready",
+      "ready_video": "Video ready"
     },
-    "seeText": "See the finished text",
+    "seeOut": "See what went out",
     "setADay": "Give it a day and work on it starts",
-    "source": "Where the fact comes from",
+    "startNow": "Start now",
+    "startsOn": "{name} starts {day}.",
+    "videoNoText": "The video is ready. The text that goes with it is missing.",
+    "wasDue": "Was to go out {day}",
     "week": "{start} to {end}"
   },
   "plan": {
     "addTask": "Add a task",
-    "barLabel": "{title}, from {start} to {end}. Move it with the arrow keys.",
-    "calendar": "Calendar",
-    "content": "Content",
-    "firstMissing": "First: {title}",
-    "fromTo": "{start} to {end}",
+    "finished": "Finished: {n}",
+    "next": "Next",
     "noTasks": "No tasks here yet.",
+    "now": "Now",
+    "out": "Going out",
     "started": "{n, plural, =0 {No task started} one {One task started} other {# tasks started}}",
     "task": "Task",
+    "team": "The team's tasks",
     "waitsFor": "Waiting for: {titles}"
   },
   "profile": {
@@ -913,7 +917,6 @@
     "bringForward": "Bring forward",
     "closedAlone": "It closed on its own: there was nothing for you to decide.",
     "drop": "Remove {title}",
-    "editWhatToDo": "Edit what to do",
     "emptyMeansTitle": "Left empty, it gets the title",
     "ends": "Ends",
     "iDidIt": "I did it",
@@ -931,6 +934,7 @@
     "start": "Start",
     "startAnyway": "Start anyway",
     "starts": "Starts",
+    "startsOn": "Starts {day}",
     "thenComes": "When it ends, next is",
     "waitsForDate": "Waits for its date",
     "what": "What needs doing",
@@ -974,6 +978,7 @@
   "time": {
     "minutesAgo": "{n} min ago",
     "now": "just now",
+    "on": "on {day}",
     "today": "Today",
     "tomorrow": "Tomorrow",
     "yesterday": "Yesterday"
@@ -982,8 +987,9 @@
     "alone": "They work on their own.",
     "alreadySent": "What you already sent",
     "capReached": "They reached today's cap: {n} jobs. They go on tomorrow.",
-    "finishedLook": "Finished. See the answer",
     "late": "Running late",
+    "later": "Coming up: {n}",
+    "laterTitle": "Coming up",
     "letThem": "Let them work on their own",
     "markDone": "Mark as done: {title}",
     "missing": "Something is missing.",
@@ -992,7 +998,6 @@
     "nobody": "Nobody is working.",
     "nothing": "Nothing for now.",
     "onlyAsked": "They only work when you ask them to.",
-    "ready": "Ready to start",
     "schedules": "See schedules",
     "seeSent": "See what was sent",
     "startAll": "Start {n, plural, one {it} other {all #}}",
@@ -1007,7 +1012,25 @@
     "whatHappened": "What happened today?",
     "whereToStart": "Where do I start?",
     "withHelp": "With help",
+    "working": "{n, plural, one {One is working now} other {# are working now}}",
     "yourTurn": "Up to you"
+  },
+  "turn": {
+    "acts": {
+      "all": "All",
+      "do": "Do",
+      "publish": "Publish",
+      "send": "Send"
+    },
+    "post": "Publish it",
+    "postOn": "Publish on {where}",
+    "read": "Read what {name} did",
+    "send": "Send the {type}",
+    "sendTo": "Send the {type} to {who}",
+    "tell": "Tell how a post went",
+    "video": "Publish the video",
+    "videoOn": "Publish the video on {where}",
+    "watch": "Watch the video {name} made"
   },
   "usage": {
     "each": "Each one",

@@ -33,6 +33,9 @@ export function day(at: number | string, now = Date.now()): string {
 /** Like `day`, for the middle of a sentence: “today”, “Monday, December 21”. */
 export const dayInside = (at: number | string, now = Date.now()) => { const n = daysAway(at, now); return near(n)?.toLowerCase() ?? dateText(at, { weekday: "long", day: "numeric", month: "long" }); };
 
+/** Like `dayInside`, with its preposition: “starts tomorrow”, “starts on Monday, December 21”. */
+export const onDay = (at: number | string, now = Date.now()) => near(daysAway(at, now))?.toLowerCase() ?? tr("time.on", { day: dayInside(at, now) });
+
 /** Like `day`, for a tight spot: “Tomorrow”, “Dec 29”. */
 export function shortDay(at: number | string, now = Date.now()): string {
   const n = daysAway(at, now);

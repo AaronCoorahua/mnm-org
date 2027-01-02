@@ -4,7 +4,19 @@ What changes in each version. The format is [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-02
+
+### Changed
+- **One thing opens one way.** Wherever you tap a post or a video, you see the finished thing: the video plays right there, and you download it, copy its text and mark it as published. If it is not ready, it says what is missing, who is on it and when they start. Before, the calendar opened the team's own notes, with fields and file paths.
+- **Today says what to do.** Each line starts with the action: send the email to someone, publish the video, call, read what an agent found. “Send”, “Publish” and “Do” show only those. The order is the same one as always. The team's faces are now below, and the week's pace is only in the Plan.
+- **The Plan has two tabs:** “Going out” and “The team's tasks”. The board, where tasks were dragged, and the calendar of bars are gone: open a task to start it or change its dates.
+- A task opens to be read. Its fields come out when you tap “Change”.
+- Two days after publishing something, Today asks you how it went. Growth plans the next ones with that.
+- The menu shows its names on smaller screens too.
+
 ### Fixed
+- A video showed as ready to publish when only its text existed. Now it says that the video is missing, or the text.
+- Asking for changes to a video went to Growth. Now you choose the video or its text, and it goes to whoever makes it.
 - Agents no longer hand you console commands. If something needs your yes, they ask, and do it when you answer in that same chat.
 
 ## [0.5.1] - 2027-01-02
@@ -106,7 +118,8 @@ First version.
 - A guided first run and a made-up company to try it with.
 - Windows, macOS and Linux.
 
-[Unreleased]: https://github.com/AaronCoorahua/mnm-org/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/AaronCoorahua/mnm-org/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/AaronCoorahua/mnm-org/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/AaronCoorahua/mnm-org/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/AaronCoorahua/mnm-org/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/AaronCoorahua/mnm-org/compare/v0.3.1...v0.4.0

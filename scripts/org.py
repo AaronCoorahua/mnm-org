@@ -240,17 +240,21 @@ def agenda(root: Path = ROOT, today: date | None = None) -> list[dict]:
     for b in letters:
         h, piece = b["header"], pieces.get(b["header"].get("piece"), {})
         rows.append({"kind": "draft", "id": b["file"], "title": h.get("subject") or piece.get("hook", ""), "company": h.get("company", ""), "date": piece.get("date", ""), "now": piece.get("date", "") <= now, "file": b["file"], "rank": 2 if b.get("newer") else 1})
+    for p in pieces.values():
+        # Two days after going out there is something to tell, and Growth plans with it. After two weeks nobody is asked any more.
+        if p["status"] == "published" and not p["result"] and (out := as_date(p["published_on"])) and 2 <= (today - out).days <= 14:
+            rows.append({"kind": "piece", "id": p["id"], "title": p["hook"], "company": "", "date": "", "now": True, "file": "", "rank": 2})
     if first > now:
         real = {x["id"] for x in tasks.values() if x["about"].startswith("bills:")}
         rows = [x if x["kind"] == "task" and x["id"] in real else {**x, "now": False, "date": max(x["date"], first)} for x in rows]
-    kinds = ("customer", "task", "draft")
+    kinds = ("customer", "task", "draft", "piece")
     rows.sort(key=lambda x: (not x["now"], *((x["rank"], x["date"] or now) if x["now"] else (x["date"], x["rank"])), kinds.index(x["kind"])))
     return [{k: v for k, v in x.items() if k != "rank"} for x in rows]
 
 
 def owner_list(root: Path, today: date) -> list[str]:
     def line(x: dict) -> str:
-        what = {"customer": ": ".join(v for v in (x["company"], x["title"]) if v), "task": f"{x['title']} (task {x['id']})", "draft": f"Review {x['file']}" + (f", “{x['title']}”" if x["title"] else "")}[x["kind"]]
+        what = {"customer": ": ".join(v for v in (x["company"], x["title"]) if v), "task": f"{x['title']} (task {x['id']})", "draft": f"Review {x['file']}" + (f", “{x['title']}”" if x["title"] else ""), "piece": f"Tell how “{x['title']}” went (piece {x['id']})"}[x["kind"]]
         late = (today - date.fromisoformat(x["date"])).days if x["date"] else 0
         when = "" if not x["date"] else f", {late} days late" if late > 0 else ", for today" if not late else f", for {x['date']}"
         return what + when + (f". The draft is ready: {x['file']}" if x["kind"] == "customer" and x["file"] else "")
@@ -741,6 +745,13 @@ def test() -> None:
         base.change("tasks", "2", {"status": "done", "result": "Paid by transfer"}, a, date(2026, 12, 27))
         assert "owner finished “Pay”: Paid by transfer" in status(a, date(2026, 12, 27))
         assert [x["title"] for x in agenda(a, date(2026, 12, 27))].count("Pay") == 0
+        # Two days after going out, the owner is asked how it went, last of today's; not before, not after two weeks, not twice.
+        out = base.add("content", {"hook": "Out", "status": "published", "published_on": "2026-12-25"}, a, date(2026, 12, 27))
+        asked = lambda d: [x["title"] for x in agenda(a, d) if x["kind"] == "piece"]  # noqa: E731
+        assert [asked(date(2026, 12, n)) for n in (26, 27)] == [[], ["Out"]] and asked(date(2027, 1, 9)) == []
+        assert "Tell how “Out” went" in status(a, date(2026, 12, 27))
+        base.change("content", out, {"result": "40 views"}, a, date(2026, 12, 27))
+        assert asked(date(2026, 12, 27)) == []
         # A first email waits for its customer's day too, and goes out when it comes.
         (a / "drafts/cold.md").write_text("---\ntype: cold_email\ncompany: Cold\nto: a@cold.example\nsubject: A question\n---\nHi.", encoding="utf-8")
         for day, now in (("2026-12-27", True), ("2026-12-29", False), ("2027-01-08", False)):

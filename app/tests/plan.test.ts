@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FROM_PLAN, humanRequest } from "../lib/phrases.ts";
-import { closesAlone, column, wakes, weekdayOf, owner, between, lacks, lists, range, withoutRepeats, addDays } from "../lib/plan.ts";
+import { closesAlone, column, wakes, weekdayOf, owner, between, lacks, lists, withoutRepeats, addDays } from "../lib/plan.ts";
 import type { Step, Task } from "../lib/types.ts";
 
 const t = (x: Partial<Task>): Task => ({ id: "1", title: "x", assignee: "sales", requester: "coordinator", status: "todo", start: "2026-12-28", due: "2026-12-29", depends_on: "", brief: "", note: "", result: "", job: "", finished: "", created: "", fixed: "no", decide: "yes", about: "", ...x });
@@ -35,12 +35,10 @@ test("when one finishes, the one waiting only for it goes next, unless its date 
   assert.deepEqual(wakes("1", ts, "2026-12-28").map((x) => x.id), ["2", "6"]);
 });
 
-test("days cross months and years, and the calendar goes from Monday to Sunday", () => {
+test("days cross months and years", () => {
   assert.equal(addDays("2026-12-31", 1), "2027-01-01");
   assert.equal(between("2026-12-28", "2027-01-04"), 7);
   assert.equal(weekdayOf("2026-12-28"), 0);
-  const r = range([t({ start: "2026-12-24", due: "2027-02-10" })], "2026-12-27");
-  assert.deepEqual([r[0], r.at(-1), r.length % 7], ["2026-12-21", "2027-02-14", 0]);
 });
 
 test("knows whose each file is and does not repeat a handover", () => {

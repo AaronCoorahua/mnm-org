@@ -99,14 +99,14 @@ export function Composer({ agent: pinnedAgent, resumeId, initial, hint, focusNow
       </form>
       {!resumeId && (!compact || text.trim() || cmd) && <Who id={who} cmd={cmd} chosen={pinnedAgent === who} />}
       {cards.length > 0 && (
-        <div className={cn("flex flex-wrap gap-2", compact ? "mt-3" : "mt-5")}>
+        <div className={cn("flex gap-2", compact && !allTasks ? "no-scrollbar mt-3 overflow-x-auto py-1 max-sm:-mx-4 max-sm:px-4 sm:flex-wrap" : "mt-5 flex-wrap")}>
           {visible.map((c) => (
             <button key={c.id} type="button" disabled={submitting} onClick={() => choose(c)}
-              className="touch-target relative flex h-9 items-center gap-2 rounded-full border pr-3 pl-1.5 text-sm outline-none transition-[background-color,transform] duration-200 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring active:scale-95">
+              className="touch-target relative flex h-9 shrink-0 items-center gap-2 rounded-full border pr-3 pl-1.5 text-sm whitespace-nowrap outline-none transition-[background-color,transform] duration-200 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring active:scale-95">
               <Face id={c.agent} px={24} />{c.label}
             </button>
           ))}
-          {visible.length < cards.length && <button type="button" onClick={() => setShowAll(true)} className="touch-target relative h-9 rounded-full px-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">{tr("composer.more")}</button>}
+          {visible.length < cards.length && <button type="button" onClick={() => setShowAll(true)} className="touch-target relative h-9 shrink-0 rounded-full px-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">{tr("composer.more")}</button>}
         </div>
       )}
     </div>

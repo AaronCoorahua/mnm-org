@@ -39,7 +39,7 @@ export type JobDetail = Job & { turns: Turn[] };
 export type Warning = { id: string; text: string };
 export type Draft = { file: string; date: string; header: Record<string, string>; body: string; warnings?: Warning[]; /** A later letter to the same customer: only one should go out. */ newer?: string };
 /** Something only the owner can do. scripts/org.py puts them in order, and the agents read that same list. */
-export type AgendaItem = { kind: "customer" | "task" | "draft"; /** The customer's or the task's number, or the draft's file. */ id: string; title: string; company: string; date: string; /** It can be done today; the rest comes in the next days. */ now: boolean; file: string };
+export type AgendaItem = { kind: "customer" | "task" | "draft" | "piece"; /** The customer's, the task's or the piece's number, or the draft's file. */ id: string; title: string; company: string; date: string; /** It can be done today; the rest comes in the next days. */ now: boolean; file: string };
 /** Something that happened with a customer. `customer` is their number. */
 export type Activity = { id: string; what: string; customer: string; date: string; type: "note" | "email" | "message" | "reply" | "call" | "meeting" | "stage" | "introduction"; who: Person };
 export type Customer = { id: string; company: string; tax_id: string; type: string; contact: string; role: string; contact_info: string; origin: string; stage: string; last_contact: string; next_step: string; next_date: string; note: string; priority: string; lost_reason: string; /** What has to be true when the trial ends, which day that is and who decides. */ trial_goal: string; trial_ends: string; trial_decider: string;  profile?: string };

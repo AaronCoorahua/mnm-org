@@ -12,7 +12,7 @@ import type { Activity } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { tr, rich } from "@/lib/i18n";
 
-const TYPES = ["note", "reply", "call", "meeting", "message"] as const;
+const TYPES = ["note", "reply", "call", "meeting", "message", "introduction"] as const;
 const nameOf = (x: Activity["type"]) => (x === "stage" ? "" : tr(`history.${x}`));
 const failed = (e: Error) => void toast.error(e.message);
 

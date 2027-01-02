@@ -1,14 +1,16 @@
 "use client";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronRight, Ellipsis } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Face } from "@/components/common/face";
 import { FileCards } from "@/components/common/file-cards";
 import { Bar, Loading, TextLoading } from "@/components/common/skeleton";
 import { Panel } from "@/components/common/panel";
 import { RichText } from "@/components/common/rich-text";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { SheetTitle } from "@/components/ui/sheet";
 import { agent } from "@/lib/agents";
 import { changeJob, useJob } from "@/lib/api";
@@ -64,12 +66,20 @@ export function Conversation({ id }: { id: string }) {
   const fresh = Boolean(t && !t.seen && t.status !== "running");
   useEffect(() => { if (fresh) void changeJob(id, "seen").catch(() => {}); }, [fresh, id]);
   const a = t && agent(t.agent);
+  const failed = (e: Error) => void toast.error(e.message);
+  const takeOut = () => changeJob(id, "hide").then(() => { router.push("/history"); toast(tr("job.hidden"), { action: { label: tr("common.undo"), onClick: () => void changeJob(id, "show").catch(failed) } }); }, failed);
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-6rem)] max-w-[720px] flex-col px-4 md:min-h-[calc(100dvh-2.5rem)]">
       <header className="sticky top-0 z-30 -mx-4 flex items-center gap-3 bg-background px-4 py-4">
         <button type="button" aria-label={tr("common.back")} onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))} className="touch-target relative -ml-2 grid size-10 place-items-center rounded-full outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><ArrowLeft className="size-5" /></button>
         {a && <Link href={`/agent/${a.id}`} className="flex min-h-11 items-center gap-3 outline-none focus-visible:underline"><Face id={a.id} px={38} spinning={t.status === "running"} /><h1 className="font-semibold">{a.name}</h1></Link>}
         {t && <span className="ml-auto text-sm text-muted-foreground">{daysAway(t.start) === 0 ? clock(t.start) : tr("job.at", { day: day(t.start), time: clock(t.start) })}</span>}
+        {t && t.status !== "running" && (
+          <DropdownMenu>
+            <DropdownMenuTrigger aria-label={tr("common.moreOptions")} className="touch-target relative -mr-2 grid size-9 place-items-center rounded-full text-muted-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><Ellipsis className="size-5" /></DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56 rounded-xl"><DropdownMenuItem onClick={() => void takeOut()}>{tr("history.remove")}</DropdownMenuItem></DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </header>
       {!t && (error ? <p role="alert" className="py-20 text-center text-muted-foreground">{error.message}</p> : <><Loading className="-mt-14 flex h-10 items-center gap-3 pl-11"><span className="size-[38px] rounded-full bg-muted" /><Bar className="w-28" /></Loading><Loading className="pt-10"><span className="ml-auto block h-11 w-2/3 rounded-3xl bg-muted" /></Loading><TextLoading className="mt-8" /></>)}
       <div className="flex-1 space-y-10 py-6">{t?.turns.map((u, i) => <Exchange key={`${u.t}-${i}`} turn={u} job={t} lastOne={i === t.turns.length - 1} />)}</div>

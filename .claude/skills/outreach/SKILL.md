@@ -26,7 +26,7 @@ Plan the outreach. Request: $ARGUMENTS
    `python scripts/org.py add tasks "Write to A and B" --assignee sales --requester sales --start 2027-01-04 --due 2027-01-05 --brief "/email A and B, first contact: a different draft for each. See sales/profiles/…"`
    It starts one working day before it is sent. Give each customer a `--next_step` and a `--next_date` with the day they are written to. Do not put it in twice: check the plan.
 4. **Do not run out:** if there are fewer than two weeks of customers with a way to reach them, create the task `/prospect 8` with what you are looking for.
-5. **A way in that is not an email:** one task for the owner each week, concrete and under half an hour: who to ask for an introduction, which trade event, which person at a customer on the list to add on LinkedIn and with what sentence. In `--brief`, the link and the text ready to use.
+5. **Introductions first.** “Pace” says how many were asked for. For each one missing, and at least one a week, a way in that is not an email: one task for the owner, concrete and under half an hour: who to ask for an introduction, which trade event, which person at a customer on the list to add on LinkedIn and with what sentence. In `--brief`, the link and the text ready to use.
 
 Do not write the emails now.
 

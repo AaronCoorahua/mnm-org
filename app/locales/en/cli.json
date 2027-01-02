@@ -30,6 +30,7 @@
     "numberHeading": "The number that matters now"
   },
   "pace": {
+    "introductions": "Introductions asked for",
     "post": "Posts",
     "video": "Videos",
     "outreach": "Customers written to",
@@ -46,15 +47,23 @@
     },
     "demo": {
       "title": "Offer {company} the free trial",
-      "brief": "/email {company}, they already saw the demo: offer the free trial and agree on the day it starts"
+      "brief": "/email {company}, they already saw the demo: offer the free trial and agree on the day it starts, the day it ends, what has to be true by then and who decides"
     },
     "trial": {
       "title": "Get everything ready for {company} to start",
-      "brief": "{company} is about to start trying it. Follow operations/onboarding.md: leave in drafts/ the message with what the customer has to do, and in the plan the dates for follow-up and for the close."
+      "brief": "{company} is about to start trying it, until {trial_ends}. What has to be true: {trial_goal}. Follow operations/onboarding.md: leave in drafts/ the message with what the customer has to do, and in the plan the dates for follow-up. The task of asking for the decision already exists."
     },
     "customer": {
       "title": "Bring the accounts with {company} up to date",
       "brief": "{company} is now a customer. Look in their profile for the plan they accepted and what is missing to invoice them, and leave in the plan whatever the owner has to do."
+    },
+    "introduction": {
+      "title": "Ask {who} to introduce you to someone",
+      "brief": "If the conversation went well, ask {who}, from {company}, whether they know someone with the same problem who would talk to you for 20 minutes. Use the channel where you already talk, and say why in one sentence. An introduction is worth more than a cold email. Marking this as done counts it in the week's pace. If it did not go well, remove the task."
+    },
+    "trial_end": {
+      "title": "Ask {company} for their decision on the trial",
+      "brief": "The trial ends on {trial_ends}. What had to be true: {trial_goal}. Who decides: {trial_decider}.\n\nAsk them that, with what happened in front of you. There are three ways out: they buy, it is extended once with a new date and a reason, or it ends and you write down why."
     }
   },
   "reminders": {
@@ -87,7 +96,8 @@
     "noRow": "There is no row {id} in {table}.",
     "empty": "There is nothing in {table}.",
     "noneMatch": "There is nothing in {table} like that.",
-    "badOptions": "Each option goes with its value in quotes, like --stage demo."
+    "badOptions": "Each option goes with its value in quotes, like --stage demo.",
+    "trialNeeds": "A trial starts with three things written down: what has to be true by the end, until which day and who decides. Missing: {missing}. If you do not know them, ask the owner."
   },
   "lessons": {
     "onlyYours": "Each one writes down their own: --agent {me}. What helps everyone is written by Coordination.",

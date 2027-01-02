@@ -34,6 +34,18 @@ test("removes the tags Claude adds", () => {
   assert.equal(cleanRequest("<local-command-stdout>x</local-command-stdout>"), "");
 });
 
+test("the summary Claude writes to itself in a long conversation is not a request", () => {
+  const summary = "This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion.";
+  const ls = lines([
+    l({ type: "user", timestamp: "2026-12-27T10:00:00Z", message: { role: "user", content: "hi" } }),
+    l({ type: "assistant", uuid: "a", timestamp: "2026-12-27T10:00:01Z", message: { role: "assistant", stop_reason: "end_turn", content: [{ type: "text", text: "Hello" }] } }),
+    l({ type: "user", isCompactSummary: true, timestamp: "2026-12-27T10:00:02Z", message: { role: "user", content: "Any other wording" } }),
+    l({ type: "user", timestamp: "2026-12-27T10:00:03Z", message: { role: "user", content: [{ type: "text", text: summary }] } }),
+    l({ type: "user", timestamp: "2026-12-27T10:00:04Z", message: { role: "user", content: "go on" } }),
+  ].join("\n"));
+  assert.deepEqual(turnsOf(ls, ORG).map((t) => t.request), ["hi", "go on"]);
+});
+
 test("from a log to turns and steps, without repeating the request and putting up with a half-written line", () => {
   const ls = lines([
     l({ type: "queue-operation", operation: "enqueue", content: "hi", timestamp: "2026-12-27T10:00:00Z" }),

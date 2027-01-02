@@ -4,6 +4,21 @@ What changes in each version. The format is [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-01
+
+### Added
+- **Introductions come before cold emails.** The week's pace counts the ones you ask for. The day after a call or a meeting with someone who already knows you, you get the task of asking them, once per customer. If your company already existed, add `"introductions": 2` to `company/pace.json` to see it in the pace.
+- **Trials have an end.** To start one, the app asks what has to be true, until which day and who decides, and that day you get the task of asking for the decision. Trials already running are not touched.
+- **Less to approve.** What an agent finishes inside the company, with nothing for you to decide, closes on its own and stays in the history. Drafts, videos, money, what your company says about itself and whatever you asked for still wait for you.
+- **The history is a list at the side.** You go from one conversation to another without going back, and the search looks through everything that was asked and answered, not only the latest.
+
+### Changed
+- When the week is behind, Coordination looks for the cause before asking for more posts or emails.
+
+### Fixed
+- In long conversations, the history showed as yours a text that starts with “This session is being continued from a previous conversation”. It is a summary Claude writes for itself.
+- A first email to a customer waits for its day in the owner's list. It came out as due today even when its date was days later.
+
 ## [0.4.0] - 2027-01-01
 
 ### Added

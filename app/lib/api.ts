@@ -1,7 +1,7 @@
 import useSWR, { mutate } from "swr";
 import type { Automatic } from "./routines";
 import type { Usage } from "./usage";
-import type { Activity, Customer, AgentDetail, Lesson, EngineView, Org, Handover, Piece, Projects, Task, Job, JobDetail } from "./types";
+import type { Activity, Customer, AgentDetail, Lesson, EngineView, Org, Handover, Piece, Projects, Task, Job, JobDetail, Past } from "./types";
 import { tr, type Locale } from "./i18n";
 
 /** The app does not answer: it is closed or restarting. */
@@ -35,6 +35,8 @@ const readText = <T,>(url: string) => ask<T>(url);
 const pace = (liveRef?: boolean) => (liveRef ? 1500 : 6000);
 
 export const useJobs = () => useSWR<Job[]>("/api/jobs", readText, { refreshInterval: (d) => pace(d?.some((t) => t.status === "running")) });
+/** Every conversation, with what was searched for. While the next search arrives, the previous one stays. */
+export const usePast = (q: string) => useSWR<Past[]>(`/api/jobs?past=${encodeURIComponent(q)}`, readText, { keepPreviousData: true, refreshInterval: (d) => pace(d?.some((t) => t.status === "running")) });
 export const useJob = (id: string) => useSWR<JobDetail>(`/api/jobs/${id}`, readText, { refreshInterval: (d) => pace(d?.status === "running") });
 export const useOrg = () => useSWR<Org>("/api/org", readText, { refreshInterval: 20_000 });
 export const useAgent = (id: string) => useSWR<AgentDetail>(`/api/agents/${id}`, readText);

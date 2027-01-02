@@ -220,7 +220,7 @@ def agenda(root: Path = ROOT, today: date | None = None) -> list[dict]:
     mine = [x for x in tasks.values() if x["assignee"] == "owner" and x["status"] != "done" and not waits(x) and x["start"] <= limit]
     customers = [x for x in base.read("customers", root) if x["stage"] not in CLOSED]
     rank = lambda x: 2 if x["priority"] == "low" else 0 if x["priority"] == "high" and x["stage"] in NEAR else 1  # noqa: E731
-    names = lambda task, x: re.search(rf"(?<!\w){re.escape(x['company'])}(?!\w)", task["title"], re.I)  # noqa: E731
+    names = lambda task, x: not task["about"].startswith("customers:") and re.search(rf"(?<!\w){re.escape(x['company'])}(?!\w)", task["title"], re.I)  # noqa: E731
     for x in customers:
         letter = next((b for b in letters if b["header"].get("company", "").lower() == x["company"].lower() and b["header"].get("type") != "post"), None)
         # If a task of theirs already names the customer, the task is the next step: it is not said twice.
@@ -230,9 +230,12 @@ def agenda(root: Path = ROOT, today: date | None = None) -> list[dict]:
         elif not due or x["stage"] in ("to_research", "to_contact"):
             continue  # Nothing for the owner yet: the first message is prepared by Sales.
         title = x["next_step"] if due else letter["header"].get("subject", "")
-        rows.append({"kind": "customer", "id": x["id"], "title": title, "company": x["company"], "date": due, "now": bool(letter) or due <= now, "file": letter["file"] if letter else "", "rank": rank(x)})
+        if letter and x["stage"] in ("to_research", "to_contact") and as_date(x["next_date"]):
+            due = x["next_date"]  # A first email waits for its day, like a post. To someone already talking, the sooner the better.
+            letter = {**letter, "waits": due > now}
+        rows.append({"kind": "customer", "id": x["id"], "title": title, "company": x["company"], "date": due, "now": not letter.get("waits") if letter else due <= now, "file": letter["file"] if letter else "", "rank": rank(x)})
     for x in mine:
-        about = next((c for c in customers if names(x, c)), None)
+        about = next((c for c in customers if names(x, c) or x["about"] == f"customers:{c['id']}:trial_end"), None)
         rows.append({"kind": "task", "id": x["id"], "title": x["title"], "company": about["company"] if about else "", "date": x["due"] if x["start"] <= now else x["start"], "now": x["start"] <= now, "file": "", "rank": rank(about) if about else 1})
     for b in letters:
         h, piece = b["header"], pieces.get(b["header"].get("piece"), {})
@@ -263,7 +266,7 @@ def lately(root: Path, today: date) -> list[str]:
     return [f"- {d}. {what}" for d, what in sorted((x for x in happened if x[0] >= since), key=lambda x: x[0], reverse=True)[:15]]
 
 
-PACE = ("post", "video", "outreach", "conversations")
+PACE = ("introductions", "conversations", "outreach", "post", "video")
 
 
 def week_goals(root: Path) -> dict:
@@ -279,7 +282,7 @@ def pace(root: Path = ROOT, today: date | None = None) -> list[dict]:
     this_week = lambda f: monday.isoformat() <= f <= (monday + timedelta(days=6)).isoformat()  # noqa: E731
     pieces, happened = base.read("content", root), [x for x in base.read("activity", root) if this_week(x["date"])]
     with_ = lambda *types: len({x["customer"] for x in happened if x["type"] in types})  # noqa: E731
-    count = {"outreach": with_("email", "message"), "conversations": with_("reply", "call", "meeting"), **{f: sum(x["format"] == f and x["status"] == "published" and this_week(x["published_on"]) for x in pieces) for f in base.PIECES}}
+    count = {"outreach": with_("email", "message"), "conversations": with_("reply", "call", "meeting"), "introductions": sum(x["type"] == "introduction" for x in happened), **{f: sum(x["format"] == f and x["status"] == "published" and this_week(x["published_on"]) for x in pieces) for f in base.PIECES}}
     scheduled = {f: sum(x["format"] == f and x["status"] == "planned" and this_week(x["date"]) for x in pieces) for f in base.PIECES}
     return [{"what": tr(f"pace.{k}", root), "count": count[k], "goal": n, "scheduled": scheduled.get(k, 0)} for k, n in week_goals(root).items() if k in PACE]
 
@@ -720,7 +723,7 @@ def test() -> None:
         # The owner's list: one order for the app and for the agents, and each thing once.
         a = r / "agenda"
         (a / "drafts").mkdir(parents=True)
-        for x in ({"company": "Cold", "stage": "to_contact", "next_step": "Write", "next_date": "2026-12-27"}, {"company": "Hot", "stage": "trial", "priority": "high", "next_step": "Send how it went", "next_date": "2026-12-28"}, {"company": "Warm", "stage": "talking", "next_step": "Call", "next_date": "2026-12-26"}, {"company": "Far", "stage": "talking", "next_step": "Call", "next_date": "2027-02-01"}, {"company": "Gone", "stage": "lost", "lost_reason": "Price", "next_step": "x", "next_date": "2026-12-20"}):
+        for x in ({"company": "Cold", "stage": "to_contact", "next_step": "Write", "next_date": "2026-12-27"}, {"company": "Hot", "stage": "demo", "priority": "high", "next_step": "Send how it went", "next_date": "2026-12-28"}, {"company": "Warm", "stage": "talking", "next_step": "Call", "next_date": "2026-12-26"}, {"company": "Far", "stage": "talking", "next_step": "Call", "next_date": "2027-02-01"}, {"company": "Gone", "stage": "lost", "lost_reason": "Price", "next_step": "x", "next_date": "2026-12-20"}):
             base.add("customers", x, a, date(2026, 12, 27))
         for x in ({"title": "Ask Ben", "assignee": "owner", "start": "2026-12-28", "due": "2026-12-28"}, {"title": "Pay", "assignee": "owner", "start": "2026-12-27", "due": "2026-12-27"}, {"title": "Call Warm", "assignee": "owner", "start": "2026-12-26", "due": "2026-12-26"}, {"title": "Later", "assignee": "owner", "start": "2026-12-27", "due": "2026-12-27", "depends_on": "1"}, {"title": "Research", "assignee": "sales", "start": "2026-12-28", "due": "2026-12-28"}):
             base.add("tasks", x, a, date(2026, 12, 27))
@@ -738,6 +741,12 @@ def test() -> None:
         base.change("tasks", "2", {"status": "done", "result": "Paid by transfer"}, a, date(2026, 12, 27))
         assert "owner finished “Pay”: Paid by transfer" in status(a, date(2026, 12, 27))
         assert [x["title"] for x in agenda(a, date(2026, 12, 27))].count("Pay") == 0
+        # A first email waits for its customer's day too, and goes out when it comes.
+        (a / "drafts/cold.md").write_text("---\ntype: cold_email\ncompany: Cold\nto: a@cold.example\nsubject: A question\n---\nHi.", encoding="utf-8")
+        for day, now in (("2026-12-27", True), ("2026-12-29", False), ("2027-01-08", False)):
+            base.change("customers", "1", {"next_date": day}, a, date(2026, 12, 27))
+            assert [(x["date"], x["now"]) for x in agenda(a, date(2026, 12, 27)) if x["company"] == "Cold"] == [(day, now)]
+        (a / "drafts/cold.md").unlink()
         # The start day: what was earlier moves, and what is written afterwards cannot go back.
         day, early = "2027-01-04", date(2026, 12, 27)
         (a / "company").mkdir()

@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -23,4 +23,5 @@ jobs:
           test "$version" = "$(node -p "require('./app/package.json').version")" || { echo "The tag does not match app/package.json"; exit 1; }
           awk -v v="[$version]" '/^## /{inside = index($0, v) > 0; next} /^\[.*\]: /{inside = 0} inside' CHANGELOG.md > notes.md
           grep -q '[^[:space:]]' notes.md || { echo "$version is missing in CHANGELOG.md"; exit 1; }
-          gh release create "$TAG" --title "$TAG" --notes-file notes.md --verify-tag
+          # If someone already created it by hand, its notes are brought up to date instead of failing.
+          if gh release view "$TAG" > /dev/null 2>&1; then gh release edit "$TAG" --notes-file notes.md; else gh release create "$TAG" --title "MNM Org $version" --notes-file notes.md --verify-tag; fi

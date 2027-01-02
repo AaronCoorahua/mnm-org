@@ -13,6 +13,8 @@ const COLOR: Record<string, string> = { to_research: "#A1A1AA", to_contact: "#71
 export const Dot = ({ from }: { from: string }) => <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: COLOR[from] ?? COLOR.to_research }} />;
 
 export const change = (a: Customer, data: Partial<Customer>) => writeCustomer({ action: "set", id: a.id, data }).then(() => true, (e: Error) => { toast.error(e.message); return false; });
+/** A trial starts once it is written what has to be true, until when and who decides. */
+export const hasTrialEnd = (a: Customer) => Boolean(a.trial_goal && a.trial_ends && a.trial_decider);
 /** A stage change is logged in the history by itself. Closing a customer clears the next step: undoing brings it back too. */
 export function move(a: Customer, e: string) {
   if (e === a.stage) return;

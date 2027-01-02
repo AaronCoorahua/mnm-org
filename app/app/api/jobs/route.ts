@@ -3,11 +3,11 @@ import { resume } from "@/lib/server/plan";
 import { recordCorrection } from "@/lib/server/org";
 import { respond } from "@/lib/server/respond";
 import { Notice } from "@/lib/server/py";
-import { launchJob, listJobs } from "@/lib/server/jobs";
+import { launchJob, listJobs, past } from "@/lib/server/jobs";
 import { tr } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
-export const GET = () => respond(() => listJobs());
+export const GET = (req: Request) => respond(() => { const p = new URL(req.url).searchParams; return p.has("past") ? past(p.get("past")!) : listJobs(); });
 export const POST = (req: Request) => respond(async () => {
   const { text, agent, resumeId, correction } = await req.json();
   if (typeof text !== "string") throw new Notice(tr("errors.sayWhat"));

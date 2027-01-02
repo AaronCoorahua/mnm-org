@@ -40,7 +40,7 @@ function useOnFinish() {
 
 function LinkTo({ to, icon: Icon, account, children, className }: { to: string; icon: LucideIcon; account?: number; children: string; className?: string }) {
   const filePath = usePathname();
-  const active = to === "/" ? filePath === "/" || filePath.startsWith("/t/") : filePath.startsWith(to) || (to === "/team" && filePath.startsWith("/agent/"));
+  const active = to === "/" ? filePath === "/" : filePath.startsWith(to) || (to === "/team" && filePath.startsWith("/agent/")) || (to === "/history" && filePath.startsWith("/t/"));
   return (
     <Link href={to} aria-current={active ? "page" : undefined} aria-label={account ? tr("rail.pending", { name: children, n: account }) : children}
       className={cn("group relative flex h-12 items-center justify-center gap-4 rounded-xl px-3 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring max-md:flex-1 xl:justify-start", className)}>

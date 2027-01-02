@@ -52,7 +52,7 @@ Un hotel te escribe para preguntar por tu café.
 </picture>
 </p>
 
-**3. Lo que sigue encuentra a quién le toca.** Cuando el hotel acepta probar, cambias su etapa y Operaciones recibe la tarea de ponerlo en marcha. Cuando empieza a comprar, Finanzas recibe la suya.
+**3. Lo que sigue encuentra a quién le toca.** Cuando el hotel acepta probar, anotas hasta cuándo, qué tiene que cumplirse y quién decide, y Operaciones recibe la tarea de ponerlo en marcha. Cuando empieza a comprar, Finanzas recibe la suya.
 
 <p>
 <picture>
@@ -129,7 +129,7 @@ Copia `.env.example` como `.env` y pon una [clave de Groq](https://console.groq.
 
 ## Lo que puedes esperar
 
-- **Nada sale solo.** No envían, no publican y no pagan. Todo espera tu revisión y lo mandas tú.
+- **Nada sale solo.** No envían, no publican y no pagan. Lo que va a tus clientes espera tu revisión y lo mandas tú.
 - **Las cuentas no las hace la IA.** Saldos, fechas y metas salen de un programa que da siempre lo mismo.
 - **Si no lo saben, lo dicen.** Cada borrador pasa un control: un precio que no es tuyo o una cifra sin fuente se marcan antes de que lo leas.
 - **Tus datos se quedan en tu equipo,** en archivos que puedes abrir, con su propio historial y fuera de este repositorio. Lo que un agente lee sí viaja al proveedor que elegiste, como cuando lo usas normalmente.

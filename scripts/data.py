@@ -31,6 +31,10 @@ STAGES = ["to_research", "to_contact", "contacted", "talking", "demo", "trial", 
 PRIORITIES = ["medium", "high", "low"]
 # When a customer reaches a stage, whose turn it is. The task is created on its own; what it says is in cli.json, in handoffs.
 HANDOFFS = {"talking": "sales", "demo": "sales", "trial": "operations", "customer": "finance"}
+# Without these three a trial does not start: nobody would know whether it worked, nor when to ask.
+TRIAL = ("trial_goal", "trial_ends", "trial_decider")
+# Whoever is at one of these already knows us: after talking to them it makes sense to ask for an introduction.
+KNOW_US = ("talking", "demo", "trial", "customer")
 # How many days before publishing it each piece starts being prepared, by whom and with which command.
 PIECES = {"post": ("growth", 3, "/content piece {}"), "video": ("video", 4, "/video piece {}")}
 # What brings its own task: whose it is, how many days ahead it shows up, which column has the date and which one says it is settled.
@@ -41,10 +45,10 @@ LESSON_LENGTH, MAX_LESSONS = 220, 20
 # The first column is the one written without its name when creating. A list holds the only values accepted, and the first is the usual one.
 # “!” is required, “date!” is a required date and “today” is today's date unless another is given.
 TABLES: dict[str, dict[str, str | list[str]]] = {
-    "tasks": {"title": "!", "assignee": PEOPLE, "requester": PEOPLE, "status": STATUSES, "start": "today", "due": "date", "depends_on": "", "brief": "", "note": "", "result": "", "job": "", "finished": "date", "created": "", "fixed": ["no", "yes"], "about": ""},
+    "tasks": {"title": "!", "assignee": PEOPLE, "requester": PEOPLE, "status": STATUSES, "start": "today", "due": "date", "depends_on": "", "brief": "", "note": "", "result": "", "job": "", "finished": "date", "created": "", "fixed": ["no", "yes"], "about": "", "decide": ["yes", "no"]},
     "content": {"hook": "!", "date": "date", "format": list(PIECES), "channel": "", "series": "", "idea": "", "source": "", "reference": "", "status": ["planned", "idea", "published", "discarded"], "published_on": "date", "result": "", "learned": "", "task": ""},
-    "customers": {"company": "unique", "tax_id": "", "type": "", "contact": "", "role": "", "contact_info": "", "origin": "", "stage": STAGES, "last_contact": "date", "next_step": "", "next_date": "date", "note": "", "priority": PRIORITIES, "lost_reason": ""},
-    "activity": {"what": "!", "customer": "!", "date": "today", "type": ["note", "email", "message", "reply", "call", "meeting", "stage"], "who": PEOPLE},
+    "customers": {"company": "unique", "tax_id": "", "type": "", "contact": "", "role": "", "contact_info": "", "origin": "", "stage": STAGES, "last_contact": "date", "next_step": "", "next_date": "date", "note": "", "priority": PRIORITIES, "lost_reason": "", "trial_goal": "", "trial_ends": "date", "trial_decider": ""},
+    "activity": {"what": "!", "customer": "!", "date": "today", "type": ["note", "email", "message", "reply", "call", "meeting", "stage", "introduction"], "who": PEOPLE},
     "cash": {"item": "!", "date": "date!", "type": ["", "income", "expense"], "amount": "amount", "detail": "", "receipt": ""},
     "bills": {"item": "!", "due": "date!", "amount": "amount", "paid_on": "date"},
     "experiments": {"hypothesis": "!", "created": "today", "channel": "", "what_we_do": "", "metric": "", "measure_on": "date!", "result": "", "learned": ""},
@@ -256,8 +260,56 @@ def _handoff(a: dict, before: str, c: sqlite3.Connection, root: Path, day: str) 
             _remove_task(x["id"], c, root)
     stage = a["stage"]
     if stage in HANDOFFS and not any(x["about"] == about(stage) for x in open_ones):
-        title, brief = (tr(f"handoffs.{stage}.{k}", root, company=a["company"]) for k in ("title", "brief"))
+        title, brief = (tr(f"handoffs.{stage}.{k}", root, **a) for k in ("title", "brief"))
         add("tasks", {"title": title, "assignee": HANDOFFS[stage], "requester": "coordinator", "brief": brief, "about": about(stage), "due": (date.fromisoformat(day) + timedelta(days=1)).isoformat()}, root, date.fromisoformat(day), c)
+
+
+def _trial(a: dict, before: str, root: Path) -> None:
+    """A trial starts with its end written down. The ones already running are not touched."""
+    if a["stage"] == "trial" and before != "trial" and (missing := [k for k in TRIAL if not a[k]]):
+        raise ValueError(tr("data.trialNeeds", root, missing=", ".join(f"--{k}" for k in missing)))
+
+
+def _trial_end(a: dict, c: sqlite3.Connection, root: Path, day: str) -> None:
+    """The day a trial ends, the owner has to ask for the decision. The task moves with the date and goes away if the trial is over before."""
+    about = f"customers:{a['id']}:trial_end"
+    its_own = [t for t in read("tasks", root, c) if t["about"] == about]
+    open_one = next((t for t in its_own if t["status"] != "done"), None)
+    if a["stage"] != "trial" or not a["trial_ends"]:
+        if open_one:
+            _remove_task(open_one["id"], c, root)
+        return
+    due = max(day, a["trial_ends"])
+    values = {"title": tr("handoffs.trial_end.title", root, **a), "brief": tr("handoffs.trial_end.brief", root, **a), "assignee": "owner", "requester": "coordinator", "start": due, "due": due, "fixed": "yes", "about": about}
+    if open_one:
+        change("tasks", open_one["id"], values, root, date.fromisoformat(day), c)
+    elif not any(t["due"] >= a["trial_ends"] for t in its_own):  # it was already decided
+        add("tasks", values, root, date.fromisoformat(day), c)
+
+
+def _introduction(ident: str, c: sqlite3.Connection, root: Path, day: str) -> None:
+    """After talking with someone who already knows us, the owner asks them for an introduction. Once per customer."""
+    a = next((x for x in read("customers", root, c) if x["id"] == ident), None)
+    happened = {x["type"] for x in read("activity", root, c) if x["customer"] == ident}
+    about = f"customers:{ident}:introduction"
+    if not a or a["stage"] not in KNOW_US or not happened & {"call", "meeting"} or "introduction" in happened or any(t["about"] == about for t in read("tasks", root, c)):
+        return
+    when = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+    who_ = a["contact"] or a["company"]
+    add("tasks", {"title": tr("handoffs.introduction.title", root, who=who_), "brief": tr("handoffs.introduction.brief", root, who=who_, company=a["company"]), "assignee": "owner", "requester": "coordinator", "start": when, "due": when, "fixed": "yes", "about": about}, root, date.fromisoformat(day), c)
+
+
+def _asked(t: dict, was: str, c: sqlite3.Connection, root: Path, day: str) -> None:
+    """The owner marked as done the task of asking for an introduction: it counts that day. If they reopen it, it does not."""
+    table, _, rest = t["about"].partition(":")
+    ident, _, kind = rest.partition(":")
+    if table != "customers" or kind != "introduction" or t["status"] == was or "done" not in (t["status"], was):
+        return
+    row = {"what": t["title"], "customer": ident, "date": day, "type": "introduction", "who": "owner"}
+    if t["status"] == "done":
+        _save(c, "activity", row)
+    else:
+        c.execute("DELETE FROM activity WHERE customer = ? AND type = 'introduction' AND what = ?", [ident, t["title"]])
 
 
 def _reminder(table: str, x: dict, c: sqlite3.Connection, root: Path, day: str) -> None:
@@ -371,7 +423,13 @@ def add(table: str, values: dict, root: Path = ROOT, today: date | None = None, 
         row = _lesson({**row, "who": who(), "agent": given.get("agent") or (who() if who() not in ("owner", "coordinator") else "all")}, c, root)
     if table == "corrections" and who() != "owner":
         raise ValueError(tr("data.correctionsAreApp"))
+    if table == "customers":
+        _trial(row, "", root)
     ident = _save(c, table, row)
+    if table == "customers":
+        _trial_end({**row, "id": ident}, c, root, day)
+    if table == "activity":
+        _introduction(row["customer"], c, root, day)
     if table == "content":
         _piece({**row, "id": ident}, c, root, day)
     if table in REMINDERS:
@@ -403,9 +461,14 @@ def change(table: str, ident: str, values: dict, root: Path = ROOT, today: date 
         row = _activity(row, c, root)
     if table == "memory":
         row = _lesson({**row, "who": original["who"]}, c, root, original)
+    if table == "customers":
+        _trial(row, before, root)
     _save(c, table, row)
     if table == "tasks":
         _paid(row, was, c, day)
+        _asked(row, was, c, root, day)
+    if table == "customers":
+        _trial_end(row, c, root, day)
     if table in REMINDERS:
         _reminder(table, row, c, root, day)
     if table == "tasks" and row["status"] in FINISHED and was != row["status"]:
@@ -415,6 +478,7 @@ def change(table: str, ident: str, values: dict, root: Path = ROOT, today: date 
     if table == "customers" and row["stage"] != before:  # when they moved on is written down
         _save(c, "activity", {"what": f"{before} > {row['stage']}", "customer": row["id"], "date": day, "type": "stage", "who": who()})
         _handoff(row, before, c, root, day)
+        _introduction(row["id"], c, root, day)
 
 
 def remove(table: str, ident: str, root: Path = ROOT) -> None:
@@ -445,7 +509,7 @@ def listing(table: str, filters: dict, root: Path = ROOT) -> str:
             filters["customer"] = next((n for i, n in names.items() if a.lower() in (i, n.lower())), a)
     rows = [x for x in rows if all(x[k] == v for k, v in filters.items()) and (not find or find in " ".join(map(str, x.values())).lower())]
     title = next(iter(TABLES[table]))
-    return "\n".join(" | ".join([f"{x['id']}. {x[title]}"] + [f"{k}: {v}" for k, v in x.items() if v != "" and k not in ("id", title, "created", "job", "about")]) for x in rows) or tr("data.noneMatch" if filters or find else "data.empty", table=table)
+    return "\n".join(" | ".join([f"{x['id']}. {x[title]}"] + [f"{k}: {v}" for k, v in x.items() if v != "" and k not in ("id", title, "created", "job", "about", "decide")]) for x in rows) or tr("data.noneMatch" if filters or find else "data.empty", table=table)
 
 
 def to_csv(table: str, f, root: Path = ROOT) -> None:
@@ -591,11 +655,27 @@ def test(root: Path) -> None:
     assert [(x["customer"], x["type"], x["who"]) for x in read("activity", root)] == [("1", "call", "owner"), ("1", "stage", "owner")]
     assert "Asked for the price" in listing("activity", {"customer": "ONE"}, root) and "One" in listing("activity", {"customer": "1"}, root)
     must_fail(lambda: add("activity", {"what": "x", "customer": "Nobody"}, root), lambda: add("activity", {"what": "x"}, root))
-    change("customers", "1", {"stage": "trial"}, root, today)
-    turn = lambda: [t["assignee"] for t in read("tasks", root) if "One" in t["title"]]  # noqa: E731
+    # A trial starts with its end written down, and that day the owner has to ask for the decision.
+    must_fail(lambda: change("customers", "1", {"stage": "trial"}, root, today), lambda: change("customers", "1", {"stage": "trial", "trial_goal": "An hour less a day", "trial_ends": "2027-01-20"}, root, today), lambda: add("customers", {"company": "Two", "stage": "trial"}, root, today))
+    change("customers", "1", {"stage": "trial", "trial_goal": "An hour less a day", "trial_ends": "2027-01-20", "trial_decider": "Ana"}, root, today)
+    of = lambda kind: [t for t in read("tasks", root) if t["about"] == f"customers:1:{kind}"]  # noqa: E731
+    assert [(t["assignee"], t["start"], t["due"]) for t in of("trial_end")] == [("owner", "2027-01-20", "2027-01-20")]
+    change("customers", "1", {"trial_ends": "2027-01-25"}, root, today)
+    assert [t["due"] for t in of("trial_end")] == ["2027-01-25"]
+    # Whoever already talked with us is asked for an introduction once, and doing it counts.
+    assert [(t["assignee"], t["start"]) for t in of("introduction")] == [("owner", "2026-12-28")]
+    add("activity", {"what": "Talked again", "customer": "1", "type": "meeting"}, root, today)
+    assert len(of("introduction")) == 1
+    asked = lambda: sum(x["type"] == "introduction" for x in read("activity", root))  # noqa: E731
+    change("tasks", of("introduction")[0]["id"], {"status": "done"}, root, today)
+    assert asked() == 1
+    change("tasks", of("introduction")[0]["id"], {"status": "todo"}, root, today)
+    assert asked() == 0
+    remove("tasks", of("introduction")[0]["id"], root)
+    turn = lambda: [t["assignee"] for t in read("tasks", root) if "One" in t["title"] and t["assignee"] != "owner"]  # noqa: E731
     assert turn() == ["operations"], turn()
     change("customers", "1", {"stage": "talking"}, root, today)
-    assert turn() == ["sales"], turn()
+    assert turn() == ["sales"] and not of("trial_end"), turn()
     change("customers", "1", {"stage": "contacted"}, root, today)
     assert turn() == [], turn()
     remove("customers", "1", root)

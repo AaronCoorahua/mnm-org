@@ -1,5 +1,5 @@
 import { tr } from "./i18n.ts";
-import type { TaskStatus, Handover, Person, Task, Job } from "./types";
+import type { TaskStatus, Handover, Person, Task, Job, JobDetail } from "./types";
 
 export const COLUMNS: { id: TaskStatus; readonly text: string }[] = (["todo", "doing", "review", "done"] as const).map((id) => ({ id, get text() { return tr(`statuses.${id}`); } }));
 
@@ -9,6 +9,14 @@ export function column(t: Task, jobs: Progress[] = []): TaskStatus {
   if (t.status !== "doing" || !t.job) return t.status;
   const e = jobs.find((x) => x.id === t.job)?.status;
   return e === "done" ? "review" : e === "failed" || e === "stopped" ? "todo" : "doing";
+}
+
+/** What the owner always looks at, whatever the agent says: what goes out, what the company says about itself and money. */
+const ALWAYS = /^(drafts|videos|company|finance)\//;
+/** Whether an agent's task closes without the owner: nobody has to decide anything, they did not ask for it themselves, and nothing it touched goes out or is money. */
+export function closesAlone(t: Task, job: Pick<JobDetail, "files" | "turns">): boolean {
+  const money = job.turns.some((u) => u.steps.some((p) => p.type === "noted" && /org\.py"? (add|set|remove) (cash|bills)\b/.test(p.detail ?? "")));
+  return t.decide === "no" && t.requester !== "owner" && t.assignee !== "owner" && t.assignee !== "finance" && !money && !job.files.some((f) => ALWAYS.test(f));
 }
 
 export const previousTasks = (t: Task, all: Task[]) => t.depends_on.split(",").flatMap((id) => all.find((x) => x.id === id) ?? []);

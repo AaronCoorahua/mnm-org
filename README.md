@@ -52,7 +52,7 @@ A hotel writes to you asking about your coffee.
 </picture>
 </p>
 
-**3. The next step finds its owner.** When the hotel agrees to try, you change its stage and Operations gets the task of getting it started. When it starts buying, Finance gets its own.
+**3. The next step finds its owner.** When the hotel agrees to try, you write down until when, what has to be true and who decides, and Operations gets the task of getting it started. When it starts buying, Finance gets its own.
 
 <p>
 <picture>
@@ -129,7 +129,7 @@ Copy `.env.example` as `.env` and add a [Groq key](https://console.groq.com/keys
 
 ## What you can expect
 
-- **Nothing goes out by itself.** They do not send, publish or pay. Everything waits for your review, and you send it.
+- **Nothing goes out by itself.** They do not send, publish or pay. What is for your customers waits for your review, and you send it.
 - **The AI does not do the math.** Balances, dates and goals come from a program that always gives the same answer.
 - **If they do not know, they say so.** Every draft goes through a check: a price that is not yours or a figure without a source is marked before you read it.
 - **Your data stays on your computer,** in files you can open, with their own history and out of this repository. What an agent reads does travel to the provider you chose, as when you use it normally.

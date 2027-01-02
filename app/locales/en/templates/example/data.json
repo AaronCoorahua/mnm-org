@@ -24,7 +24,10 @@
       "last_contact": "{today-3}",
       "next_step": "Ask how the first week is going",
       "next_date": "{today+3}",
-      "priority": "high"
+      "priority": "high",
+      "trial_goal": "Uses it for a whole month without going back to the old coffee",
+      "trial_ends": "{today+27}",
+      "trial_decider": "Mark Lane"
     },
     {
       "company": "Seven Floors Cowork",

@@ -1,16 +1,26 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FROM_PLAN, humanRequest } from "../lib/phrases.ts";
-import { column, wakes, weekdayOf, owner, between, lacks, lists, range, withoutRepeats, addDays } from "../lib/plan.ts";
-import type { Task } from "../lib/types.ts";
+import { closesAlone, column, wakes, weekdayOf, owner, between, lacks, lists, range, withoutRepeats, addDays } from "../lib/plan.ts";
+import type { Step, Task } from "../lib/types.ts";
 
-const t = (x: Partial<Task>): Task => ({ id: "1", title: "x", assignee: "sales", requester: "coordinator", status: "todo", start: "2026-12-28", due: "2026-12-29", depends_on: "", brief: "", note: "", result: "", job: "", finished: "", created: "", fixed: "no", ...x });
+const t = (x: Partial<Task>): Task => ({ id: "1", title: "x", assignee: "sales", requester: "coordinator", status: "todo", start: "2026-12-28", due: "2026-12-29", depends_on: "", brief: "", note: "", result: "", job: "", finished: "", created: "", fixed: "no", decide: "yes", about: "", ...x });
 
 test("the job of a task tells its column", () => {
   const x = t({ status: "doing", job: "a" });
   for (const [status, col] of [["running", "doing"], ["done", "review"], ["failed", "todo"], ["stopped", "todo"]] as const) assert.equal(column(x, [{ id: "a", status: status }]), col);
   assert.equal(column(t({ status: "doing" })), "doing");
   assert.equal(column(t({ status: "done", job: "a" }), [{ id: "a", status: "running" }]), "done");
+});
+
+test("internal work closes on its own; what goes out, money and what the owner asked for waits for them", () => {
+  const job = (files: string[], detail = "") => ({ files, turns: [{ request: "x", t: 0, steps: detail ? [{ id: "1", t: 0, agent: "sales", type: "noted", text: "", detail } as Step] : [] }] });
+  const inside = t({ status: "doing", decide: "no" });
+  assert.ok(closesAlone(inside, job(["sales/profiles/a.md"], 'python scripts/org.py add customers "A"')));
+  assert.ok(!closesAlone({ ...inside, decide: "yes" }, job([])));
+  for (const x of [{ requester: "owner" }, { assignee: "finance" }, { assignee: "owner" }] as const) assert.ok(!closesAlone({ ...inside, ...x }, job([])));
+  for (const f of ["drafts/a.md", "videos/a/index.html", "company/goals.md", "finance/plan.md"]) assert.ok(!closesAlone(inside, job([f])), f);
+  assert.ok(!closesAlone(inside, job([], 'python scripts/org.py add cash "Cloud"')));
 });
 
 test("only those of an agent that are due and wait for nobody are ready", () => {

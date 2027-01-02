@@ -73,6 +73,7 @@ export function TaskCard({ task: t, allTasks, today, onLeave }: { task?: Task; a
           {own && col === "todo" && help?.command && <AgentButton who={help.command.agent} onClick={() => ask({ command: help.command!.id, text: help.rest })}>{tr("task.withHelp")}</AgentButton>}
         </div>
       )}
+      {col === "done" && t?.decide === "no" && !own && <p className="text-muted-foreground">{tr("task.closedAlone")}</p>}
       {missing.length > 0 && col === "todo" && <p className="rounded-2xl bg-muted px-4 py-3">{tr("task.missing", { titles: missing.map((x) => x.title).join("; ") })}</p>}
 
       <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3">

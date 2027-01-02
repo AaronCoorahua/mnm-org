@@ -24,7 +24,10 @@
       "last_contact": "{today-3}",
       "next_step": "Preguntar cómo va la primera semana",
       "next_date": "{today+3}",
-      "priority": "high"
+      "priority": "high",
+      "trial_goal": "La usa un mes entero sin volver al café de antes",
+      "trial_ends": "{today+27}",
+      "trial_decider": "Marcos Leiva"
     },
     {
       "company": "Cowork Siete Pisos",

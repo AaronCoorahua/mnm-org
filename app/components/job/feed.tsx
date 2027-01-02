@@ -8,12 +8,10 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { AGENTS, agent } from "@/lib/agents";
 import { useJobs } from "@/lib/api";
 import { useSearch, useAddress } from "@/lib/address";
-import { day, humanRequest, daysAway } from "@/lib/phrases";
+import { day, flat, humanRequest, daysAway } from "@/lib/phrases";
 import type { AgentId, Job } from "@/lib/types";
 import { Post } from "./post";
 import { tr } from "@/lib/i18n";
-
-const flat = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 function List({ jobs }: { jobs: Job[] }) {
   return (

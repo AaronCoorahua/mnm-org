@@ -6,4 +6,4 @@ Cámbialo por cómo lo haces tú.
 2. Primera entrega o sesión corta con un caso real suyo. Comparar lo que esperaba con lo que pasó.
 3. Anotar en `sales/profiles/`: cómo lo resolvía antes, cuánto le tomaba y quién decide la compra.
 4. Día 3 y día 10: preguntar qué falló o sobró. Cada pedido va a la tabla `requests`.
-5. Cierre de la prueba: qué cambió, qué faltó y si seguiría pagando.
+5. Cierre de la prueba, el día acordado y con quien decide: si se cumplió lo que tenía que cumplirse, qué cambió, qué faltó y si seguiría pagando.

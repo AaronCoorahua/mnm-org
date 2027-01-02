@@ -30,6 +30,7 @@
     "numberHeading": "El número de ahora"
   },
   "pace": {
+    "introductions": "Presentaciones pedidas",
     "post": "Publicaciones",
     "video": "Videos",
     "outreach": "Clientes a los que se les escribió",
@@ -46,15 +47,23 @@
     },
     "demo": {
       "title": "Proponerle la prueba gratis a {company}",
-      "brief": "/email {company}, ya vio la demo: proponerle la prueba gratis y acordar el día en que empieza"
+      "brief": "/email {company}, ya vio la demo: ofrécele la prueba gratis y acuerda el día en que empieza, el día en que termina, qué tiene que cumplirse y quién decide"
     },
     "trial": {
       "title": "Dejar listo el arranque de {company}",
-      "brief": "{company} va a empezar a probar. Sigue operations/onboarding.md: deja en drafts/ el mensaje con lo que le toca hacer al cliente, y en el plan las fechas de seguimiento y del cierre."
+      "brief": "{company} va a empezar a probar, hasta el {trial_ends}. Lo que tiene que cumplirse: {trial_goal}. Sigue operations/onboarding.md: deja en drafts/ el mensaje con lo que tiene que hacer el cliente, y en el plan las fechas de seguimiento. La tarea de pedir la decisión ya existe."
     },
     "customer": {
       "title": "Poner al día las cuentas con {company}",
       "brief": "{company} ya es cliente. Mira en su ficha qué plan aceptó y qué falta para facturarle, y deja en el plan lo que tenga que hacer Dirección."
+    },
+    "introduction": {
+      "title": "Pídele a {who} que te presente a alguien",
+      "brief": "Si la conversación fue bien, pregúntale a {who}, de {company}, si conoce a alguien con el mismo problema que quiera hablar contigo 20 minutos. Hazlo por donde ya conversan y di el motivo en una frase. Una presentación vale más que un correo en frío. Al marcarla como hecha cuenta en el ritmo de la semana. Si no fue bien, quita la tarea."
+    },
+    "trial_end": {
+      "title": "Pídele a {company} su decisión sobre la prueba",
+      "brief": "La prueba termina el {trial_ends}. Lo que tenía que cumplirse: {trial_goal}. Quién decide: {trial_decider}.\n\nPregúntale eso, con lo que pasó a la vista. Hay tres salidas: compra, se alarga una sola vez con fecha nueva y un motivo, o termina y anotas por qué."
     }
   },
   "reminders": {
@@ -87,7 +96,8 @@
     "noRow": "No hay ninguna fila {id} en {table}.",
     "empty": "No hay nada en {table}.",
     "noneMatch": "No hay nada en {table} con eso.",
-    "badOptions": "Cada opción va con su valor entre comillas, como --stage demo."
+    "badOptions": "Cada opción va con su valor entre comillas, como --stage demo.",
+    "trialNeeds": "Una prueba empieza con tres cosas escritas: qué tiene que cumplirse al final, hasta qué día y quién decide. Falta: {missing}. Si no lo sabes, pregúntale al dueño."
   },
   "lessons": {
     "onlyYours": "Cada uno anota lo suyo: --agent {me}. Lo que sirve a todos lo anota Coordinación.",

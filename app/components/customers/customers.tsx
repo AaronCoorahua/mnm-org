@@ -16,7 +16,7 @@ import { useSearch, useAddress } from "@/lib/address";
 import type { Customer } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { CustomerDetail } from "./detail";
-import { move } from "./stage";
+import { hasTrialEnd, move } from "./stage";
 import { TableView } from "./table-view";
 import { Board } from "./board";
 import { tr } from "@/lib/i18n";
@@ -54,6 +54,7 @@ export function Customers() {
   const [q, setQ] = useSearch();
   const neglectedOnly = p.get("only") === "neglected";
   const [createNew, setCreateNew] = useState(false);
+  const [toTry, setToTry] = useState<string>(); // The customer whose trial is about to start and still has no end.
   const view = p.get("view") === "board" ? "board" : "table";
   if (!o) return error ? <p role="alert" className="py-24 text-center text-muted-foreground">{error.message}</p> : <CustomersLoading />;
 
@@ -62,7 +63,12 @@ export function Customers() {
   const happens = (a: Customer) => (!neglectedOnly || !neglected || Boolean(neglect(a, o.activity, o.today))) && `${a.company} ${a.contact} ${a.tax_id}`.toLowerCase().includes(q.trim().toLowerCase());
   const open = (a: Customer) => put({ customer: a.company });
   // If it was lost, it opens so you can write down why: it teaches the most and is the first thing forgotten.
-  const onMove: typeof move = (a, e) => { move(a, e); if (e === "lost") open(a); };
+  const onMove: typeof move = (a, e) => {
+    if (e === "trial" && a.stage !== e && !hasTrialEnd(a)) { setToTry(a.id); open(a); return; }
+    setToTry(undefined);
+    move(a, e);
+    if (e === "lost") open(a);
+  };
   const viewProps = { org: o, happens, open, onMove };
   return (
     <div className={frame}>
@@ -81,8 +87,8 @@ export function Customers() {
         {neglected > 0 && <button type="button" aria-pressed={neglectedOnly} onClick={() => put({ only: neglectedOnly ? undefined : "neglected" })} className={cn("touch-target relative h-8 rounded-full px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring", neglectedOnly ? "bg-foreground text-background" : "text-brand-text hover:bg-muted")}>{tr("customer.neglected", { n: neglected })}</button>}
       </div>
       {!o.customers.some(happens) ? <p className="py-20 text-center text-muted-foreground">{q ? tr("customer.noneNamed", { q: q.trim() }) : tr("customers.none")}</p> : view === "table" ? <TableView {...viewProps} /> : <Board {...viewProps} />}
-      <Panel isOpen={Boolean(selected) || createNew} onClose={() => { setCreateNew(false); if (selected) put({ customer: undefined }); }} contentKey={selected?.id}>
-        {selected ? <CustomerDetail key={selected.id} customer={selected} org={o} onMove={move} /> : createNew && <NewOne onCreate={(a) => { setCreateNew(false); put({ customer: a }); }} />}
+      <Panel isOpen={Boolean(selected) || createNew} onClose={() => { setCreateNew(false); setToTry(undefined); if (selected) put({ customer: undefined }); }} contentKey={selected?.id}>
+        {selected ? <CustomerDetail key={selected.id} customer={selected} org={o} onMove={onMove} toTry={toTry === selected.id} onTry={() => setToTry(undefined)} /> : createNew && <NewOne onCreate={(a) => { setCreateNew(false); put({ customer: a }); }} />}
       </Panel>
     </div>
   );

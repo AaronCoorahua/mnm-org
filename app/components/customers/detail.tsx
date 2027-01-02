@@ -6,6 +6,7 @@ import { AgentButton } from "@/components/common/agent-button";
 import { RichText } from "@/components/common/rich-text";
 import { useViewer } from "@/components/common/viewer";
 import { useAsk } from "@/components/job/ask";
+import { Button } from "@/components/ui/button";
 import { SheetTitle } from "@/components/ui/sheet";
 import { neglect, activityOf } from "@/lib/customers";
 import { readFile } from "@/lib/api";
@@ -18,7 +19,7 @@ import { tr } from "@/lib/i18n";
 import { field, valueText } from "@/lib/phrases";
 
 const box = "w-full rounded-lg border border-transparent bg-transparent px-2.5 py-2 outline-none placeholder:text-muted-foreground/70 hover:bg-muted focus:border-foreground/30 focus:bg-transparent";
-type TextField = "next_step" | "next_date" | "lost_reason" | "contact" | "role" | "contact_info" | "tax_id" | "note";
+type TextField = "next_step" | "next_date" | "lost_reason" | "contact" | "role" | "contact_info" | "tax_id" | "note" | "trial_goal" | "trial_ends" | "trial_decider";
 
 /** A field edited in place and saved on leaving it. */
 function Data({ a, field, text, hint, type }: { a: Customer; field: TextField; text: string; hint?: string; type?: "date" }) {
@@ -34,8 +35,27 @@ function Data({ a, field, text, hint, type }: { a: Customer; field: TextField; t
   );
 }
 
+/** Before a trial starts: when it ends and how we will know. Without this it would just go on. */
+function TrialStart({ a, today, onStart }: { a: Customer; today: string; onStart: () => void }) {
+  const [d, setD] = useState({ trial_goal: a.trial_goal, trial_ends: a.trial_ends, trial_decider: a.trial_decider || a.contact });
+  const [saving, setSaving] = useState(false);
+  const input = "w-full rounded-xl border bg-transparent px-3 py-2.5 outline-none focus:border-foreground/30";
+  const begin = async () => { setSaving(true); const ok = await change(a, { ...d, stage: "trial" }); setSaving(false); if (ok) onStart(); };
+  return (
+    <form className="space-y-4 rounded-2xl border p-4" onSubmit={(e) => { e.preventDefault(); void begin(); }}>
+      <h3 className="font-semibold">{tr("customer.trialBefore")}</h3>
+      <label className="block space-y-1.5"><span>{tr("customer.trialGoal")}</span><input autoFocus required value={d.trial_goal} placeholder={tr("customer.trialGoalHint")} onChange={(e) => setD({ ...d, trial_goal: e.target.value })} className={input} /></label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block space-y-1.5"><span>{tr("customer.trialEnds")}</span><input type="date" required min={today} value={d.trial_ends} onChange={(e) => setD({ ...d, trial_ends: e.target.value })} className={input} /></label>
+        <label className="block space-y-1.5"><span>{tr("customer.trialDecider")}</span><input required value={d.trial_decider} onChange={(e) => setD({ ...d, trial_decider: e.target.value })} className={input} /></label>
+      </div>
+      <Button type="submit" size="lg" disabled={saving || !d.trial_goal.trim() || !d.trial_ends || !d.trial_decider.trim()} className="rounded-full px-5">{tr("customer.trialStart")}</Button>
+    </form>
+  );
+}
+
 /** Everything known about a customer, what to do next and what has happened. */
-export function CustomerDetail({ customer: a, org: o, onMove }: { customer: Customer; org: Org; onMove: typeof move }) {
+export function CustomerDetail({ customer: a, org: o, onMove, toTry, onTry }: { customer: Customer; org: Org; onMove: typeof move; /** Its trial is about to start. */ toTry: boolean; onTry: () => void }) {
   const { data: card } = useSWR(a.profile ? `/api/files?path=${encodeURIComponent(a.profile)}` : null, readFile);
   const opensRequest = useAsk();
   const { open } = useViewer();
@@ -50,7 +70,8 @@ export function CustomerDetail({ customer: a, org: o, onMove }: { customer: Cust
         <Initial name={a.company} px={60} />
         <div className="min-w-0 space-y-1.5"><SheetTitle className="text-lg leading-tight font-semibold">{a.company}</SheetTitle><Stage customer={a} stages={o.stages} onMove={onMove} /></div>
       </div>
-      {a.stage !== "do_not_contact" && (
+      {toTry && <TrialStart a={a} today={o.today} onStart={onTry} />}
+      {a.stage !== "do_not_contact" && !toTry && (
         <div className="flex flex-wrap gap-2">
           <AgentButton who="sales" onClick={() => asks("email")}>{tr("customer.writeThem")}</AgentButton>
           <AgentButton who="sales" onClick={() => asks("meeting")}>{tr("customer.prepareMeeting")}</AgentButton>
@@ -59,6 +80,7 @@ export function CustomerDetail({ customer: a, org: o, onMove }: { customer: Cust
       {bad && <p className="rounded-2xl bg-muted px-4 py-3 font-medium text-brand-text">{bad}</p>}
       <div className="-mr-2.5 grid grid-cols-[7rem_minmax(0,1fr)] gap-x-1">
         {a.stage === "lost" && value("lost_reason", tr("customer.whyNot"), { hint: tr("customer.inTheirWords") })}
+        {a.stage === "trial" && <>{value("trial_goal", tr("customer.trialGoal"), { hint: tr("customer.trialGoalHint") })}{value("trial_ends", tr("customer.trialEnds"), { type: "date" })}{value("trial_decider", tr("customer.trialDecider"))}</>}
         {value("next_step", field("next_step"), { hint: tr("customer.whatsNext") })}
         {value("next_date", tr("customer.byWhen"), { type: "date" })}
         <span className="self-center text-muted-foreground">{tr("customer.priority")}</span>

@@ -22,7 +22,7 @@ test("each routine runs once, and only the weekly ones are made up for on anothe
   assert.deepEqual([[1, 2, 3, 4, 5], [1], [2, 4]].map(whenItRuns), ["Monday to Friday", "Every Monday", "Every Tuesday and Thursday"]);
 });
 
-const task = (x: Partial<Task>): Task => ({ id: "1", title: "x", assignee: "sales", requester: "coordinator", status: "todo", start: "2027-01-04", due: "2027-01-04", depends_on: "", brief: "", note: "", result: "", job: "", finished: "", created: "", fixed: "no", ...x });
+const task = (x: Partial<Task>): Task => ({ id: "1", title: "x", assignee: "sales", requester: "coordinator", status: "todo", start: "2027-01-04", due: "2027-01-04", depends_on: "", brief: "", note: "", result: "", job: "", finished: "", created: "", fixed: "no", decide: "yes", about: "", ...x });
 const org = (x: object) => ({ tasks: [], today: "2027-01-04", drafts: [], customers: [], ...x }) as unknown as Org;
 
 test("a task follows another agent’s on its own, but waits for the person", () => {

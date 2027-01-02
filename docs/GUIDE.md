@@ -11,7 +11,7 @@ On Windows, double-click **`start.cmd`**. On macOS and Linux, `./start.sh`. It o
   3. **What happened today?** Tell it in your own words and Coordination updates the customers, the plan and the cash book.
 - **Plan:** everything coming up, as a board or as a calendar. Drag a task to “In progress” and its agent starts with what the previous ones left ready. Your customers' next steps appear next to your tasks.
 - **Customers:** each one with its stage, next step, date, last contact and priority, as a table or a board. Open one to change any detail and see its history: what you send and what the agents do is recorded on its own; what you talk about elsewhere, you add. “Neglected” are the ones with no next step, with a date that has passed or with more than 14 days of silence.
-- **History:** everything the team has done, day by day. Search it or look at a single agent.
+- **History:** every conversation, in a list at the side, and the one you are reading next to it. The search looks through everything you asked and everything they answered. “Outside the app” are the ones you had with Claude Code in this folder, from a terminal or an editor.
 - **Team:** what they hand to each other, what they do on their own (Automatic), where the thing you sell is (Project) and which program they run on (Providers). Each one's profile has its files, its lists (cash, requests, experiments), its instructions and what it learned. How it works comes with the app and improves with each version; right there you add what only applies to your company.
 
 Inside a job, “Worked for 2 min” opens its steps and thoughts (Claude summarizes them in English). What you launch from VS Code shows up here too. If you change the app's code from VS Code, close its window and open it again: it gets itself ready.
@@ -24,6 +24,9 @@ The first time, Today asks which language you work in, English or Spanish. You c
 It changes the screens and the language the agents answer and write in. If a customer writes to you in another language, ask for the reply in that one. What was already written stays as it is, and so do the texts in `company/`: they are yours.
 
 The names of folders, tables and commands are the same in every language.
+
+## Trials with an end
+To move a customer to “On trial”, the app asks for three things: what has to be true, until when and who decides. That day you get the task of asking them for a decision. The ones that were already on trial stay as they are; open them to add it.
 
 ## Starting another day
 If you are going away or want to start later, tell Coordination: “move everything to start on January 2”. What was earlier moves to that day, and the posts, one per day. Until then nothing counts as late, the routines wait, and no agent can put anything before. The days of your bills do not move.
@@ -39,7 +42,9 @@ They also fix what they can on their own:
 - **If your account's quota runs out,** nobody starts on their own for an hour, and then they go on where they left off. Team, Automatic says until when.
 - **If a draft does not pass the check,** whoever wrote it fixes it once before you read it. It does not touch the ones you already changed or make up the missing detail.
 
-Some tasks are created without anyone asking: measuring an experiment on its day, and warning you three days before a payment. When you mark the payment's task as done, it is recorded as paid.
+**What you do not need to look at closes on its own.** If an agent finishes something internal, like researching a company, and there is nothing for you to decide, the task goes to Done and stays in the history. Drafts, videos, money, what your company says about itself and whatever you asked for always wait for you.
+
+Some tasks are created without anyone asking: measuring an experiment on its day, asking for an introduction the day after you talk with someone who already knows you, asking for a decision the day a trial ends, and warning you three days before a payment. When you mark the payment's task as done, it is recorded as paid.
 
 Limits: two at a time, 12 a day and 25 minutes each. Nothing is sent or published on its own. With the computer off nothing runs; “Open when the computer starts” helps with that (Windows only).
 

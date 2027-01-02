@@ -122,3 +122,6 @@ export const whoIsNext = (ts: Task[] = []) => ts.map((x) => (x.assignee === "own
 
 /** What you wrote does not just sit there: someone will read it. */
 export const willRead = () => tr("next.willRead");
+
+/** For searching: without accents or capitals. */
+export const flat = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

@@ -8,7 +8,7 @@ import { fileName } from "../phrases.ts";
 import type { AgentId, Step, Turn } from "../types";
 
 export type Block = { type: string; id?: string; tool_use_id?: string; name?: string; input?: Record<string, unknown>; text?: string; thinking?: string; content?: unknown; is_error?: boolean };
-export type Line = { type: string; subtype?: string; /** The folder Claude was opened in. */ cwd?: string; operation?: string; content?: string; timestamp?: string; uuid?: string; isMeta?: boolean; isSidechain?: boolean; message?: { role: string; stop_reason?: string | null; content: string | Block[] } };
+export type Line = { type: string; subtype?: string; /** The folder Claude was opened in. */ cwd?: string; operation?: string; content?: string; timestamp?: string; uuid?: string; isMeta?: boolean; /** What Claude writes to itself when a conversation gets too long. */ isCompactSummary?: boolean; isSidechain?: boolean; message?: { role: string; stop_reason?: string | null; content: string | Block[] } };
 
 const NOISE = /<(ide_\w+|system-reminder|local-command-caveat|command-message|task-notification)\b[^>]*>[\s\S]*?<\/\1>/g;
 
@@ -27,6 +27,7 @@ export function cleanRequest(t: string): string {
   const name = /<command-name>(\/?[\w:-]+)<\/command-name>/.exec(t);
   if (name) return newCommand(`${name[1].startsWith("/") ? "" : "/"}${name[1]} ${/<command-args>([\s\S]*?)<\/command-args>/.exec(t)?.[1] ?? ""}`.trim());
   const cleaned = t.replace(NOISE, "").trim();
+  if (cleaned.startsWith("This session is being continued from a previous conversation")) return "";
   return /^<(local-command|bash-)/.test(cleaned) || cleaned.startsWith("[Request interrupted") ? "" : newCommand(cleaned);
 }
 
@@ -123,6 +124,7 @@ export function turnsOf(ls: Line[], org: string): Turn[] {
   for (const l of ls) {
     const at = Date.parse(l.timestamp ?? "") || 0;
     const u = turns.at(-1);
+    if (l.isCompactSummary) continue; // The person never wrote it.
     if (l.type === "queue-operation" && l.operation === "enqueue" && l.content) {
       const p = cleanRequest(l.content);
       if (p) fresh(p, at);

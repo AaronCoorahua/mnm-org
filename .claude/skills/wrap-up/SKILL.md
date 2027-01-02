@@ -13,7 +13,7 @@ Today is the system's date. What the owner tells you:
 $ARGUMENTS
 
 Write it down where it goes, with the script. Do not launch agents, search the web or write drafts.
-- **They talked to a customer:** change `last_contact`, the stage if it really moved forward, `next_step` and `next_date`. What was said, in their words, goes in `activity`: `python scripts/org.py add activity "..." --customer "Name" --type call` (or meeting, reply, message, note), with `--date` if it was not today. If it was lost, set `lost_reason`.
+- **They talked to a customer:** change `last_contact`, the stage if it really moved forward, `next_step` and `next_date`. What was said, in their words, goes in `activity`: `python scripts/org.py add activity "..." --customer "Name" --type call` (or meeting, reply, message, note, introduction if they asked to be introduced to someone), with `--date` if it was not today. If it was lost, set `lost_reason`. If they start a trial, you need what has to be true, until when and who decides: what they did not say, ask.
 - **Someone wrote or answered and is owed a reply:** a task for `sales`, today, with `--brief "/incoming` and everything they told you. Do not write that one down yourself: Sales does it.
 - **They told how a post or a video went:** in `content`, in `--result`, with its numbers.
 - **They finished something of theirs:** mark that task as `done`, only if it belongs to `owner` and they said so in their own words. What they told that is useful to whoever goes next goes in `--result`; the `note` belongs to whoever asked for the task.

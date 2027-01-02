@@ -5,9 +5,10 @@ import { appendFileSync, closeSync, cpSync, existsSync, mkdirSync, openSync, rea
 import path from "node:path";
 import { AGENTS, splitCommand } from "../agents";
 import { engine as dataOf, type EngineId } from "../engines";
-import type { AgentId, Status, Step, Job, JobDetail, Turn } from "../types";
+import type { AgentId, Status, Step, Job, JobDetail, Past, Turn } from "../types";
 import { tr } from "../i18n";
 import { newPerson } from "../legacy";
+import { flat, humanRequest } from "../phrases";
 import { shorten, quotes, lines, stepsOf, turnsOf } from "./log";
 import { customized, coordinatorExtra, modelOf, engineModel, engineOf, rulesFor } from "./settings";
 import { orderFor } from "./confine";
@@ -196,18 +197,31 @@ function build(id: string): JobDetail | undefined {
 }
 
 let copied = false;
-export function listJobs(limit = 80): Job[] {
+function everyId() {
   if (!copied) { copied = true; copyLogs(); }
   const ids = new Set<string>();
   for (const [folder, end] of [[LOGS, ".jsonl"], [LOG_COPY, ".jsonl"], [DATA_DIR, ".json"]] as const)
     if (existsSync(folder)) for (const n of readdirSync(folder)) if (n.endsWith(end) && UUID.test(n.slice(0, -end.length))) ids.add(n.slice(0, -end.length));
-  return [...ids].flatMap((id) => {
+  return [...ids];
+}
+export function listJobs(limit = 80): Job[] {
+  return everyId().flatMap((id) => {
     const d = build(id);
     if (!d) return [];
     const t: Job & { turns?: Turn[] } = { ...d };
     delete t.turns;
     return [t];
   }).sort((a, b) => b.start - a.start).slice(0, limit);
+}
+
+/** Every conversation there has been, latest first, for the side list. It is searched in all that was asked and answered, not only in the last thing. */
+export function past(q = ""): Past[] {
+  const query = flat(q.trim());
+  return everyId().flatMap((id) => {
+    const d = build(id);
+    if (!d || (query && !d.turns.some((t) => flat(`${humanRequest(t.request)} ${t.reply ?? ""}`).includes(query)))) return [];
+    return [{ id, title: humanRequest(d.turns[0].request), agent: d.agent, team: d.team, start: d.start, status: d.status, fromApp: d.fromApp, unattended: d.unattended, seen: d.seen }];
+  }).sort((a, b) => b.start - a.start);
 }
 
 /** Who worked in a conversation launched by this app. */

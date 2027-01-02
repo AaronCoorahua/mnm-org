@@ -4,6 +4,9 @@ What changes in each version. The format is [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+### Fixed
+- Agents no longer hand you console commands. If something needs your yes, they ask, and do it when you answer in that same chat.
+
 ## [0.5.1] - 2027-01-02
 
 ### Fixed

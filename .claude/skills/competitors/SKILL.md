@@ -19,5 +19,5 @@ The list: `python scripts/org.py list competitors`. `similarity` is `direct` (se
 Hand in, in under 250 words:
 - **What is new**, the most important first, with a link. If there is nothing, say so in one line.
 - **What works for them**: only if reactions or comments can be seen. If not, do not assume it.
-- **What I would do**: one single thing, with its command. Learn from the idea, do not copy the text or the image.
+- **What I would do**: one single thing. If it changes something already in the plan, end by asking whether they want you to change it. Learn from the idea, do not copy the text or the image.
 - **What I could not see** and what would be worth checking by hand or pasting here.

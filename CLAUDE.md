@@ -29,7 +29,7 @@ This is where the company is run: selling, communicating, collecting and decidin
 7. **People's data:** only what the company publishes so it can be contacted. No documents, identity numbers or named customer cases in public texts.
 8. **Learn.** If something went wrong for you twice, if the owner corrects you or if you find out what works here, write it down in `memory` before finishing (see “What you learn”). What the owner decides and changes the course goes in `company/decisions.md`.
 9. **Read with Read, Glob and Grep.** You are already in this folder: `cd`, `cat` and `ls` are refused and you only waste time.
-10. **When talking to the owner, words and not keys:** “still to be contacted”, not `to_contact`.
+10. **When talking to the owner, words and not keys:** “still to be contacted”, not `to_contact`. Never hand them a `python scripts/org.py` command: they do not use the console. If it is yours to do and needs no decision, do it and say so; if it needs their yes, ask in one sentence (“Do you want me to change it?”) and run it yourself when they answer.
 11. **Quotation marks always up:** “like this”. Never the angled ones used in Spain: not in drafts, not in reports, not when talking to the owner.
 
 ## Who does what

@@ -6,7 +6,7 @@ import { LISTS, locate } from "../lib/lists.ts";
 import type { Org, Task, Job } from "../lib/types.ts";
 
 const task = (x: Partial<Task>): Task => ({ id: "1", title: "x", assignee: "sales", requester: "coordinator", status: "todo", start: "2026-12-28", due: "2026-12-28", depends_on: "", brief: "", note: "", result: "", job: "", finished: "", created: "", fixed: "no", decide: "yes", about: "", ...x });
-const job = (x: Partial<Job>): Job => ({ id: "a", agent: "sales", team: ["sales"], request: "hi", start: 0, end: 1000, status: "done", files: [], steps: 1, fromApp: true, unattended: false, seen: false, engine: "claude", attempt: 1, corrected: false, ...x });
+const job = (x: Partial<Job>): Job => ({ id: "a", agent: "sales", team: ["sales"], request: "hi", start: 0, end: 1000, status: "done", files: [], steps: 1, unattended: false, seen: false, engine: "claude", attempt: 1, corrected: false, ...x });
 const org = (x: Partial<Org>) => ({ tasks: [], today: "2026-12-28", goal: "", agenda: [], drafts: [], sent: [], customers: [], stages: [], ...x }) as unknown as Org;
 const draft = { file: "b.md", date: "", header: {}, body: "" };
 const keys = (d: ReturnType<typeof myDay>) => d.review.map((r) => [r.draft?.file, r.task?.id, r.job?.id]);

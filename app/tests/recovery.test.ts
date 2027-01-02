@@ -6,7 +6,7 @@ import { onHold, toCorrect, toRetry } from "../lib/recovery.ts";
 import type { Org, Task, Job } from "../lib/types.ts";
 
 const MIN = 60_000, now = new Date(2027, 0, 5, 12).getTime();
-const job = (x: Partial<Job>) => ({ id: "a", agent: "sales", team: ["sales"], request: "/follow-up", start: now - 40 * MIN, end: now - 30 * MIN, status: "failed", files: [], steps: 1, fromApp: true, unattended: true, seen: false, engine: "claude", attempt: 1, corrected: false, ...x }) as Job;
+const job = (x: Partial<Job>) => ({ id: "a", agent: "sales", team: ["sales"], request: "/follow-up", start: now - 40 * MIN, end: now - 30 * MIN, status: "failed", files: [], steps: 1, unattended: true, seen: false, engine: "claude", attempt: 1, corrected: false, ...x }) as Job;
 const task = (x: Partial<Task>) => ({ id: "1", assignee: "sales", status: "doing", job: "a", ...x }) as Task;
 const quota = "You've hit your limit · resets 3pm";
 

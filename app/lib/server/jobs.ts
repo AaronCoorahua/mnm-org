@@ -1,7 +1,7 @@
 import "server-only";
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { appendFileSync, closeSync, cpSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, cpSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { AGENTS, splitCommand } from "../agents";
 import { engine as dataOf, type EngineId } from "../engines";
@@ -61,10 +61,18 @@ function stillRuns(f: Card): boolean {
   return same;
 }
 
-/** Copies the logs that changed. */
+/** Only what was launched from here belongs to the company. Whoever programs may have their own Claude Code chat open in this same folder: it is neither shown nor kept. */
+const isFromApp = (id: string) => Boolean(readCard(id)?.text);
+/** Copies the logs that changed, and takes out the copies of other chats that earlier versions made, if Claude still has the original. */
 function copyLogs() {
   try {
+    if (existsSync(LOG_COPY)) for (const n of readdirSync(LOG_COPY)) {
+      const id = n.replace(/\.jsonl$/, "");
+      if (UUID.test(id) && !isFromApp(id) && existsSync(path.join(LOGS, `${id}.jsonl`))) rmSync(path.join(LOG_COPY, n), { recursive: true, force: true });
+    }
     if (existsSync(LOGS)) cpSync(LOGS, LOG_COPY, { recursive: true, preserveTimestamps: true, filter: (from, a) => {
+      const id = path.relative(LOGS, from).split(path.sep)[0].replace(/\.jsonl$/, "");
+      if (id && !(UUID.test(id) && isFromApp(id))) return false;
       const s = statSync(from);
       return s.isDirectory() || (/\.jsonl?$/.test(from) && (!existsSync(a) || statSync(a).size !== s.size));
     } });
@@ -143,8 +151,7 @@ function readText(id: string): Conversation | undefined {
   return conversation;
 }
 
-function statusOf(f: Card | undefined, l: Conversation | undefined): Status {
-  if (!f) return !l || l.closed || Date.now() - l.modified > 90_000 ? "done" : "running";
+function statusOf(f: Card, l: Conversation | undefined): Status {
   if (f.stopped) return "stopped";
   if (f.exitCode === undefined && stillRuns(f)) return "running";
   return f.exitCode === 0 || (f.exitCode === undefined && l?.closed) ? "done" : "failed";
@@ -172,37 +179,34 @@ function resumable(id: string) {
 
 function build(id: string): JobDetail | undefined {
   const f = readCard(id);
-  if (f?.hidden) return undefined;
+  if (!f?.text || f.hidden) return undefined;
   const current = readText(id);
-  const prior = f?.cameFrom ? readText(f.cameFrom) : undefined;
-  const l = prior && current ? { ...current, team: [...new Set([...prior.team, ...current.team])], turns: [...prior.turns, ...current.turns.map((t, i) => (i ? t : { ...t, request: f!.first! }))] } : prior ? { ...prior, closed: false } : current;
-  const turns: Turn[] = l?.turns.length ? l.turns : f ? [{ request: f.text, t: f.start, steps: [] }] : [];
-  if (!turns.length) return undefined;
+  const prior = f.cameFrom ? readText(f.cameFrom) : undefined;
+  const l = prior && current ? { ...current, team: [...new Set([...prior.team, ...current.team])], turns: [...prior.turns, ...current.turns.map((t, i) => (i ? t : { ...t, request: f.first! }))] } : prior ? { ...prior, closed: false } : current;
+  const turns: Turn[] = l?.turns.length ? l.turns : [{ request: f.text, t: f.start, steps: [] }];
   // Just sent: the program takes a moment to log the new request of a conversation.
-  if (f && turns.at(-1)!.request !== f.text && f.start > turns.at(-1)!.t && !f.end) turns.push({ request: f.text, t: f.start, steps: [] });
+  if (turns.at(-1)!.request !== f.text && f.start > turns.at(-1)!.t && !f.end) turns.push({ request: f.text, t: f.start, steps: [] });
   const status = statusOf(f, l);
   const last = turns.at(-1)!;
   const steps = turns.flatMap((t) => t.steps);
-  const team = l?.team ?? [f?.agent ?? splitCommand(turns[0].request).command?.agent ?? "coordinator"];
+  const team = l?.team ?? [f.agent ?? splitCommand(turns[0].request).command?.agent ?? "coordinator"];
   const view = last.steps.filter((p) => p.type !== "said").at(-1);
-  const error = status === "failed" ? f?.error || closing(id, f?.engine).error || tr("jobs.cutOff") : undefined;
+  const error = status === "failed" ? f.error || closing(id, f.engine).error || tr("jobs.cutOff") : undefined;
   return {
     id, turns, status, team, agent: team[0], request: last.request, start: last.t || turns[0].t,
-    end: status === "running" ? Date.now() : f?.end ?? l?.modified ?? turns[0].t,
+    end: status === "running" ? Date.now() : f.end ?? l?.modified ?? turns[0].t,
     now: status === "running" ? (view ? view.now : tr("steps.starting")) : undefined,
     reply: last.reply, error,
     files: withImages([...new Set(steps.filter((p) => p.type === "wrote" && !p.failed && p.path).map((p) => p.path!))]),
-    steps: steps.length, fromApp: Boolean(f), seen: !f || Boolean(f.seen), unattended: Boolean(f?.unattended), engine: f?.engine ?? "claude", attempt: f?.attempt ?? 1, corrected: Boolean(f?.corrected),
+    steps: steps.length, seen: Boolean(f.seen), unattended: Boolean(f.unattended), engine: f.engine ?? "claude", attempt: f.attempt ?? 1, corrected: Boolean(f.corrected),
   };
 }
 
 let copied = false;
 function everyId() {
   if (!copied) { copied = true; copyLogs(); }
-  const ids = new Set<string>();
-  for (const [folder, end] of [[LOGS, ".jsonl"], [LOG_COPY, ".jsonl"], [DATA_DIR, ".json"]] as const)
-    if (existsSync(folder)) for (const n of readdirSync(folder)) if (n.endsWith(end) && UUID.test(n.slice(0, -end.length))) ids.add(n.slice(0, -end.length));
-  return [...ids];
+  const ids = existsSync(DATA_DIR) ? readdirSync(DATA_DIR).filter((n) => n.endsWith(".json")).map((n) => n.slice(0, -5)).filter((id) => UUID.test(id)) : [];
+  return ids;
 }
 export function listJobs(limit = 80): Job[] {
   return everyId().flatMap((id) => {
@@ -220,7 +224,7 @@ export function past(q = ""): Past[] {
   return everyId().flatMap((id) => {
     const d = build(id);
     if (!d || (query && !d.turns.some((t) => flat(`${humanRequest(t.request)} ${t.reply ?? ""}`).includes(query)))) return [];
-    return [{ id, title: humanRequest(d.turns[0].request), agent: d.agent, team: d.team, start: d.start, status: d.status, fromApp: d.fromApp, unattended: d.unattended, seen: d.seen }];
+    return [{ id, title: humanRequest(d.turns[0].request), agent: d.agent, team: d.team, start: d.start, status: d.status, unattended: d.unattended, seen: d.seen }];
   }).sort((a, b) => b.start - a.start);
 }
 

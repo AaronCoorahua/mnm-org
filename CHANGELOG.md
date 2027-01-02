@@ -4,6 +4,11 @@ What changes in each version. The format is [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+## [0.5.1] - 2027-01-02
+
+### Fixed
+- If you had Claude Code open in this folder, from an editor or a terminal, that chat showed up in the history as if it were Coordination's, and the app kept a copy. Now the history has only what was asked from the app, and the copies it had made are removed. Your chat stays in Claude Code.
+
 ## [0.5.0] - 2027-01-01
 
 ### Added
@@ -98,7 +103,9 @@ First version.
 - A guided first run and a made-up company to try it with.
 - Windows, macOS and Linux.
 
-[Unreleased]: https://github.com/AaronCoorahua/mnm-org/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/AaronCoorahua/mnm-org/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/AaronCoorahua/mnm-org/compare/v0.5.0...v0.5.1
+[0.5.0]: https://github.com/AaronCoorahua/mnm-org/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/AaronCoorahua/mnm-org/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/AaronCoorahua/mnm-org/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/AaronCoorahua/mnm-org/compare/v0.2.0...v0.3.0

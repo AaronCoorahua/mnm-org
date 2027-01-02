@@ -12,7 +12,7 @@ export function version(): string { try { return readFileSync(path.join(ORG, "ap
 const logsOf = (folder: string) => path.join(homedir(), ".claude", "projects", folder.replace(/[^a-zA-Z0-9]/g, "-"));
 export const LOGS = logsOf(ORG);
 
-/** Claude deletes its logs after 30 days: a copy of all of them stays here. */
+/** Claude deletes its logs after 30 days: a copy of the ones launched from the app stays here. */
 export const LOG_COPY = path.join(DATA_DIR, "logs");
 
 export const FOLDERS = ["company", "sales", "growth", "finance", "product", "operations", "drafts", "weeks", "videos"];

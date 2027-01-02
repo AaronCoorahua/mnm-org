@@ -18,14 +18,14 @@ import { tr } from "@/lib/i18n";
 const attempt = (p: Promise<unknown>) => p.catch((e: Error) => toast.error(e.message));
 
 /** What it is doing right now, with the time it has taken. */
-export function Now({ job: t }: { job: Pick<Job, "id" | "now" | "start" | "end" | "fromApp"> }) {
+export function Now({ job: t }: { job: Pick<Job, "id" | "now" | "start" | "end"> }) {
   return (
     <div className="flex items-baseline gap-3" role="status">
       <AnimatePresence mode="wait" initial={false}>
         <motion.span key={t.now} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={{ duration: 0.16 }} className="min-w-0 truncate text-muted-foreground">{t.now}</motion.span>
       </AnimatePresence>
       <span aria-hidden className="shrink-0 text-sm text-muted-foreground tabular-nums">{duration(t.end - t.start)}</span>
-      {t.fromApp && <button type="button" onClick={(e) => { e.stopPropagation(); void attempt(changeJob(t.id, "stop")); }} className="touch-target relative z-10 shrink-0 text-sm font-medium outline-none hover:underline focus-visible:underline">{tr("job.stop")}</button>}
+      <button type="button" onClick={(e) => { e.stopPropagation(); void attempt(changeJob(t.id, "stop")); }} className="touch-target relative z-10 shrink-0 text-sm font-medium outline-none hover:underline focus-visible:underline">{tr("job.stop")}</button>
     </div>
   );
 }

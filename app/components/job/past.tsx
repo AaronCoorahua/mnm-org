@@ -15,7 +15,7 @@ import { tr } from "@/lib/i18n";
 
 function Row({ t, current }: { t: Past; current: boolean }) {
   const pending = !t.seen && t.status !== "running";
-  const how = t.status === "running" ? tr("team.isWorking") : t.status === "failed" ? tr("job.didNotFinish") : !t.fromApp ? tr("history.outside") : clock(t.start);
+  const how = t.status === "running" ? tr("team.isWorking") : t.status === "failed" ? tr("job.didNotFinish") : clock(t.start);
   return (
     <Link href={`/t/${t.id}`} aria-current={current ? "page" : undefined} className={cn("flex items-center gap-3 rounded-xl px-2.5 py-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring", current && "bg-muted")}>
       <Face id={t.agent} px={32} spinning={t.status === "running"} />

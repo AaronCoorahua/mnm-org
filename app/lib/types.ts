@@ -20,7 +20,6 @@ export type Job = {
   error?: string;
   files: string[];
   steps: number;
-  fromApp: boolean;
   /** It started without anyone asking: because of a routine or because it was due. */
   unattended: boolean;
   /** You already read the reply. */
@@ -33,7 +32,7 @@ export type Job = {
   corrected: boolean;
 };
 /** A conversation in the side list: what was asked first, and when it was last used. */
-export type Past = Pick<Job, "id" | "agent" | "team" | "start" | "status" | "fromApp" | "unattended" | "seen"> & { title: string };
+export type Past = Pick<Job, "id" | "agent" | "team" | "start" | "status" | "unattended" | "seen"> & { title: string };
 export type JobDetail = Job & { turns: Turn[] };
 
 /** Something the check found. Its id is the same in every language. */
